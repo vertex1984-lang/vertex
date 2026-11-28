@@ -15,6 +15,7 @@ export default function UsersPage() {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [me, setMe] = useState('');
 
   const load = useCallback(async () => {
     const res = await fetch('/api/users');
@@ -25,6 +26,11 @@ export default function UsersPage() {
 
   useEffect(() => {
     load();
+    // 当前登录者（防自锁：自己那行不渲染"停用"按钮）
+    fetch('/api/auth/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.username && setMe(d.username))
+      .catch(() => {});
   }, [load]);
 
   async function addUser(e: React.FormEvent) {
@@ -137,7 +143,12 @@ export default function UsersPage() {
             ) : (
               users.map((u) => (
                 <tr key={u.username} className="border-t border-zinc-100">
-                  <td className="px-5 py-3 font-medium">{u.username}</td>
+                  <td className="px-5 py-3 font-medium">
+                    {u.username}
+                    {me === u.username && (
+                      <span className="ml-2 rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-500">当前登录</span>
+                    )}
+                  </td>
                   <td className="px-5 py-3">{u.role}</td>
                   <td className="px-5 py-3">
                     {u.disabled ? (
@@ -147,9 +158,14 @@ export default function UsersPage() {
                     )}
                   </td>
                   <td className="space-x-3 px-5 py-3">
-                    <button onClick={() => toggleDisabled(u)} disabled={busy} className="text-zinc-600 hover:text-brand-700 disabled:opacity-50">
-                      {u.disabled ? '启用' : '停用'}
-                    </button>
+                    {/* 防自锁（2026-11-28）：当前登录账号自己的行不渲染"停用/启用"按钮；重置密码保留 */}
+                    {me !== u.username ? (
+                      <button onClick={() => toggleDisabled(u)} disabled={busy} className="text-zinc-600 hover:text-brand-700 disabled:opacity-50">
+                        {u.disabled ? '启用' : '停用'}
+                      </button>
+                    ) : (
+                      <span className="text-xs text-zinc-400">—</span>
+                    )}
                     <button onClick={() => resetPassword(u)} disabled={busy} className="text-zinc-600 hover:text-brand-700 disabled:opacity-50">
                       重置密码
                     </button>

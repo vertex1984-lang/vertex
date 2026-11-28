@@ -33,7 +33,7 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center">
       <div className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
         <h1 className="text-xl font-semibold">Makimoo 运营后台</h1>
-        <p className="mt-1 text-sm text-zinc-500">本地演示版 · 请登录</p>
+        <p className="mt-1 text-sm text-zinc-500">请登录</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <div>
             <label className="mb-1 block text-sm font-medium">账号</label>

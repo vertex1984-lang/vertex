@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 const NAV = [
   { href: '/dashboard', label: '仪表盘', icon: '📊' },
@@ -21,6 +22,15 @@ const NAV = [
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  // 实际登录用户名（2026-11-28 UI 修复批次）：从会话读取，不再写死 admin
+  const [me, setMe] = useState('');
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.username && setMe(d.username))
+      .catch(() => {});
+  }, []);
 
   async function logout() {
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -31,8 +41,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     <div className="flex min-h-screen">
       <aside className="flex w-56 shrink-0 flex-col border-r border-zinc-200 bg-white">
         <div className="px-5 py-5">
-          <div className="text-lg font-semibold">Makimoo 后台</div>
-          <div className="text-xs text-zinc-400">本地演示版</div>
+          <div className="text-lg font-semibold">Makimoo 运营后台</div>
+          {/* 2026-11-28 UI 修复批次：副标题"本地演示版"已按领导要求删除 */}
         </div>
         <nav className="flex-1 space-y-1 px-3">
           {NAV.map((n) => {
@@ -52,7 +62,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           })}
         </nav>
         <div className="border-t border-zinc-200 px-5 py-4">
-          <div className="mb-2 text-xs text-zinc-400">admin · 管理员</div>
+          <div className="mb-2 text-xs text-zinc-400">{me ? `${me} · 管理员` : '…'}</div>
           <button onClick={logout} className="text-sm text-zinc-500 hover:text-red-600">
             退出登录
           </button>

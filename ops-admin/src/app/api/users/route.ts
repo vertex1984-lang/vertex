@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { readDb, writeDb } from '@/lib/db';
 import { hashPassword } from '@/lib/auth';
+import { SESSION_COOKIE, verifySession } from '@/lib/session';
 
 /**
  * 多后台用户管理（2026-11-26 线上版批次）：列表 / 新增 / 停用 / 启用 / 改密码。
@@ -54,7 +55,18 @@ export async function PATCH(req: Request) {
 
   // 停用 / 启用
   if (typeof disabled === 'boolean') {
-    // 当前会话用户名从 session 取不到这里（middleware 已验签，body 传操作者），守卫用名单规则：
+    // 防自锁（2026-11-28 UI 修复批次）：当前登录账号不能停用自己——会话取操作者，服务端硬守卫
+    // （前端已隐藏自己的"停用"按钮，这里兜底防直发请求）
+    const cookieToken = req.headers
+      .get('cookie')
+      ?.split(';')
+      .map((s) => s.trim())
+      .find((s) => s.startsWith(`${SESSION_COOKIE}=`))
+      ?.slice(SESSION_COOKIE.length + 1);
+    const session = await verifySession(cookieToken);
+    if (session && disabled && session.u === name) {
+      return NextResponse.json({ error: '不能停用当前登录账号自己' }, { status: 400 });
+    }
     const enabledOthers = db.users.filter((u) => u.username !== name && !u.disabled).length;
     if (disabled && enabledOthers === 0) {
       return NextResponse.json({ error: '不能停用最后一个可用账号' }, { status: 400 });

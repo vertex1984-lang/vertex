@@ -112,7 +112,15 @@ export default function ChangesPage() {
         {newPending.length === 0 ? (
           <div className="px-5 py-8 text-center text-sm text-zinc-400">没有待发布的新品</div>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full table-fixed text-sm">
+            <colgroup>
+              <col className="w-56" />
+              <col className="w-44" />
+              <col className="w-32" />
+              <col className="w-20" />
+              <col className="w-24" />
+              <col />
+            </colgroup>
             <thead className="bg-zinc-50 text-left text-xs text-zinc-500">
               <tr>
                 <th className="px-5 py-2">标题</th>
@@ -156,7 +164,15 @@ export default function ChangesPage() {
         ) : pending.length === 0 ? (
           <div className="px-5 py-8 text-center text-sm text-zinc-400">没有待发布的修改</div>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full table-fixed text-sm">
+            <colgroup>
+              <col className="w-48" />
+              <col className="w-20" />
+              <col />
+              <col className="w-28" />
+              <col className="w-36" />
+              <col className="w-14" />
+            </colgroup>
             <thead className="bg-zinc-50 text-left text-xs text-zinc-500">
               <tr>
                 <th className="px-5 py-2">商品</th>
@@ -170,20 +186,20 @@ export default function ChangesPage() {
             <tbody>
               {pending.map((c) => (
                 <tr key={c.id} className="border-t border-zinc-100">
-                  <td className="max-w-xs px-5 py-2">
-                    <div className="truncate font-medium">{c.handle}</div>
+                  <td className="w-48 px-5 py-2">
+                    <div className="truncate font-medium" title={c.handle}>{c.handle}</div>
                   </td>
-                  <td className="px-5 py-2 text-zinc-500">{FIELD_LABEL[c.field] || c.field}</td>
-                  <td className="max-w-sm px-5 py-2">
+                  <td className="w-20 whitespace-nowrap px-5 py-2 text-zinc-500">{FIELD_LABEL[c.field] || c.field}</td>
+                  <td className="px-5 py-2 break-all">
                     <span className="text-zinc-400 line-through">{c.oldValue || '（空）'}</span>
                     <span className="mx-1">→</span>
                     <span className="font-medium">{c.newValue}</span>
                   </td>
-                  <td className="px-5 py-2 text-zinc-500">{c.note || '—'}</td>
-                  <td className="px-5 py-2 text-xs text-zinc-400">
+                  <td className="w-28 px-5 py-2 text-zinc-500">{c.note || '—'}</td>
+                  <td className="w-36 px-5 py-2 text-xs text-zinc-400">
                     {new Date(c.at).toLocaleString('zh-CN')}
                   </td>
-                  <td className="px-5 py-2 text-right">
+                  <td className="w-14 px-5 py-2 text-right">
                     <button onClick={() => revert(c.id)} className="text-xs text-red-500 hover:underline">
                       撤销
                     </button>
@@ -202,7 +218,13 @@ export default function ChangesPage() {
         {published.length === 0 ? (
           <div className="px-5 py-8 text-center text-sm text-zinc-400">暂无发布记录</div>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full table-fixed text-sm">
+            <colgroup>
+              <col className="w-48" />
+              <col className="w-20" />
+              <col />
+              <col className="w-36" />
+            </colgroup>
             <thead className="bg-zinc-50 text-left text-xs text-zinc-500">
               <tr>
                 <th className="px-5 py-2">商品</th>
@@ -214,10 +236,10 @@ export default function ChangesPage() {
             <tbody>
               {published.map((c) => (
                 <tr key={c.id} className="border-t border-zinc-100">
-                  <td className="max-w-xs truncate px-5 py-2">{c.handle}</td>
-                  <td className="px-5 py-2 text-zinc-500">{FIELD_LABEL[c.field] || c.field}</td>
-                  <td className="max-w-sm truncate px-5 py-2">{c.newValue}</td>
-                  <td className="px-5 py-2 text-xs text-zinc-400">
+                  <td className="w-48 truncate px-5 py-2" title={c.handle}>{c.handle}</td>
+                  <td className="w-20 whitespace-nowrap px-5 py-2 text-zinc-500">{FIELD_LABEL[c.field] || c.field}</td>
+                  <td className="px-5 py-2 break-all">{c.newValue}</td>
+                  <td className="w-36 px-5 py-2 text-xs text-zinc-400">
                     {c.publishedAt ? new Date(c.publishedAt).toLocaleString('zh-CN') : '—'}
                   </td>
                 </tr>
