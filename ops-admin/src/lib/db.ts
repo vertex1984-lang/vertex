@@ -30,8 +30,9 @@ export interface WishlistCaptureRecord {
 export interface ChangeEntry {
   id: string;
   handle: string;
-  /** 批次 3 起新增 description（PDP 描述覆盖）与 featuredImage（主图覆盖） */
-  field: 'title' | 'price' | 'compareAtPrice' | 'status' | 'description' | 'featuredImage';
+  /** 批次 3 起新增 description（PDP 描述覆盖）与 featuredImage（主图覆盖）；
+   *  2026-11-29 权限批次 6a：featureBullets（PDP 卖点亮片覆盖，newValue = JSON 数组字符串） */
+  field: 'title' | 'price' | 'compareAtPrice' | 'status' | 'description' | 'featuredImage' | 'featureBullets';
   /** 快照 + 已发布覆盖 的基线值（撤销后回到这里） */
   oldValue: string;
   /** 运营填的新值 */
@@ -58,6 +59,10 @@ interface DB {
   checkoutToggle: { enabled: boolean; at: string };
   /** 游客心愿单留资（批次 5 选品；同 productId+email 幂等） */
   wishlistCaptures: WishlistCaptureRecord[];
+  /** 登录失败锁定（2026-11-29 权限批次任务 5）：username → { fails, lockedUntil }；成功登录清除 */
+  loginLocks: Record<string, { fails: number; lockedUntil: number }>;
+  /** 游客收藏匿名点击计数（2026-11-29 漏斗方案 A）：只记 productId + 时间，无任何个人信息 */
+  wishlistClicks: { productId: string; at: string }[];
   reviews: ReviewRecord[];
   /** 登录激励券码台账（2026-11-21 批次：评价送券 / 注册发券 / 到货通知 consent 发券） */
   couponGrants: CouponGrantRecord[];
@@ -95,6 +100,8 @@ export function readDb(): DB {
       reviews: [],
       couponGrants: [],
       rewardsConfig: { ...DEFAULT_REWARDS_CONFIG },
+      loginLocks: {},
+      wishlistClicks: [],
     };
     writeDb(db);
   }
@@ -110,6 +117,8 @@ export function readDb(): DB {
   if (!Array.isArray(db.reviews)) db.reviews = []; // 旧 db 兼容（批次 3 评价）
   if (!Array.isArray(db.couponGrants)) db.couponGrants = []; // 旧 db 兼容（2026-11-21 登录激励券码）
   if (!db.rewardsConfig || typeof db.rewardsConfig.enabled !== 'boolean') db.rewardsConfig = { ...DEFAULT_REWARDS_CONFIG }; // 旧 db 兼容
+  if (!db.loginLocks || typeof db.loginLocks !== 'object') db.loginLocks = {}; // 旧 db 兼容（2026-11-29 登录锁定）
+  if (!Array.isArray(db.wishlistClicks)) db.wishlistClicks = []; // 旧 db 兼容（2026-11-29 收藏点击漏斗）
   for (const u of db.users) if (typeof u.disabled !== 'boolean') u.disabled = false; // 旧 db 兼容（2026-11-26 多用户管理）
   return db;
 }

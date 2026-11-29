@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
-import { readDb, writeDb } from '@/lib/db';
+import { appendAudit } from '@/lib/audit';
+import { readDb } from '@/lib/db';
+import { requirePublisher } from '@/lib/rbac';
 import { REVIEWS_TARGET } from '@/lib/env';
 
 /**
@@ -8,7 +10,9 @@ import { REVIEWS_TARGET } from '@/lib/env';
  * 任务 2.3「拒绝的不显示」），全量重写幂等自愈。date 为展示口径（发布月份，如 "November 2026"）。
  * vertex 侧重新构建后生效（静态导出构建期读取）。
  */
-export async function POST() {
+export async function POST(req: Request) {
+  const guard = await requirePublisher(req);
+  if ('error' in guard) return guard.error;
   const db = readDb();
   const approved = db.reviews.filter((r) => r.status === 'approved');
   // 空集合也允许发布（撤下全部前台评价，幂等自愈——与订单/促销发布同一口径）
@@ -38,6 +42,8 @@ export async function POST() {
   } catch (e) {
     return NextResponse.json({ error: `写入 vertex 失败：${(e as Error).message}` }, { status: 500 });
   }
+
+  appendAudit(guard.user.username, guard.user.role, 'publish', `reviews(${payload.reviews.length})`);
 
   return NextResponse.json({
     ok: true,

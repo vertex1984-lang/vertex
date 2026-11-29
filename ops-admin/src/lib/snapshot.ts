@@ -61,6 +61,8 @@ export function loadSnapshot(force = false): Snapshot {
 /** 基线值 = 快照 + 已发布覆盖；生效值 = 基线 + 待发布覆盖 */
 export interface EffectiveProduct extends SnapProduct {
   status: ProductStatus;
+  /** PDP 卖点亮片基线/覆盖（2026-11-29 任务 6a：编辑页逐条回填编辑用） */
+  featureBullets?: string[];
   /** 哪些字段有待发布修改 */
   pending: string[];
   /** 哪些字段已发布覆盖（尚未被快照吸收） */
@@ -68,7 +70,8 @@ export interface EffectiveProduct extends SnapProduct {
 }
 
 // 批次 3+：description 进可编辑族（快照带基线 → 已发布覆盖可归并出「当前生效文案」）
-const EDITABLE = ['title', 'price', 'compareAtPrice', 'status', 'description'] as const;
+// 2026-11-29 权限批次 6a：featureBullets（PDP 卖点亮片覆盖）同族
+const EDITABLE = ['title', 'price', 'compareAtPrice', 'status', 'description', 'featureBullets'] as const;
 
 export function effectiveProducts(): EffectiveProduct[] {
   const snap = loadSnapshot();
@@ -90,6 +93,14 @@ export function effectiveProducts(): EffectiveProduct[] {
         else if (field === 'compareAtPrice') eff.compareAtPrice = v === '' ? null : Number(v);
         else if (field === 'status') eff.status = v as ProductStatus;
         else if (field === 'description') eff.description = v;
+        else if (field === 'featureBullets') {
+          try {
+            const arr = JSON.parse(v) as unknown;
+            if (Array.isArray(arr)) eff.featureBullets = arr.map((s) => String(s)).filter((s) => s.trim().length > 0);
+          } catch {
+            // 脏数据忽略，回落 description 切分
+          }
+        }
         (entry.status === 'pending' ? eff.pending : eff.published).push(field);
       }
     }

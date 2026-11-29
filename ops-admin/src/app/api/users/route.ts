@@ -1,15 +1,21 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
+import { appendAudit } from '@/lib/audit';
 import { readDb, writeDb } from '@/lib/db';
 import { hashPassword } from '@/lib/auth';
+import { ROLES, requireAdmin, type Role, type SessionUser } from '@/lib/rbac';
 import { SESSION_COOKIE, verifySession } from '@/lib/session';
 
 /**
- * 多后台用户管理（2026-11-26 线上版批次）：列表 / 新增 / 停用 / 启用 / 改密码。
- * 角色暂不细分（统一运营权限）；登录走既有 SESSION_SECRET 会话体系，停用账号立即拒绝登录。
- * 守卫：不能停用自己；不能停用最后一个可用账号。
+ * 多后台用户管理：列表 / 新增 / 停用 / 启用 / 改密码。
+ * 2026-11-29 权限批次（问题 #1/#2 修复 + 三级角色）：
+ * - **全部操作（含列表）服务端强制 admin 角色**——ops 曾实证可停用 admin 账号（越权接管链），已封死；
+ * - 新增账号支持三级角色下拉（admin/approver/ops，默认 ops）；
+ * - 守卫：不能停用自己；不能停用最后一个可用账号；停用/启停/改密/新增全记审计日志。
  */
-export async function GET() {
+export async function GET(req: Request) {
+  const guard = await requireAdmin(req);
+  if ('error' in guard) return guard.error;
   const db = readDb();
   return NextResponse.json({
     users: db.users.map((u) => ({ username: u.username, role: u.role, disabled: !!u.disabled })),
@@ -17,9 +23,12 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const { username, password } = await req.json().catch(() => ({}));
+  const guard = await requireAdmin(req);
+  if ('error' in guard) return guard.error;
+  const { username, password, role } = await req.json().catch(() => ({}));
   const name = String(username || '').trim();
   const pass = String(password || '');
+  const newRole: Role = ROLES.includes(role as Role) ? (role as Role) : 'ops';
   if (!/^[a-zA-Z0-9_-]{3,32}$/.test(name)) {
     return NextResponse.json({ error: '用户名需 3-32 位字母/数字/下划线/中划线' }, { status: 400 });
   }
@@ -31,12 +40,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `用户名已存在：${name}` }, { status: 409 });
   }
   const { salt, hash } = hashPassword(pass);
-  db.users.push({ username: name, hash, salt, role: 'ops', disabled: false });
+  db.users.push({ username: name, hash, salt, role: newRole, disabled: false });
   writeDb(db);
-  return NextResponse.json({ ok: true, username: name });
+  appendAudit(guard.user.username, guard.user.role, 'user-create', name, `role=${newRole}`);
+  return NextResponse.json({ ok: true, username: name, role: newRole });
 }
 
 export async function PATCH(req: Request) {
+  const guard = await requireAdmin(req);
+  if ('error' in guard) return guard.error;
+  const operator: SessionUser = guard.user;
   const { username, disabled, password } = await req.json().catch(() => ({}));
   const name = String(username || '').trim();
   const db = readDb();
@@ -49,13 +62,15 @@ export async function PATCH(req: Request) {
     const { salt, hash } = hashPassword(password);
     user.salt = salt;
     user.hash = hash;
+    delete db.loginLocks[name]; // 重置密码同步清除失败锁定（管理员解锁通道）
     writeDb(db);
+    appendAudit(operator.username, operator.role, 'user-reset-password', name);
     return NextResponse.json({ ok: true, username: name, action: 'password' });
   }
 
   // 停用 / 启用
   if (typeof disabled === 'boolean') {
-    // 防自锁（2026-11-28 UI 修复批次）：当前登录账号不能停用自己——会话取操作者，服务端硬守卫
+    // 防自锁：当前登录账号不能停用自己——会话取操作者，服务端硬守卫
     // （前端已隐藏自己的"停用"按钮，这里兜底防直发请求）
     const cookieToken = req.headers
       .get('cookie')
@@ -73,6 +88,7 @@ export async function PATCH(req: Request) {
     }
     user.disabled = disabled;
     writeDb(db);
+    appendAudit(operator.username, operator.role, disabled ? 'user-disable' : 'user-enable', name);
     return NextResponse.json({ ok: true, username: name, disabled });
   }
 

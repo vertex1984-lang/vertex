@@ -1,15 +1,20 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
+import { appendAudit } from '@/lib/audit';
 import { readDb, writeDb, type ChangeEntry } from '@/lib/db';
+import { requirePublisher } from '@/lib/rbac';
 import { OVERRIDES_TARGET, ADMIN_PRODUCTS_TARGET } from '@/lib/env';
 import { buildAdminProductsPayload } from '@/lib/newproduct';
 
 /**
- * 发布：① 商品字段修改 → vertex admin-overrides.json（字段覆盖，vertex 侧待接入）
- *      ② 新品记录 → vertex admin-products.json（vertex 已接入，构建时合并进 PRODUCTS_DATA）
+ * 发布：① 商品字段修改 → vertex admin-overrides.json（字段覆盖）
+ *      ② 新品记录 → vertex admin-products.json（构建时合并进 PRODUCTS_DATA）
  * pending 全部标记为 published；产物全量重写（幂等，可重复发布自愈）。
+ * 2026-11-29 权限批次：仅 admin + approver 可发布，ops 403（保存=提交待审批）。
  */
-export async function POST() {
+export async function POST(req: Request) {
+  const guard = await requirePublisher(req);
+  if ('error' in guard) return guard.error;
   const db = readDb();
   const pending = db.changes.filter((c) => c.status === 'pending');
   const pendingNew = db.newProducts.filter((r) => r.status === 'pending');
@@ -39,6 +44,9 @@ export async function POST() {
     // 批次 3 任务 3.1/3.2：描述与主图覆盖（vertex products.ts enrich 已消费）
     const descriptions: Record<string, string> = {};
     const featuredImages: Record<string, string> = {};
+    // 2026-11-29 权限批次任务 6a：前台四条卖点亮片（featureBullets）覆盖——
+    // 编辑页逐条编辑保存，发布写入 vertex，PDP 卖点区消费（原长文案描述字段已从编辑页隐藏）
+    const featureBullets: Record<string, string[]> = {};
     for (const c of latest.values()) {
       if (c.field === 'title') titles[c.handle] = c.newValue;
       else if (c.field === 'price') prices[c.handle] = c.newValue;
@@ -46,6 +54,16 @@ export async function POST() {
       else if (c.field === 'status') statuses[c.handle] = c.newValue;
       else if (c.field === 'description') descriptions[c.handle] = c.newValue;
       else if (c.field === 'featuredImage') featuredImages[c.handle] = c.newValue;
+      else if (c.field === 'featureBullets') {
+        try {
+          const arr = JSON.parse(c.newValue) as unknown;
+          if (Array.isArray(arr) && arr.length > 0) {
+            featureBullets[c.handle] = arr.map((s) => String(s)).filter((s) => s.trim().length > 0);
+          }
+        } catch {
+          // 脏数据（不该出现，保存端已序列化）跳过，不炸发布
+        }
+      }
     }
     const payload = {
       _comment: '由 makimoo-admin 生成的运营字段覆盖（演示版）。批次 3 起 vertex 已消费 descriptions/featuredImage（PDP 描述与主图覆盖，构建期生效；改回原值=后台清空字段再发布，发布全量重建幂等自愈）；titles/prices/compareAtPrices/statuses 为原有字段（vertex 侧暂不消费）。新品走 admin-products.json。',
@@ -57,6 +75,7 @@ export async function POST() {
         statuses: Object.keys(statuses).length,
         descriptions: Object.keys(descriptions).length,
         featuredImage: Object.keys(featuredImages).length,
+        featureBullets: Object.keys(featureBullets).length,
       },
       titles,
       prices,
@@ -65,6 +84,8 @@ export async function POST() {
       descriptions,
       // 任务书 3.2 字段名口径：featuredImage（单数）= Record<handle, url>
       featuredImage: featuredImages,
+      // 2026-11-29 任务 6a：featureBullets = Record<handle, string[]>（PDP 卖点亮片覆盖）
+      featureBullets,
     };
     try {
       fs.writeFileSync(OVERRIDES_TARGET, JSON.stringify(payload, null, 2));
@@ -103,6 +124,14 @@ export async function POST() {
   }
 
   writeDb(db);
+
+  appendAudit(
+    guard.user.username,
+    guard.user.role,
+    'publish',
+    `changes(${pending.length})+newProducts(${pendingNew.length})`,
+    `overrides=${overridesCount}, newProducts=${newProductsCount}, variantGroups=${variantGroupsCount}`
+  );
 
   return NextResponse.json({
     ok: true,

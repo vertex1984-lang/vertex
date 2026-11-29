@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { appendAudit } from '@/lib/audit';
 import { addNewProducts, readDb, removeNewProduct } from '@/lib/db';
+import { requirePublisher } from '@/lib/rbac';
 import { generateDrafts, type WizardPayload } from '@/lib/newproduct';
 import { loadSnapshot } from '@/lib/snapshot';
 
@@ -54,10 +56,13 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ ok: true, batchId, count: records.length, handles: records.map((r) => r.draft.handle) });
 }
 
-/** 撤销：id 传单条记录 id 或整个 batchId */
+/** 撤销：id 传单条记录 id 或整个 batchId（2026-11-29 权限批次：撤销与发布同口径，仅 admin/approver） */
 export async function DELETE(req: NextRequest) {
+  const guard = await requirePublisher(req);
+  if ('error' in guard) return guard.error;
   const id = req.nextUrl.searchParams.get('id');
   if (!id) return NextResponse.json({ error: '缺少 id' }, { status: 400 });
   const ok = removeNewProduct(id);
+  if (ok) appendAudit(guard.user.username, guard.user.role, 'revert', `newProduct:${id}`);
   return NextResponse.json({ ok, removed: ok ? id : null });
 }

@@ -29,6 +29,9 @@ const FIELD_LABEL: Record<string, string> = {
   price: '价格',
   compareAtPrice: '划线价',
   status: '状态',
+  description: '描述',
+  featureBullets: '卖点亮片',
+  featuredImage: '主图',
 };
 
 export default function ChangesPage() {
@@ -39,6 +42,17 @@ export default function ChangesPage() {
   const [loading, setLoading] = useState(true);
   const [publishing, setPublishing] = useState(false);
   const [msg, setMsg] = useState('');
+  // 角色渲染（2026-11-29 权限批次任务 3）：ops 无发布按钮（保存 = 提交待审批员发布）
+  const [role, setRole] = useState('');
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.role && setRole(d.role))
+      .catch(() => {});
+  }, []);
+
+  const isPublisher = role === 'admin' || role === 'approver';
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -56,16 +70,29 @@ export default function ChangesPage() {
   }, [load]);
 
   async function revert(id: string) {
-    await fetch('/api/changes', {
+    // 撤销二次确认（2026-11-29 权限批次任务 5）
+    if (!window.confirm('确认撤销这条修改？（撤销后从清单移除，前台回到原值）')) return;
+    const res = await fetch('/api/changes', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setMsg(data.error || '撤销失败');
+      return;
+    }
     load();
   }
 
   async function revertNew(id: string) {
-    await fetch(`/api/products/new?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (!window.confirm('确认撤销这批/这条新品记录？')) return;
+    const res = await fetch(`/api/products/new?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setMsg(data.error || '撤销失败');
+      return;
+    }
     load();
   }
 
@@ -92,17 +119,27 @@ export default function ChangesPage() {
         <div>
           <h1 className="text-xl font-semibold">变更与发布</h1>
           <p className="mt-1 text-sm text-zinc-500">
-            所有修改先进入待发布清单，确认无误后一键发布（演示版：写入 vertex 的 admin-overrides.json）
+            所有修改先进入待发布清单，确认无误后一键发布（写入 vertex 的 admin-overrides.json）
           </p>
         </div>
-        <button
-          onClick={publish}
-          disabled={publishing || (pending.length === 0 && newPending.length === 0)}
-          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
-        >
-          {publishing ? '发布中…' : `发布全部（修改 ${pending.length} · 新品 ${newPending.length}）`}
-        </button>
+        {isPublisher ? (
+          <button
+            onClick={publish}
+            disabled={publishing || (pending.length === 0 && newPending.length === 0)}
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+          >
+            {publishing ? '发布中…' : `发布全部（修改 ${pending.length} · 新品 ${newPending.length}）`}
+          </button>
+        ) : (
+          // ops 角色：无发布按钮，只显示待审批状态（发布接口服务端同样仅 admin/approver）
+          <span className="rounded-full bg-amber-50 px-4 py-2 text-sm font-medium text-amber-700">
+            待审批——已提交修改需审批员（admin/approver）发布
+          </span>
+        )}
       </div>
+      {role === 'ops' && (
+        <p className="mt-2 text-xs text-zinc-400">当前账号为运营角色：编辑保存后自动进入待审批清单，由审批员统一发布。</p>
+      )}
       {msg && <p className="mt-3 text-sm text-zinc-600">{msg}</p>}
 
       <div className="mt-6 rounded-xl border border-zinc-200 bg-white">
@@ -144,9 +181,13 @@ export default function ChangesPage() {
                     </span>
                   </td>
                   <td className="px-5 py-2 text-right">
-                    <button onClick={() => revertNew(r.id)} className="text-xs text-red-500 hover:underline">
-                      撤销
-                    </button>
+                    {isPublisher ? (
+                      <button onClick={() => revertNew(r.id)} className="text-xs text-red-500 hover:underline">
+                        撤销
+                      </button>
+                    ) : (
+                      <span className="text-xs text-zinc-300">待审批</span>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -200,9 +241,13 @@ export default function ChangesPage() {
                     {new Date(c.at).toLocaleString('zh-CN')}
                   </td>
                   <td className="w-14 px-5 py-2 text-right">
-                    <button onClick={() => revert(c.id)} className="text-xs text-red-500 hover:underline">
-                      撤销
-                    </button>
+                    {isPublisher ? (
+                      <button onClick={() => revert(c.id)} className="text-xs text-red-500 hover:underline">
+                        撤销
+                      </button>
+                    ) : (
+                      <span className="text-xs text-zinc-300">待审批</span>
+                    )}
                   </td>
                 </tr>
               ))}

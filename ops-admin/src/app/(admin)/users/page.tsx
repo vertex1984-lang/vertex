@@ -8,10 +8,20 @@ interface UserItem {
   disabled: boolean;
 }
 
+// 三级角色（2026-11-29 权限批次）：admin=管理员（开发自留）/ approver=审批员（运营负责人）/ ops=运营
+const ROLE_OPTIONS: { value: string; label: string; desc: string }[] = [
+  { value: 'ops', label: '运营（ops）', desc: '内容编辑；保存 = 提交待审批，不能发布、不能管理账号' },
+  { value: 'approver', label: '审批员（approver）', desc: '内容编辑 + 批准发布；不能管理账号' },
+  { value: 'admin', label: '管理员（admin）', desc: '全部权限（开发自留，慎选）' },
+];
+
+const ROLE_LABEL: Record<string, string> = { admin: '管理员', approver: '审批员', ops: '运营' };
+
 export default function UsersPage() {
   const [users, setUsers] = useState<UserItem[]>([]);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [newRole, setNewRole] = useState('ops');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -40,7 +50,7 @@ export default function UsersPage() {
     const res = await fetch('/api/users', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ username, password, role: newRole }),
     });
     const data = await res.json();
     setBusy(false);
@@ -55,6 +65,11 @@ export default function UsersPage() {
   }
 
   async function toggleDisabled(u: UserItem) {
+    // 停用/启用二次确认（2026-11-29 权限批次任务 5）
+    const action = u.disabled ? '启用' : '停用';
+    if (!window.confirm(`确认${action}账号「${u.username}」？${!u.disabled ? '停用后该账号立即无法登录。' : ''}`)) {
+      return;
+    }
     setBusy(true);
     setMsg('');
     const res = await fetch('/api/users', {
@@ -91,7 +106,8 @@ export default function UsersPage() {
     <div className="max-w-3xl">
       <h1 className="mb-1 text-xl font-semibold">用户管理</h1>
       <p className="mb-6 text-sm text-zinc-500">
-        后台登录账号管理。角色暂不细分（统一运营权限）；停用立即生效（该账号无法再登录）。
+        后台登录账号管理。三级角色：管理员（全部权限）/ 审批员（可发布）/ 运营（编辑待审批）；
+        停用立即生效（该账号无法再登录）。
       </p>
 
       <form onSubmit={addUser} className="mb-8 flex items-end gap-3 rounded-xl border border-zinc-200 bg-white p-5">
@@ -115,6 +131,21 @@ export default function UsersPage() {
             placeholder="至少 8 位"
             required
           />
+        </label>
+        <label className="block text-sm">
+          <span className="mb-1 block font-medium">角色</span>
+          <select
+            value={newRole}
+            onChange={(e) => setNewRole(e.target.value)}
+            className="w-48 rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand-500"
+          >
+            {ROLE_OPTIONS.map((r) => (
+              <option key={r.value} value={r.value}>{r.label}</option>
+            ))}
+          </select>
+          <span className="mt-1 block max-w-48 text-xs text-zinc-400">
+            {ROLE_OPTIONS.find((r) => r.value === newRole)?.desc}
+          </span>
         </label>
         <button
           type="submit"
@@ -149,7 +180,7 @@ export default function UsersPage() {
                       <span className="ml-2 rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-500">当前登录</span>
                     )}
                   </td>
-                  <td className="px-5 py-3">{u.role}</td>
+                  <td className="px-5 py-3">{ROLE_LABEL[u.role] || u.role}</td>
                   <td className="px-5 py-3">
                     {u.disabled ? (
                       <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-600">已停用</span>

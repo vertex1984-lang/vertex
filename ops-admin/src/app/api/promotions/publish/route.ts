@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
+import { appendAudit } from '@/lib/audit';
 import { readDb, writeDb } from '@/lib/db';
+import { requirePublisher } from '@/lib/rbac';
 import { PROMOTIONS_TARGET } from '@/lib/env';
 
 /**
@@ -8,7 +10,9 @@ import { PROMOTIONS_TARGET } from '@/lib/env';
  * start≤now≤end 现算"在线"，到期前端自动回退无需重发），幂等自愈；pending → published。
  * 折扣码仅落后台台账，不进发布产物（批次 1 不同步 Shopify，等闸门 A）。
  */
-export async function POST() {
+export async function POST(req: Request) {
+  const guard = await requirePublisher(req);
+  if ('error' in guard) return guard.error;
   const db = readDb();
   const pendingCount = db.promotions.filter((p) => p.status === 'pending').length;
   // 空活动表也允许发布（撤下全部活动，横幅回退预售/免邮，幂等自愈）
@@ -41,6 +45,7 @@ export async function POST() {
     }
   }
   writeDb(db);
+  appendAudit(guard.user.username, guard.user.role, 'publish', `promotions(${pendingCount})`);
 
   return NextResponse.json({
     ok: true,

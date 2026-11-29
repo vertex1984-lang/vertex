@@ -39,6 +39,13 @@ export default function WishlistPage() {
     capturesByProduct.set(key, list);
   }
 
+  // 游客收藏匿名点击计数（2026-11-29 漏斗方案 A）：漏斗上半截——点击数 vs 留资数
+  const clickCount = new Map<string, number>();
+  for (const c of db.wishlistClicks ?? []) {
+    const key = norm(c.productId);
+    if (key) clickCount.set(key, (clickCount.get(key) || 0) + 1);
+  }
+
   // 快照 join（asin 大小写不敏感）；快照缺失/商品不在快照 → 名称图留空，页面显示 id 兜底
   let byAsin: Map<string, { title: string; image: string }> | null = null;
   try {
@@ -50,13 +57,14 @@ export default function WishlistPage() {
     byAsin = null; // snapshot.json 缺失：全部走 id 兜底，不报错
   }
 
-  const allIds = new Set<string>([...accountCount.keys(), ...captureCount.keys()]);
+  const allIds = new Set<string>([...accountCount.keys(), ...captureCount.keys(), ...clickCount.keys()]);
   const rows: WishlistRow[] = [];
   for (const productId of allIds) {
     const account = accountCount.get(productId) || 0;
     const captures = captureCount.get(productId) || 0;
     const total = account + captures;
-    if (total === 0) continue; // 合计 0 不显示（双保险，聚合源天然 >0）
+    const clicks = clickCount.get(productId) || 0;
+    if (total === 0 && clicks === 0) continue; // 全零不显示（双保险）
     // 展示形态：key 已归一小写，还原 makimoo-ASIN 大写口径（与 vertex product.id 一致）；
     // 非 makimoo- 前缀的历史 id 原样显示
     const displayId = /^makimoo-/.test(productId)
@@ -72,18 +80,20 @@ export default function WishlistPage() {
       captures,
       total,
       consents: consentCount.get(productId) || 0,
+      clicks,
       captureList: (capturesByProduct.get(productId) || []).sort((a, b) => b.at.localeCompare(a.at)),
     });
   }
-  rows.sort((a, b) => b.total - a.total || b.captures - a.captures || a.productId.localeCompare(b.productId));
+  rows.sort((a, b) => b.total - a.total || b.clicks - a.clicks || b.captures - a.captures || a.productId.localeCompare(b.productId));
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold">心愿单选品 💗</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          账号收藏 {db.wishlists.length} 位买家 / 游客留资 {db.wishlistCaptures.length} 条——按款聚合，
-          合计降序 = 下一批选品候选池（每月 5-10 款入预，走换款流程上 First Drop）
+          账号收藏 {db.wishlists.length} 位买家 / 游客留资 {db.wishlistCaptures.length} 条 / 游客点击{' '}
+          {(db.wishlistClicks ?? []).length} 次——按款聚合，合计降序 = 下一批选品候选池
+          （点击数 vs 留资数 = 留资转化漏斗，2026-11-29 方案 A）
         </p>
       </div>
       <WishlistBoard rows={rows} />

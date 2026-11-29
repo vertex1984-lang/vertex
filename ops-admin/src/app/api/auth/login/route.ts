@@ -6,12 +6,16 @@ export async function POST(req: NextRequest) {
   if (!username || !password) {
     return NextResponse.json({ error: '请输入账号和密码' }, { status: 400 });
   }
-  const token = await login(String(username), String(password));
-  if (!token) {
-    return NextResponse.json({ error: '账号或密码错误' }, { status: 401 });
+  const result = await login(String(username), String(password));
+  if (!result.ok) {
+    const locked = 'lockedForMinutes' in result && !!result.lockedForMinutes;
+    const message = locked
+      ? `失败次数过多，账号已锁定，请约 ${(result as { lockedForMinutes: number }).lockedForMinutes} 分钟后再试`
+      : '账号或密码错误';
+    return NextResponse.json({ error: message, locked }, { status: 401 });
   }
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(SESSION_COOKIE, token, {
+  res.cookies.set(SESSION_COOKIE, result.token, {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',

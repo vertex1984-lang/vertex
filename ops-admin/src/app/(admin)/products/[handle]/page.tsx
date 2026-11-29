@@ -10,6 +10,8 @@ interface Product {
   title: string;
   /** 当前生效描述（快照基线 + 已发布覆盖归并；批次 3+ 编辑页回填用） */
   description: string;
+  /** PDP 卖点亮片（2026-11-29 任务 6a：覆盖优先，无覆盖按描述切分；编辑页逐条编辑） */
+  featureBullets: string[];
   productType: string;
   subcategory: string | null;
   price: number;
@@ -39,8 +41,12 @@ const FIELD_LABEL: Record<string, string> = {
   compareAtPrice: '划线价',
   status: '状态',
   description: '描述',
+  featureBullets: '卖点亮片',
   featuredImage: '主图',
 };
+
+// 角色中文标签（2026-11-29 权限批次）
+const ROLE_LABEL: Record<string, string> = { admin: '管理员', approver: '审批员', ops: '运营' };
 
 export default function ProductDetailPage() {
   const { handle } = useParams<{ handle: string }>();
@@ -52,16 +58,18 @@ export default function ProductDetailPage() {
   const [price, setPrice] = useState('');
   const [compareAtPrice, setCompareAtPrice] = useState('');
   const [status, setStatus] = useState('live');
-  // 批次 3 任务 3.1/3.2：描述编辑 + 主图替换
-  const [desc, setDesc] = useState('');
-  // 回填基线（打开页面时的生效文案）：保存时与当前输入比对——未改动不发送，
-  // 避免「只想改标题却顺手把预填描述存成覆盖」
-  const [descBaseline, setDescBaseline] = useState('');
+  // 2026-11-29 任务 6a：描述字段重设计（领导已拍板）——改编辑前台四条卖点亮片（featureBullets），
+  // 原长文案描述字段隐藏（不在前台展示的不要）。每条一个输入框，最多 5 条（前台渲染前 5 条）
+  const [bullets, setBullets] = useState<string[]>([]);
+  // 回填基线（打开页面时的生效卖点亮片 JSON）：保存时比对——未改动不发送，防误存覆盖
+  const [bulletsBaseline, setBulletsBaseline] = useState<string[]>([]);
   const [featuredPending, setFeaturedPending] = useState('');
   const [uploading, setUploading] = useState(false);
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
+  // 当前登录角色（2026-11-29 权限批次）：ops 保存提示"已提交待审批员发布"
+  const [role, setRole] = useState('');
 
   async function load() {
     const res = await fetch(`/api/products/${handle}`);
@@ -74,29 +82,31 @@ export default function ProductDetailPage() {
     setPrice(String(prod.price));
     setCompareAtPrice(prod.compareAtPrice == null ? '' : String(prod.compareAtPrice));
     setStatus(prod.status);
-    // 描述回填（批次 3+ 「打开即见当前生效文案」）：pending 草稿 > 生效基线
-    // （prod.description = 快照原文 + 已发布覆盖归并）；主图 pending 供预览展示
+    // 卖点亮片回填（任务 6a）：pending 草稿/生效覆盖 > 描述切分兜底（接口已归并，直接用）
     const chs: ChangeEntry[] = data.changes || [];
-    const descPending = chs.find((c) => c.field === 'description' && c.status === 'pending');
-    const backfill = descPending ? descPending.newValue : (prod.description ?? '');
-    setDesc(backfill);
-    setDescBaseline(backfill);
+    const backfillBullets = prod.featureBullets ?? [];
+    setBullets(backfillBullets);
+    setBulletsBaseline(backfillBullets);
     const imgChange = chs.find((c) => c.field === 'featuredImage' && c.status === 'pending');
     setFeaturedPending(imgChange ? imgChange.newValue : '');
   }
 
   useEffect(() => {
     load();
+    fetch('/api/auth/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.role && setRole(d.role))
+      .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handle]);
 
   async function save() {
     setSaving(true);
     setMsg('');
-    // 描述守卫：清空 = 撤销覆盖（原语义）；与回填基线相同 = 未改动不发送（防误存覆盖）；有改动才建 pending
-    const descTrim = desc.trim();
-    const descPayload =
-      descTrim === '' ? '' : descTrim === descBaseline.trim() ? undefined : descTrim;
+    // 卖点亮片守卫（任务 6a）：与回填基线相同 = 未改动不发送；清空全部 = 发 []（撤销覆盖回基线）
+    const cleaned = bullets.map((s) => s.trim()).filter((s) => s.length > 0);
+    const same =
+      cleaned.length === bulletsBaseline.length && cleaned.every((s, i) => s === bulletsBaseline[i]);
     const res = await fetch(`/api/products/${handle}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -105,7 +115,7 @@ export default function ProductDetailPage() {
         price,
         compareAtPrice,
         status,
-        ...(descPayload !== undefined ? { description: descPayload } : {}),
+        ...(same ? {} : { featureBullets: cleaned }),
         note: note || undefined,
       }),
     });
@@ -115,7 +125,13 @@ export default function ProductDetailPage() {
       setMsg(data.error || '保存失败');
       return;
     }
-    setMsg(data.changed.length > 0 ? `已保存 ${data.changed.length} 项修改（待发布）✓` : '没有变化 ✓');
+    setMsg(
+      data.changed.length > 0
+        ? role === 'ops'
+          ? `已提交 ${data.changed.length} 项修改（待审批员发布）✓`
+          : `已保存 ${data.changed.length} 项修改（待发布）✓`
+        : '没有变化 ✓'
+    );
     setNote('');
     load();
     router.refresh();
@@ -205,7 +221,7 @@ export default function ProductDetailPage() {
               </div>
               {/* 批次 3 任务 3.2：换主图——上传直写 vertex/public/images/products/<asin>/，URL 进 featuredImage 覆盖 */}
               <div className="mt-4 rounded-lg border border-dashed border-zinc-300 p-3">
-                <label className="mb-1 block text-xs font-medium text-zinc-500">替换主图（webp/png/jpg，≤8MB；发布后 PDP 主图生效）</label>
+                <label className="mb-1 block text-xs font-medium text-zinc-500">替换主图（webp/png/jpg，≤8MB；发布后 PDP 主画廊与分享卡生效）</label>
                 <input
                   type="file"
                   accept=".webp,.png,.jpg,.jpeg"
@@ -227,15 +243,46 @@ export default function ProductDetailPage() {
             <h2 className="text-sm font-medium text-zinc-700">编辑商品信息</h2>
             <div className="mt-4 space-y-4 text-sm">
               <div>
-                <label className="mb-1 block font-medium">描述（已预填当前生效文案，直接改；保存→发布后覆盖 PDP；清空保存 = 撤销覆盖回原文案）</label>
-                <textarea
-                  value={desc}
-                  onChange={(e) => setDesc(e.target.value)}
-                  rows={5}
-                  placeholder="留空保存 = 撤销覆盖（回站点原描述）"
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 outline-none focus:border-brand-500"
-                />
-                <p className="mt-1 text-xs text-zinc-400">纯文本即可（PDP 按句切分渲染成段落）；≤5000 字符；文案里保留尺寸/材质等参数句（参数展示位依赖）</p>
+                <label className="mb-1 block font-medium">
+                  卖点亮片（逐条编辑，前台 PDP 逐条渲染；最多 5 条，每条 ≤300 字符）
+                </label>
+                <div className="space-y-2">
+                  {bullets.map((b, i) => (
+                    <div key={i} className="flex items-start gap-2">
+                      <span className="mt-2 text-xs text-zinc-400">{i + 1}.</span>
+                      <textarea
+                        value={b}
+                        rows={2}
+                        onChange={(e) => {
+                          const next = [...bullets];
+                          next[i] = e.target.value;
+                          setBullets(next);
+                        }}
+                        placeholder={`卖点 ${i + 1}（材质 / 尺寸 / 工艺等参数句也在这里）`}
+                        className="flex-1 rounded-lg border border-zinc-300 px-3 py-2 outline-none focus:border-brand-500"
+                      />
+                      <button
+                        onClick={() => setBullets(bullets.filter((_, j) => j !== i))}
+                        className="mt-1 text-xs text-red-400 hover:text-red-600"
+                        title="删除这条卖点"
+                      >
+                        删除
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                {bullets.length < 5 && (
+                  <button
+                    onClick={() => setBullets([...bullets, ''])}
+                    className="mt-2 text-xs text-brand-600 underline-offset-2 hover:underline"
+                  >
+                    + 添加一条卖点
+                  </button>
+                )}
+                <p className="mt-1 text-xs text-zinc-400">
+                  发布后覆盖前台商品详情页的卖点点列表（逐条展示）；全部清空保存 = 撤销覆盖回站点原文案。
+                  原长文案描述字段不在前台正文展示，已按领导要求隐藏。
+                </p>
               </div>
               <div>
                 <label className="mb-1 block font-medium">标题</label>

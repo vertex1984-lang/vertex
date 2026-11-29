@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
+import { appendAudit } from '@/lib/audit';
 import { readDb, writeDb } from '@/lib/db';
+import { requirePublisher } from '@/lib/rbac';
 import { ORDER_STATUS_TARGET_PUBLIC, ORDER_STATUS_TARGET_SRC } from '@/lib/env';
 import { orderEmailHash } from '@/lib/order';
 import { CF_ACCOUNT_ID, CF_API_BASE, CF_API_TOKEN, ORDER_STATUS_KV_NAMESPACE } from '@/lib/env';
@@ -17,7 +19,9 @@ import { CF_ACCOUNT_ID, CF_API_BASE, CF_API_TOKEN, ORDER_STATUS_KV_NAMESPACE } f
  *   （静态遮蔽 Function 的切换顺序由协作侧在 Function 线上确认后处理，见文档三.3）。
  *   KV 写入失败时本接口返回 502 且**不翻转** pending → published（重试发布幂等自愈）。
  */
-export async function POST() {
+export async function POST(req: Request) {
+  const guard = await requirePublisher(req);
+  if ('error' in guard) return guard.error;
   const db = readDb();
   const pendingCount = db.orders.filter((o) => o.status === 'pending').length;
   // 空台账也允许发布（清空前台查单数据，幂等自愈）
@@ -86,6 +90,7 @@ export async function POST() {
     }
   }
   writeDb(db);
+  appendAudit(guard.user.username, guard.user.role, 'publish', `orders(${pendingCount})`);
 
   return NextResponse.json({
     ok: true,

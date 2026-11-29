@@ -18,6 +18,8 @@ export interface WishlistRow {
   consents: number;
   /** 游客留资明细（名单展开；账号收藏不展开——只有 customerId 无邮箱，隐私设计） */
   captureList: { email: string; marketingConsent: boolean; at: string; source: string }[];
+  /** 游客收藏点击数（2026-11-29 漏斗方案 A：匿名计数，无邮箱） */
+  clicks: number;
 }
 
 /**
@@ -76,8 +78,10 @@ export default function WishlistBoard({ rows }: { rows: WishlistRow[] }) {
               <tr className="border-b border-zinc-200 text-left text-xs text-zinc-500">
                 <th className="w-10 px-4 py-2 font-medium">#</th>
                 <th className="px-2 py-2 font-medium">商品</th>
-                <th className="w-20 px-2 py-2 text-right font-medium">账号收藏</th>
+                <th className="w-20 px-2 py-2 text-right font-medium">游客点击</th>
                 <th className="w-20 px-2 py-2 text-right font-medium">游客留资</th>
+                <th className="w-16 px-2 py-2 text-right font-medium">转化</th>
+                <th className="w-20 px-2 py-2 text-right font-medium">账号收藏</th>
                 <th className="w-16 px-2 py-2 text-right font-medium">合计</th>
                 <th className="w-20 px-2 py-2 text-right font-medium">同意营销</th>
                 <th className="w-24 px-4 py-2 text-right font-medium">名单</th>
@@ -110,8 +114,12 @@ export default function WishlistBoard({ rows }: { rows: WishlistRow[] }) {
                           </div>
                         </div>
                       </td>
-                      <td className="px-2 py-3 text-right tabular-nums text-zinc-700">{r.account}</td>
+                      <td className="px-2 py-3 text-right tabular-nums text-zinc-700">{r.clicks}</td>
                       <td className="px-2 py-3 text-right tabular-nums text-zinc-700">{r.captures}</td>
+                      <td className="px-2 py-3 text-right tabular-nums text-zinc-500">
+                        {r.clicks > 0 ? `${Math.round((r.captures / r.clicks) * 100)}%` : '—'}
+                      </td>
+                      <td className="px-2 py-3 text-right tabular-nums text-zinc-700">{r.account}</td>
                       <td className="px-2 py-3 text-right font-semibold tabular-nums text-brand-700">{r.total}</td>
                       <td className="px-2 py-3 text-right tabular-nums text-zinc-700">{r.consents}</td>
                       <td className="px-4 py-3 text-right">
@@ -129,7 +137,7 @@ export default function WishlistBoard({ rows }: { rows: WishlistRow[] }) {
                     </tr>
                     {open && (
                       <tr className="border-b border-zinc-100 bg-zinc-50/60">
-                        <td colSpan={7} className="px-8 py-3">
+                        <td colSpan={9} className="px-8 py-3">
                           <ul className="space-y-1 text-xs text-zinc-600">
                             {r.captureList.map((c) => (
                               <li key={c.email}>

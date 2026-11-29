@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
+import { appendAudit } from '@/lib/audit';
 import { readDb, writeDb } from '@/lib/db';
+import { requirePublisher } from '@/lib/rbac';
 import { PREORDER_TARGET, SHOPIFY_MAP_SOURCE } from '@/lib/env';
 
 /**
@@ -37,7 +39,9 @@ function resolveShopifyHandle(siteHandle: string, slugMap: Map<string, string>):
  * 发布预售配置：published 条目全量重写 vertex admin-preorder.json（幂等自愈）；
  * pending → published。发布后需在 vertex 侧重新构建生效（静态站构建期读取该文件）。
  */
-export async function POST() {
+export async function POST(req: Request) {
+  const guard = await requirePublisher(req);
+  if ('error' in guard) return guard.error;
   const db = readDb();
   const published = db.preorder.filter((e) => e.status === 'published' || e.status === 'pending');
   const pendingCount = db.preorder.filter((e) => e.status === 'pending').length;
@@ -76,6 +80,7 @@ export async function POST() {
     }
   }
   writeDb(db);
+  appendAudit(guard.user.username, guard.user.role, 'publish', `preorder(${pendingCount})`);
 
   return NextResponse.json({ ok: true, configs: published.length, pendingPublished: pendingCount, target: PREORDER_TARGET });
 }
