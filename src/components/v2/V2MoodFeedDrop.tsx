@@ -14,10 +14,11 @@ import V2CarouselRow from '@/components/v2/V2CarouselRow';
 
 const CARDS = [
   { image: '/images/collections/cat-social-bedding.webp', caption: 'Bedding', desc: 'Sheets, duvets & full sets', href: '/products/?cat=bedding', alt: 'Soft bedding set styled on a bed in warm light' },
-  { image: '/images/mood/mood-living.webp', caption: 'Blankets', desc: 'Soft layers for slow afternoons', href: '/products/?cat=blankets', alt: 'Cozy living room sofa with cream faux-fur throw blanket in afternoon light' },
+  { image: '/images/mood/mood-living.webp', caption: 'Blankets & Throws', desc: 'Soft layers for slow afternoons', href: '/products/?cat=blankets', alt: 'Cozy living room sofa with cream faux-fur throw blanket in afternoon light' },
   { image: '/images/collections/cat-social-pillows.webp', caption: 'Pillows', desc: 'Bed, decorative & neck pillows', href: '/products/?cat=pillows', alt: 'Soft cream pillows styled on a bed in warm light' },
-  { image: '/images/mood/mood-mats.webp', caption: 'Mats', desc: 'A warm welcome underfoot', href: '/products/?cat=mats', alt: 'Warm entryway with woven mat and slippers in morning light' },
-  { image: '/images/mood/mood-towels.webp', caption: 'Towels', desc: 'Spa-soft, every single day', href: '/products/?cat=towels', alt: 'Bright bathroom spa corner with stacked cream cotton towels' },
+  // 2026-11-29 用户定：Mats 类目全站砍掉，卡片随类目移除（图 mood-mats.webp 保留备用）；
+  // Towels 显示名改为 "Towels & Bathrobes"
+  { image: '/images/mood/mood-towels.webp', caption: 'Towels & Bathrobes', desc: 'Spa-soft, every single day', href: '/products/?cat=towels', alt: 'Bright bathroom spa corner with stacked cream cotton towels' },
   { image: '/images/collections/cat-social-cushions.webp', caption: 'Cushions', desc: 'For chairs, sofas & seats', href: '/products/?cat=cushions', alt: 'Cream cushions on a chair in warm home setting' },
 ];
 

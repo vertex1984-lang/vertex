@@ -10,7 +10,7 @@ import { v2url } from '@/lib/v2paths';
 const CATEGORIES = [
   { name: 'Pillows', desc: 'Bed, decorative & neck pillows', image: '/images/collections/cat-social-pillows.webp', href: '/products/?cat=pillows' },
   { name: 'Cushions', desc: 'For chairs, sofas & seats', image: '/images/collections/cat-social-cushions.webp', href: '/products/?cat=cushions' },
-  { name: 'Decor', desc: 'Wall art & warm accents', image: '/images/collections/cat-social-decor.webp', href: '/products/?cat=decor' },
+  // 2026-11-29 用户定：Decor 类目全站砍掉，卡片随类目移除（图 cat-social-decor.webp 保留备用）
 ];
 
 /** 类目卡：图上渐变 + 左下类名（ins 版 2026-10-08 测试副本：去掉 Shop Now，只留类名） */
@@ -60,8 +60,8 @@ export default function V2CategoryGrid() {
       </div>
       {/* 移动端（2026-10-08 用户定）：单列竖排、打满屏幕宽度（去掉 px-3），
           每张卡 aspect-square——高度 = 原 2列×2行四张卡的总高度（≈屏宽）；
-          桌面端 3 列一行（Bedding 卡已移除），lg:px-10 与 Best Sellers 一致 */}
-      <div className="lg:px-10 grid grid-cols-1 lg:grid-cols-3 gap-2 lg:gap-5">
+          桌面端 2 列一行（2026-11-29 用户定：Decor 卡随类目砍掉移除后剩 2 张），lg:px-10 与 Best Sellers 一致 */}
+      <div className="lg:px-10 grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-5">
         {CATEGORIES.map((cat) => (
           <CategoryCard key={cat.name} cat={cat} className="aspect-square" />
         ))}

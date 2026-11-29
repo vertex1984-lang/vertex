@@ -11,10 +11,9 @@ export interface HotSearch {
 export const HOT_SEARCHES: HotSearch[] = [
   { label: 'Linen Bedding', href: '/bedding/linen/' },
   { label: 'Cotton Towels', href: '/products?cat=towels&sub=towels' },
-  { label: 'Area Rugs', href: '/products?cat=mats&sub=area-rugs' },
+  // 2026-11-29 用户定：Mats 类目全站砍掉，'Area Rugs' / 'Bath Mats' 热词随类目移除
   { label: 'Pillow Covers', href: '/pillows/decorative-pillows/' },
   { label: 'Blankets & Throws', href: '/products?cat=blankets' },
-  { label: 'Bath Mats', href: '/products?cat=mats&sub=bath-mats' },
 ];
 
 /** 历史搜索区块展示条数（存储上限 20 条在 user-profile.ts） */

@@ -1,5 +1,6 @@
 import { resolveUrl } from '@/lib/paths';
 import V2DragScrollRow from '@/components/v2/V2DragScrollRow';
+import V2HeroRuleOverlay from '@/components/v2/V2HeroRuleOverlay';
 
 /**
  * /products?cat=bedding 类目页头（2026-10-23 用户定：全站类目统一按 cushions 标准改造）：
@@ -14,6 +15,9 @@ import V2DragScrollRow from '@/components/v2/V2DragScrollRow';
  * 链接清单由 products/page.tsx 按家族数据动态算出后传入。
  * hero 图：桌面端 bedding/hero-desktop.webp、移动端 bedding/hero-mobile.webp
  * （2026-10-27 用户定换 editorial-A 侘寂微水泥 loft 图；原图备份为 hero-*-prev.webp）。
+ * 2026-11-28 用户定：Drop 模式规则文字放在 hero 图底部居中（V2HeroRuleOverlay），
+ * 图底部加深色渐变滤镜凸显白字；移动端折叠半句 + chevron 点击展开。
+ *（此前曾改为纯文字页头、图下横条两版，均同日废弃；横条组件 V2PreorderInfoBar 已删除。）
  */
 
 export interface BeddingHeroLink {
@@ -87,6 +91,9 @@ export default function V2BeddingCatHero({
               </p>
             )}
           </div>
+          {/* Drop 模式规则叠字（2026-11-28 用户定）：hero 图底部居中 + 底部深色渐变滤镜
+              （取代图下横条）；移动端折叠为半句 + chevron，点击展开余下文字 */}
+          <V2HeroRuleOverlay />
         </div>
         {/* 快链：横滚标签行，类型 + 面料一排横滑；Coming Soon 为虚线灰化不可点 */}
         <nav
@@ -137,6 +144,9 @@ export default function V2BeddingCatHero({
                 <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/85">{intro}</p>
               )}
             </div>
+            {/* Drop 模式规则叠字（2026-11-28 用户定）：hero 图底部居中 + 底部深色渐变滤镜
+                （取代图下横条），桌面端整句居中展示 */}
+            <V2HeroRuleOverlay />
           </div>
           {/* 快链排在图正下方：类型组 + 竖分隔线 + 面料组；
               屏宽不足不换行，单行可拖拽滚动，见 V2DragScrollRow */}

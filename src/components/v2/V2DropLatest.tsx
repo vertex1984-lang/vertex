@@ -8,8 +8,9 @@ import { preorderOf, mergedPreorderOf, PREORDER_SALE_DEADLINE_LABEL } from '@/da
  * 与首页 V2FirstDrop 同一卡片/合并/进度条逻辑，差异只在叙事层：
  * Drop 编号 eyebrow + 右侧截止徽章（潮牌 Drop 语言），导流 /pre-order/。
  */
-// 与 V2FirstDrop 同口径：最新 4 款 Queen 代表（合并卡自动带出 Queen/King 全尺寸）
-const DROP_REPRESENTATIVES = [
+// 与 V2FirstDrop 同口径：最新 4 款 Queen 代表（合并卡自动带出 Queen/King 全尺寸）。
+// 2026-11-28 导出：bedding 类目预售专区（V2PreOrderZone）也按此 4 款选品，与首页一致
+export const DROP_REPRESENTATIVES = [
   'makimoo-queen-bedding-set-4-piece-linen-feel-sketch-rose-ivory-queen-mk-skrose4-ivory-queen', // Sketch Rose
   'makimoo-queen-bedding-set-4-piece-linen-feel-scarlet-toile-queen-mk-toile4-scarlet-queen', // Scarlet Toile
   'makimoo-queen-bedding-set-4-piece-cotton-feel-champagne-cream-queen-mk-champ4-cream-queen', // Champagne

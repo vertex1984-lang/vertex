@@ -38,14 +38,20 @@ export default function V2HeroDrop() {
         Pre-order ends {PREORDER_SALE_DEADLINE_LABEL} · 30% off
       </div>
 
-      <div className="relative z-10 h-full max-w-[1400px] mx-auto px-6 flex flex-col justify-end pb-[16%] -translate-y-[7%] lg:max-w-none lg:px-[7vw] lg:-translate-y-[calc(70px+7%)] lg:justify-end lg:pb-[8vh]">
-        <p className="text-[11px] lg:text-sm font-bold tracking-[0.3em] uppercase text-cream/85 mb-2 lg:mb-3 animate-fade-in-up">
+      {/* 2026-11-29 用户反馈修复：撤掉 -translate-y-[7%]——它以文字块自身高度为基准，
+          不同设备文字换行数不同导致块高不同、位置漂移（真机上文字跑到亮色被套区）。
+          改为纯 pb（相对容器宽度，容器宽高比固定 → 换算成高度也是固定比例），
+          文字块底边锚定在深色地板区域，换行只会向上长、底边不动；另加轻文字阴影兜底对比度。
+          pb 取值 13% → 16%（同日用户定：整体上移一点，保持锚定）。
+          桌面端 calc(70px+7%) 不动（文案区在左侧深色区，无此问题） */}
+      <div className="relative z-10 h-full max-w-[1400px] mx-auto px-6 flex flex-col justify-end pb-[16%] lg:max-w-none lg:px-[7vw] lg:-translate-y-[calc(70px+7%)] lg:justify-end lg:pb-[8vh]">
+        <p className="text-[11px] lg:text-sm font-bold tracking-[0.3em] uppercase text-cream/85 mb-2 lg:mb-3 animate-fade-in-up [text-shadow:0_1px_4px_rgba(0,0,0,0.35)]">
           Drop 01 · Now Live
         </p>
-        <h1 className="text-[32px] lg:text-[50px] lg:leading-[1.05] font-extrabold tracking-tight leading-[1.05] text-cream max-w-3xl mb-2 lg:mb-3 animate-fade-in-up">
+        <h1 className="text-[32px] lg:text-[50px] lg:leading-[1.05] font-extrabold tracking-tight leading-[1.05] text-cream max-w-3xl mb-2 lg:mb-3 animate-fade-in-up [text-shadow:0_1px_6px_rgba(0,0,0,0.4)]">
           The First Collection
         </h1>
-        <p className="text-sm lg:text-lg text-cream/90 max-w-xl mb-[18px] lg:mb-7 animate-fade-in-up" style={{ animationDelay: '150ms' }}>
+        <p className="text-sm lg:text-lg text-cream/90 max-w-xl mb-[18px] lg:mb-7 animate-fade-in-up [text-shadow:0_1px_4px_rgba(0,0,0,0.35)]" style={{ animationDelay: '150ms' }}>
           In-house designs. Finely crafted. 30% off at launch.
         </p>
         <div className="flex flex-wrap items-center gap-3 animate-fade-in-up" style={{ animationDelay: '300ms' }}>

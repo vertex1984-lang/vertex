@@ -7,8 +7,10 @@
  * （admin-preorder.json 的 sale 口径）→ 活动到期回退常规免邮文案。
  *
  * 布局约束：iOS 26 刘海对策要求公告条保持 static 文档流 + 纯色条
- * （见 V2Header 内刘海注释）；2026-11-28 用户定：底色 bg-brand → bg-charcoal
- * （与 /drop-home hero 下方预售流程条同色）。
+ * （见 V2Header 内刘海注释）。底色沿革：最初 bg-brand（浅棕）→ 2026-11-28 改
+ * bg-charcoal（配 /drop-home 流程条）→ 同日用户定改回 bg-brand → 2026-11-29
+ * 用户定改回 bg-charcoal（对齐首页预售徽章/HowItWorksBar 底色），字色改
+ * text-cream/60（对齐 "How Makimoo Works" 标签字色）。
  *
  * 时序安全（与预售横幅同一策略）：
  * - SSG 帧：构建期已过滤"在线"促销（ACTIVE_PROMOTIONS），无促销时按预售横幅静态帧渲染；
@@ -110,7 +112,7 @@ export default function PromotionsBanner() {
 
   return (
     <div
-      className="bg-charcoal text-cream text-center text-[11px] lg:text-xs font-medium tracking-wide px-4 py-2"
+      className="bg-charcoal text-cream/60 text-center text-[11px] lg:text-xs font-medium tracking-wide px-4 py-2"
       onClick={handleClick}
       role={promo ? 'button' : undefined}
       {...(promo ? { tabIndex: 0, onKeyDown: (e: React.KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && handleClick() } : {})}

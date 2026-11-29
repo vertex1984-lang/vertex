@@ -32,7 +32,7 @@ import { sortByWeight, weightOf } from '@/lib/weights';
 
 export const metadata: Metadata = {
   title: 'Shop by Category',
-  description: 'Browse all Makimoo categories: bedding, pillows, cushions, towels, blankets, mats and more home comfort essentials.',
+  description: 'Browse all Makimoo categories: bedding, pillows, cushions, towels & bathrobes, blankets & throws and more home comfort essentials.',
 };
 
 /** 全宽 hero 大图（2026-10-19 用户定：categories 页头改氛围图） */
@@ -88,7 +88,7 @@ function beddingPlpOrder(inCat: MakimooProduct[]): Map<string, number> {
  * towels   = V2TowelsShop：sortTowelFamilies → 二级分类注册表分区（家族构建见下方 visibleTowelFamilies）；
  * cushions = V2CushionsShop：sortCushionFamilies → 风格注册表分区；
  * blankets = V2BlanketsShop：系列分区（BLANKET_SECTIONS）→ 代表权重；
- * 其余类目（mats/decor）= /products 默认视图：≥2 风格组且 ≥4 款时按 STYLE_DISPLAY_RULES
+ * 其余类目（mats/decor 2026-11-29 已砍掉，分支留档）= /products 默认视图：≥2 风格组且 ≥4 款时按 STYLE_DISPLAY_RULES
  * 分区（分区内 = 同色去重 → 权重 → 家族聚拢），否则整表同口径平铺。
  */
 function orderLikeCategoryPage(catValue: string, inCat: MakimooProduct[], families: FamilyList): FamilyList {
@@ -200,7 +200,7 @@ export default function V2CategoriesPage() {
               Shop by Category
             </h1>
             <p className="mt-3 lg:mt-4 text-sm lg:text-base text-cream/85 max-w-xl">
-              Bedding, pillows, cushions, towels, blankets, mats and more — browse {totalStyles} comfort essentials by category.
+              Bedding, pillows, cushions, towels & bathrobes, blankets & throws — browse {totalStyles} comfort essentials by category.
             </p>
           </div>
         </div>

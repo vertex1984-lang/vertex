@@ -1,5 +1,6 @@
 import { resolveUrl } from '@/lib/paths';
 import V2DragScrollRow from '@/components/v2/V2DragScrollRow';
+import V2HeroRuleOverlay from '@/components/v2/V2HeroRuleOverlay';
 
 /**
  * /products?cat=cushions 类目页头（2026-10-18 用户定：按 bedding 类目页结构重建，见 V2BeddingCatHero）：
@@ -10,6 +11,8 @@ import V2DragScrollRow from '@/components/v2/V2DragScrollRow';
  * - 上标数 = 全部 SKU 数（每个颜色×尺寸变体都算一个产品，2026-10-18 用户定）
  * hero 图：双端同用 pdp-lifestyle/cushion-lifestyle-florist.webp（明亮花店橱窗 + 椅垫），
  * 桌面端取上部橱窗亮区（深色字直接叠），移动端取中部椅垫区。
+ * 2026-11-28 用户定（Drop 模式全类目推广，bedding 试点同款）：hero 图底部居中挂
+ * Drop 规则叠字（V2HeroRuleOverlay，桌面/移动两处；移动端外层容器加 relative 承载）。
  */
 
 export interface CushionsHeroLink {
@@ -59,7 +62,8 @@ export default function V2CushionsCatHero({
     <>
       {/* 移动端：竖版场景图上叠标题/描述 + 图下横滚标签；-mt-3 紧贴顶部导航（同 bedding，2026-10-16 用户定） */}
       <section className="lg:hidden mb-5" aria-label="Cushions overview">
-        <div className="-mx-3 -mt-3">
+        {/* 外层加 relative（2026-11-28 用户定）：承载图底部的 Drop 规则叠字（V2HeroRuleOverlay，absolute 定位） */}
+        <div className="-mx-3 -mt-3 relative">
           {/* 文字在图上方（2026-10-23 用户定：花店图太花，叠字看不清） */}
           <div className="px-4 pt-5 pb-4">
             <h1 className="text-3xl font-extrabold tracking-tight text-charcoal">
@@ -80,6 +84,9 @@ export default function V2CushionsCatHero({
               className="w-full aspect-[4/3] object-cover object-[center_58%] -mt-[7.5%]"
             />
           </div>
+          {/* Drop 模式规则叠字（2026-11-28 用户定，全类目推广，bedding 同款）：hero 图底部居中
+              + 底部深色渐变滤镜；移动端折叠半句 + chevron 点击展开 */}
+          <V2HeroRuleOverlay />
         </div>
         {/* 快链：横滚标签行；Coming Soon 为虚线灰化不可点 */}
         <nav
@@ -138,6 +145,9 @@ export default function V2CushionsCatHero({
                 <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/85">{intro}</p>
               )}
             </div>
+            {/* Drop 模式规则叠字（2026-11-28 用户定，全类目推广，bedding 同款）：hero 图底部居中
+                + 底部深色渐变滤镜，桌面端整句居中展示 */}
+            <V2HeroRuleOverlay />
           </div>
           {/* 快链排在图正下方，左缘与标题对齐再内缩一点（ml-2）；
               屏宽不足不换行，单行可拖拽滚动，见 V2DragScrollRow */}

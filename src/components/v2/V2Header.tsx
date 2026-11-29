@@ -12,7 +12,7 @@ import { fabricByMaterial, fabricDisplayName, BEDDING_FABRIC_SHORT_DESCS } from 
 import { PILLOW_TYPES, PILLOW_MATERIALS } from '@/data/pillows-taxonomy';
 import { getSubcategoriesOf } from '@/data/subcategories';
 import { BLANKET_SECTIONS } from '@/data/blanket-families';
-import { DECOR_SECTIONS } from '@/data/decor-families';
+// Decor / Mats 类目已全站砍掉（2026-11-29 用户定：非纺织品），DECOR_SECTIONS 引入随 decor 菜单列一并移除
 
 // V2 导航：cat 非空的项带 mega menu（该类目在售风格 + 示例图卡）
 // Featured 导航项已移除（2026-09 用户要求）；/best-sellers、/new-arrivals
@@ -24,11 +24,14 @@ const navLinks = [
   { label: 'Bedding', href: '/products?cat=bedding', cat: 'bedding' },
   { label: 'Pillows', href: '/products?cat=pillows', cat: 'pillows' },
   { label: 'Cushions', href: '/products?cat=cushions', cat: 'cushions' },
-  { label: 'Towels', href: '/products?cat=towels', cat: 'towels' },
-  { label: 'Mats', href: '/products?cat=mats', cat: 'mats' },
-  { label: 'Blankets', href: '/products?cat=blankets', cat: 'blankets' },
-  { label: 'Decor', href: '/products?cat=decor', cat: 'decor' },
+  // 2026-11-29 用户定：Towels 显示名改为 "Towels & Bathrobes"（cat id towels 不变）
+  { label: 'Towels & Bathrobes', href: '/products?cat=towels', cat: 'towels' },
+  { label: 'Blankets & Throws', href: '/products?cat=blankets', cat: 'blankets' },
   // Dining 已全站下线（2026-10-21 用户定：数据保留，产品并入 Decor；?cat=dining 渲染 404 页）
+  // Mats / Decor 已全站砍掉（2026-11-29 用户定：非纺织品，只保留 5 个纺织品类目；导航条目随类目移除，
+  // ?cat=mats|decor 客户端跳转全类目页 /categories/）——原条目：
+  //   { label: 'Mats', href: '/products?cat=mats', cat: 'mats' },
+  //   { label: 'Decor', href: '/products?cat=decor', cat: 'decor' },
   // Blog 不放在顶部导航（2026-09 用户要求），仅保留底部 footer 入口
 ];
 
@@ -46,7 +49,7 @@ const MEGA_CARDS: Record<string, MenuCard[]> = {
     { image: '/images/products/WASHSTRIPE-SAGEGREEN-QUEEN/1-3x4.webp', caption: 'Soft washed feel, easy everyday care.', linkLabel: 'Shop Cotton Feel', href: '/bedding/washed-cotton/' },
   ],
   blankets: [
-    { image: '/images/collections/blanket.webp', caption: 'Plush throws for couch & bed.', linkLabel: 'Shop Blankets', href: '/products?cat=blankets' },
+    { image: '/images/collections/blanket.webp', caption: 'Plush throws for couch & bed.', linkLabel: 'Shop Blankets & Throws', href: '/products?cat=blankets' },
     { image: '/images/products/969627065032-C39/1.webp', caption: 'Faux rabbit fur softness.', linkLabel: 'Shop Faux Fur', href: '/products?cat=blankets' },
   ],
   cushions: [
@@ -59,22 +62,18 @@ const MEGA_CARDS: Record<string, MenuCard[]> = {
     { image: '/images/featured/b0cqc5qjfj.webp', caption: 'Refresh any room.', linkLabel: 'Shop Pillow Inserts', href: '/pillows/pillow-inserts/' },
   ],
   towels: [
-    { image: '/images/collections/towels.webp', caption: 'Hotel-style cotton, every day.', linkLabel: 'Shop Towels', href: '/products?cat=towels' },
+    // 2026-11-29 用户定：Towels 显示名改为 "Towels & Bathrobes"（cat id towels 不变）
+    { image: '/images/collections/towels.webp', caption: 'Hotel-style cotton, every day.', linkLabel: 'Shop Towels & Bathrobes', href: '/products?cat=towels' },
     { image: '/images/products/952595759182/1.webp', caption: 'Oversized and quick-drying.', linkLabel: 'Shop Beach Towels', href: '/products?cat=towels&sub=beach' },
-  ],
-  mats: [
-    { image: '/images/collections/mats.webp', caption: 'Soft grounding for every room.', linkLabel: 'Shop Mats', href: '/products?cat=mats' },
-    // 2026-11-05：mats PLP 取消分区后 #kitchen 锚点失效，Kitchen 推广卡移除
   ],
   others: [
     { image: '/images/collections/others.webp', caption: 'Extras for daily living.', linkLabel: 'Shop Others', href: '/products?cat=others' },
     // 2026-10-26：'Shop Travel' 图卡移除——旅行颈枕全线下架后 travel 子类目已无在售产品（图 b0bzcln57s.webp 已归档）
   ],
-  decor: [
-    // 2026-10-21：decor PLP 按 bedding 结构重构后无 sub 筛选视图，快链改页内分区锚点（同 towels/blankets）
-    { image: '/images/products/807393887857-C2/1.webp', caption: 'Framed canvas, tribal style.', linkLabel: 'Shop Wall Art', href: '/products?cat=decor#wall-art' },
-    { image: '/images/products/730512046265-C2/1.webp', caption: 'Boho burlap textures.', linkLabel: 'Shop Boho Art', href: '/products?cat=decor#wall-art' },
-  ],
+  // mats / decor 图卡已随类目砍掉移除（2026-11-29 用户定）——原数据：
+  //   mats: collections/mats.webp 'Soft grounding for every room.' → /products?cat=mats
+  //   decor: 807393887857-C2 'Framed canvas, tribal style.' / 730512046265-C2 'Boho burlap textures.'
+  //   → /products?cat=decor#wall-art
   // dining 图卡已随类目下线移除（2026-10-21 用户定）；原两张托盘图卡数据：
   //   899672152256-C2 'Handwoven rattan trays.' / 743606980882-C2 'Serve & display in style.'
   //   → /products?cat=dining&sub=trays
@@ -164,7 +163,8 @@ function menuColumns(cat: string, styles: { key: string; label: string }[]): Men
   if (cat === 'towels') {
     return [
       {
-        title: 'Towels',
+        // 2026-11-29 用户定：列标题跟随类目显示名 "Towels & Bathrobes"
+        title: 'Towels & Bathrobes',
         href: current?.href,
         links: getSubcategoriesOf('towels').map((s) => ({
           label: s.label,
@@ -178,7 +178,7 @@ function menuColumns(cat: string, styles: { key: string; label: string }[]): Men
   if (cat === 'blankets') {
     return [
       {
-        title: 'Blankets',
+        title: 'Blankets & Throws',
         href: current?.href,
         links: BLANKET_SECTIONS.filter((s) => s.key !== 'more-blankets').map((s) => ({
           label: s.label,
@@ -190,37 +190,8 @@ function menuColumns(cat: string, styles: { key: string; label: string }[]): Men
       { title: 'Featured', links: featured },
     ];
   }
-  // Decor（2026-10-21 用户定）：PLP 按 bedding 结构重构（V2DecorShop 分区网格）后，
-  // 首列 = 分区锚点快链（Wall Art / Trays & Tabletop / More Decor，同 towels/blankets 口径；
-  // 原 style 打标子项随默认视图一并失效）
-  if (cat === 'decor') {
-    return [
-      {
-        title: 'Decor',
-        href: current?.href,
-        links: DECOR_SECTIONS.map((s) => ({
-          label: s.label,
-          desc: s.blurb,
-          href: `/products?cat=decor#${s.key}`,
-        })),
-      },
-      { title: 'Featured', links: featured },
-    ];
-  }
-  // Mats（2026-11-05）：PLP 取消分区、单网格平铺后，分类锚点失去落点，
-  // 首列只留一个 Shop All 入口（原 style 打标子项随默认视图一并失效）
-  if (cat === 'mats') {
-    return [
-      {
-        title: 'Mats',
-        href: current?.href,
-        links: [
-          { label: 'Shop All Mats', desc: 'Kitchen, bath, door & area rugs', href: '/products?cat=mats' },
-        ],
-      },
-      { title: 'Featured', links: featured },
-    ];
-  }
+  // Decor / Mats 菜单列已随类目砍掉移除（2026-11-29 用户定）：原 decor 首列 = DECOR_SECTIONS
+  // 分区锚点快链（Wall Art / Trays & Tabletop / More Decor），mats 首列 = Shop All Mats 单入口
   // bedding 面料列（2026-10-26 用户定改造）：标题 "Fabric"；7 项固定顺序——
   // Cotton Percale / Cotton Feel / 100% Linen / Cotton Blend / Linen Feel / Plush Velvet / Cotton Sateen；
   // Cotton Blend 2026-10-26 上线（Muslin 双层纱四件套），正常项走 fabricByMaterial → /bedding/cotton-blend/；桌面端双列网格（twoCol）解决 7 项带描述超高

@@ -8,22 +8,26 @@ export interface CategoryDef {
   intro: string;
 }
 
-/** 顶级分类（8 类注册、7 类在售展示；Holiday 暂无产品不展示；
- *  Others 2026-10-20 下线、Dining 2026-10-21 下线——条目见数组末尾注释） */
+/** 顶级分类（8 类注册、5 类在售展示；Holiday 暂无产品不展示；
+ *  Others 2026-10-20 下线、Dining 2026-10-21 下线、Mats/Decor 2026-11-29 砍掉——条目见数组末尾注释） */
 export const CATEGORY_DEFS: CategoryDef[] = [
   { label: 'Cushions', value: 'cushions', intro: 'Tufted, water-resistant comfort for every seat — indoors and out.' },
   { label: 'Pillows', value: 'pillows', intro: 'Premium inserts and covers with plush fillings for bed & sofa.' },
-  { label: 'Towels', value: 'towels', intro: 'Hotel-style cotton towels for bath, beach & beyond.' },
-  { label: 'Mats', value: 'mats', intro: 'Absorbent mats & durable rugs for every room.' },
+  // 2026-11-29 用户定：Towels 类目显示名改为 "Towels & Bathrobes"（类目 id towels 不变）
+  { label: 'Towels & Bathrobes', value: 'towels', intro: 'Hotel-style cotton towels for bath, beach & beyond.' },
   { label: 'Bedding', value: 'bedding', intro: 'Soft essentials for every bed.' },
-  { label: 'Blankets', value: 'blankets', intro: 'Plush, cozy throws for couch, sofa & bed.' },
-  { label: 'Decor', value: 'decor', intro: 'Wall art & handcrafted accents to finish every room.' },
+  { label: 'Blankets & Throws', value: 'blankets', intro: 'Plush, cozy throws for couch, sofa & bed.' },
   { label: 'Holiday', value: 'holiday', intro: 'Seasonal decor & festive essentials.' },
   // Others 已全站下线（2026-10-20 用户定：数据保留、网站不展示、页面与 sitemap 移除）——
   // 颈枕已归 Pillows，4 个散件经 products.ts 的 CATEGORY_OVERRIDES 归 Decor；恢复时把条目加回即可
   // Dining 已全站下线（2026-10-21 用户定：数据保留、网站不展示、?cat=dining 渲染 404 页 + noindex）——
   // 原 Dining 产品（藤编托盘/果盘 22 款 + 胡椒研磨器）全部并入 Decor（见 products.ts 归一化与下方 SUB_OVERRIDES）；
   // 恢复时加回：{ label: 'Dining', value: 'dining', intro: 'Handwoven rattan trays & table essentials.' },
+  // Mats / Decor 已全站砍掉（2026-11-29 用户定：非纺织品，全站只保留 5 个纺织品类目——数据保留、
+  // 网站不展示、?cat=decor|mats 客户端跳转全类目页 /categories/，V2DecorShop/V2MatsShop 等组件已删除）；
+  // 恢复时加回：
+  // { label: 'Mats', value: 'mats', intro: 'Absorbent mats & durable rugs for every room.' },
+  // { label: 'Decor', value: 'decor', intro: 'Wall art & handcrafted accents to finish every room.' },
 ];
 
 export interface SubcategoryDef {
@@ -48,7 +52,7 @@ export const SUBCATEGORIES: SubcategoryDef[] = [
   // 另有 Fabric 维度（Long-Staple Cotton / Classic Cotton）在 V2TowelsShop 按 asin 前缀判定，不入此注册表）
   { key: 'towels', parent: 'towels', label: 'Bath Towels', shortLabel: 'Bath Towels', blurb: 'Long-staple cotton for bath, hand & face.' },
   { key: 'beach', parent: 'towels', label: 'Beach Towels', shortLabel: 'Beach Towels', blurb: 'Oversized and quick-drying for pool & beach.' },
-  // Mats
+  // Mats（2026-11-29 类目砍掉，数据保留：以下 5 条二级分类不再展示，恢复类目时生效）
   { key: 'kitchen', parent: 'mats', label: 'Kitchen Mats', shortLabel: 'Kitchen Mats', blurb: 'Anti-fatigue comfort where you stand most.' },
   { key: 'bath-mats', parent: 'mats', label: 'Bath Mats', shortLabel: 'Bath Mats', blurb: 'Step onto soft, quick-dry comfort.' },
   { key: 'door', parent: 'mats', label: 'Door Mats', shortLabel: 'Door Mats', blurb: 'Tough mats that trap dirt at the door.' },
@@ -58,7 +62,7 @@ export const SUBCATEGORIES: SubcategoryDef[] = [
   { key: 'microfiber', parent: 'bedding', label: 'Microfiber', shortLabel: 'Microfiber', blurb: 'Brushed microfiber — soft, wrinkle-resistant & easy care.' },
   { key: 'linen', parent: 'bedding', label: 'Linen', shortLabel: 'Linen', blurb: '100% natural linen, breathable with lived-in texture.' },
   { key: 'cotton', parent: 'bedding', label: 'Cotton', shortLabel: 'Cotton', blurb: 'Washed cotton for crisp, airy comfort.' },
-  // Decor
+  // Decor（2026-11-29 类目砍掉，数据保留：wall-art 二级分类不再展示，恢复类目时生效）
   { key: 'wall-art', parent: 'decor', label: 'Wall Art', shortLabel: 'Wall Art', blurb: 'Framed canvas prints, boho & tribal styles.' },
   // Dining（2026-10-21 用户定：Dining 类目全站下线，trays/placemats 二级分类一并停用、数据保留——
   // 原 Dining 产品并入 Decor 且无二级分类（SUB_OVERRIDES 置 ''）；恢复 Dining 时把下面两条加回即可）

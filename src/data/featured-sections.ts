@@ -124,7 +124,8 @@ export function getNewArrivalProducts(): MakimooProduct[] {
  * 2026-09 起改为权重驱动：在售产品按 sortByWeight（总分降序，同分按类目平均分），
  * 按标题去重后每类取前 4（替代原 BEST_SELLER_BY_CATEGORY 人工编排）。
  */
-const BEST_SELLER_CATS = ['bedding', 'pillows', 'cushions', 'towels', 'mats', 'blankets'];
+// 2026-11-29 用户定：Mats 类目全站砍掉，Best Sellers 榜单分区随类目移除
+const BEST_SELLER_CATS = ['bedding', 'pillows', 'cushions', 'towels', 'blankets'];
 
 export interface BestSellerSection {
   cat: string;

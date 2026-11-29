@@ -70,10 +70,10 @@ export default function V2Footer() {
             <a href={v2url('/categories/')} className={footerLinkClass}>Shop All</a>
             <a href={v2url('/products?cat=cushions')} className={footerLinkClass}>Cushions</a>
             <a href={v2url('/products?cat=pillows')} className={footerLinkClass}>Pillows</a>
-            <a href={v2url('/products?cat=towels')} className={footerLinkClass}>Towels</a>
-            <a href={v2url('/products?cat=mats')} className={footerLinkClass}>Mats</a>
+            {/* 2026-11-29 用户定：Towels 显示名改为 "Towels & Bathrobes"；Mats 类目砍掉，footer 入口随类目移除 */}
+            <a href={v2url('/products?cat=towels')} className={footerLinkClass}>Towels &amp; Bathrobes</a>
             <a href={v2url('/products?cat=bedding')} className={footerLinkClass}>Bedding</a>
-            <a href={v2url('/products?cat=blankets')} className={footerLinkClass}>Blankets</a>
+            <a href={v2url('/products?cat=blankets')} className={footerLinkClass}>Blankets & Throws</a>
           </FooterSection>
           <FooterSection id="footer-help" title="Help" open={openKey === 'help'} onToggle={() => toggle('help')}>
             <a href={v2url('/contact')} className={footerLinkClass}>Contact Us</a>

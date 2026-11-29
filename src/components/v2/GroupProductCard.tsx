@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatPrice } from '@/components/v2/card-utils';
 import { v2url } from '@/lib/v2paths';
 import { resolveUrl } from '@/lib/paths';
 import { preorderOf } from '@/data/preorder';
+import { wishlistOf } from '@/data/wishlist';
+import { isFavorite, toggleFavorite } from '@/lib/favorites';
 import { trackSelectItem, type GaItem } from '@/lib/gtag';
 import type { GroupCard } from '@/lib/group-cards';
 
@@ -19,6 +21,10 @@ import type { GroupCard } from '@/lib/group-cards';
  * - 无变体组单品 = 无色卡单卡（variants 为空，价格不带 From 前缀）。
  * 视觉版式完全沿用 BeddingSetCard（字级/间距/圆角/价格色），只把颜色文字行换成色卡行；
  * 注意：卡身是 <a>，色卡只能用 <button>（嵌套 <a> 会被 HTML 解析器拆出导致水合错位）。
+ * 2026-11-28 用户定（Drop 模式 bedding 试点，全站卡片组件同步三态化）：
+ * - Pre-Order 卡（命中预售配置）不变；现货卡（任一色 inStock）不变；
+ * - Concept 卡（非预售且组内无一色可售）：左上 Concept 徽章、价格行换心愿进度行
+ *   （admin-wishlist 入池款）或心愿引导小字、右上 Want it 心形（favorites 设施）。
  */
 
 /** 2026-10-08 用户定：全站产品卡标签（badge）暂不展示（同 BeddingSetCard 开关，保留口径） */
@@ -78,12 +84,36 @@ export default function GroupProductCard({
     ?? preorderOf(card.handle)
     ?? card.variants.map((sv) => preorderOf(sv.handle)).find(Boolean)
     ?? null;
+  // 三态化之 Concept（2026-11-28 用户定，Drop 模式心愿解锁）：非预售且组内无一色可售
+  // （可售口径 = 组卡构建时的 inStock：hasShopifyData && shopifyAvailable，见 lib/group-cards）
+  // → 0 价无映射的规划款。与 Pre-Order 互斥（预售优先）；现货卡完全不受影响。
+  const isConcept = !cardPreorder && !card.variants.some((sv) => sv.inStock);
+  // 三态化之 In Stock（2026-11-28 用户定）：非预售且组内有可售色 → 现货徽章，与 Pre-Order/Concept 互斥
+  const isInStock = !cardPreorder && !isConcept;
+  // 心愿条目（admin-wishlist 入池款）：与 cardPreorder 同口径——当前选中色优先，其次卡面/任一色
+  const cardWish = isConcept
+    ? (v ? wishlistOf(v.handle) : null)
+      ?? wishlistOf(card.handle)
+      ?? card.variants.map((sv) => wishlistOf(sv.handle)).find(Boolean)
+      ?? null
+    : null;
   // SALE（批次 1 促销展示层）：划线价 > 现价时显示徽章 + 划线原价（数据来自 admin-promotions.json 之外的
-  // 商品自带 compareAtPrice——组卡取当前选中色成员，未选色取组代表）
+  // 商品自带 compareAtPrice——组卡取当前选中色成员，未选色取组代表）；Concept 卡无价不显示
   const saleCompareAt = v?.compareAtPrice ?? card.compareAtPrice;
   const showSale =
-    !!saleCompareAt && !!price &&
+    !isConcept && !!saleCompareAt && !!price &&
     (parseFloat(saleCompareAt) || 0) > (parseFloat(price) || 0);
+
+  // Want it 心形（仅 Concept 卡渲染，见下方按钮）：与 PDP 收藏同一 localStorage + 广播事件，
+  // 收藏值 = 组代表产品 id（与 PdpFavoriteButton / /favorites 页目录口径一致）
+  const [fav, setFav] = useState(false);
+  useEffect(() => {
+    if (!isConcept) return;
+    const sync = () => setFav(isFavorite(card.rep.id));
+    sync();
+    window.addEventListener('makimoo:favorites-updated', sync);
+    return () => window.removeEventListener('makimoo:favorites-updated', sync);
+  }, [isConcept, card.rep.id]);
 
   // GA4: select_item（商品卡点击，全站列表通用；色卡按钮已 stopPropagation 不误报）
   const trackCardClick = () => {
@@ -113,6 +143,50 @@ export default function GroupProductCard({
           <span className="absolute left-2 top-2 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-charcoal/85 text-cream backdrop-blur-sm">
             Pre-Order
           </span>
+        )}
+        {/* Concept 徽章：左上角（与 Pre-Order 互斥——预售优先；样式同 V2WishCard，不受 SHOW_CARD_BADGES 约束） */}
+        {isConcept && (
+          <span className="absolute left-2 top-2 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cream/85 text-charcoal backdrop-blur-sm">
+            Concept
+          </span>
+        )}
+        {/* In Stock 徽章：左上角（2026-11-28 用户定，现货显性标记；与 Pre-Order/Concept 互斥，
+            不受 SHOW_CARD_BADGES 约束；品牌色文字与 Concept 的 charcoal 区分） */}
+        {isInStock && (
+          <span className="absolute left-2 top-2 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cream/85 text-brand backdrop-blur-sm">
+            In Stock
+          </span>
+        )}
+        {/* Want it 心形：右上角（仅 Concept 卡；卡身是 <a>，须 preventDefault + stopPropagation，同色卡按钮先例） */}
+        {isConcept && (
+          <button
+            type="button"
+            aria-pressed={fav}
+            aria-label={fav ? 'Saved to wishlist' : 'Want it'}
+            title={fav ? 'Saved' : 'Want it'}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleFavorite(card.rep.id);
+            }}
+            className={`absolute right-2 top-2 z-10 w-8 h-8 rounded-full bg-cream/85 backdrop-blur-sm flex items-center justify-center transition hover:scale-105 ${
+              fav ? 'text-brand' : 'text-charcoal'
+            }`}
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill={fav ? 'currentColor' : 'none'}
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+          </button>
         )}
         {/* SALE 徽章：右上角（批次 1 促销展示层；compareAtPrice > 现价即显示） */}
         {showSale && (
@@ -189,17 +263,37 @@ export default function GroupProductCard({
           /* 占位行：与色卡行同高（24/28px），混类网格卡片信息区对齐 */
           <div className="mt-1.5 h-6 lg:h-7" aria-hidden="true" />
         ) : null}
-        {price && (
-          <p
-            className={`mt-1.5 ${compactText ? 'text-xs lg:text-sm' : 'text-sm lg:text-base'} font-semibold text-brand`}
-          >
-            {showSale && (
-              <span className="mr-1.5 text-charcoal-light/70 font-normal line-through">
-                {formatPrice(saleCompareAt!, currency)}
-              </span>
-            )}
-            {isGroup ? `From ${formatPrice(price, currency)}` : formatPrice(price, currency)}
-          </p>
+        {/* Concept 卡：价格行替换为心愿行（2026-11-28 用户定）——入池款显示 wanted/goal + 品牌色细进度条；
+            未入池款一行小字引导心愿解锁 */}
+        {isConcept ? (
+          cardWish ? (
+            <div className="mt-1.5">
+              <div className="h-[3px] w-full rounded-full bg-warm-gray overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-brand transition-all"
+                  style={{ width: `${Math.min(100, (cardWish.wanted / cardWish.goal) * 100)}%` }}
+                />
+              </div>
+              <p className="mt-1 text-[11px] text-charcoal-light">
+                {cardWish.wanted} wanted · unlocks at {cardWish.goal}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-1.5 text-[11px] text-charcoal-light">Wishlist to unlock its batch</p>
+          )
+        ) : (
+          price && (
+            <p
+              className={`mt-1.5 ${compactText ? 'text-xs lg:text-sm' : 'text-sm lg:text-base'} font-semibold text-brand`}
+            >
+              {showSale && (
+                <span className="mr-1.5 text-charcoal-light/70 font-normal line-through">
+                  {formatPrice(saleCompareAt!, currency)}
+                </span>
+              )}
+              {isGroup ? `From ${formatPrice(price, currency)}` : formatPrice(price, currency)}
+            </p>
+          )
         )}
         {/* 预售交期行（具体日期；与 V2ProductCard 同款式） */}
         {cardPreorder && (

@@ -1,5 +1,6 @@
 import { resolveUrl } from '@/lib/paths';
 import V2DragScrollRow from '@/components/v2/V2DragScrollRow';
+import V2HeroRuleOverlay from '@/components/v2/V2HeroRuleOverlay';
 
 /**
  * /products?cat=blankets 类目页头（2026-10-23 用户定：全站类目统一按 cushions 标准改造）：
@@ -11,6 +12,8 @@ import V2DragScrollRow from '@/components/v2/V2DragScrollRow';
  * blankets 无二级页（同 towels），快链 = 页内锚点（分区 id = BLANKET_SECTIONS.key，见 V2BlanketsShop）
  * hero 图：双端同用 pdp-lifestyle/blankets-hero-sofa.webp（暖调客厅 + 米色沙发 + 奶白针织毯，
  * SeeAny 生成，scripts/seeany-blankets-hero.js；沿用原图与裁剪位）
+ * 2026-11-28 用户定（Drop 模式全类目推广，bedding 试点同款）：hero 图底部居中挂
+ * Drop 规则叠字（V2HeroRuleOverlay，桌面/移动两处；移动端外层容器加 relative 承载）。
  */
 
 export interface BlanketsHeroLink {
@@ -60,10 +63,11 @@ export default function V2BlanketsCatHero({
     <>
       {/* 移动端：文字在图上方（2026-10-23 起全类目标准，不再叠图）+ 图下横滚标签；-mt-3 紧贴顶部导航 */}
       <section className="lg:hidden mb-5" aria-label="Blankets overview">
-        <div className="-mx-3 -mt-3">
+        {/* 外层加 relative（2026-11-28 用户定）：承载图底部的 Drop 规则叠字（V2HeroRuleOverlay，absolute 定位） */}
+        <div className="-mx-3 -mt-3 relative">
           <div className="px-4 pt-5 pb-4">
             <h1 className="text-3xl font-extrabold tracking-tight text-charcoal">
-              Blankets
+              Blankets & Throws
               {countSup}
             </h1>
             {intro && (
@@ -80,6 +84,9 @@ export default function V2BlanketsCatHero({
               className="w-full aspect-[4/3] object-cover object-[60%_center] -mt-[7.5%]"
             />
           </div>
+          {/* Drop 模式规则叠字（2026-11-28 用户定，全类目推广，bedding 同款）：hero 图底部居中
+              + 底部深色渐变滤镜；移动端折叠半句 + chevron 点击展开 */}
+          <V2HeroRuleOverlay />
         </div>
         {/* 快链：横滚标签行 */}
         <nav
@@ -129,7 +136,7 @@ export default function V2BlanketsCatHero({
             />
             <div className="absolute inset-0 px-10 pt-10 xl:pt-12">
               <h1 className="text-6xl font-extrabold tracking-tight text-white">
-                Blankets
+                Blankets & Throws
                 <sup className="ml-2 align-super text-base font-semibold text-white/60">
                   {styleCount}
                 </sup>
@@ -138,6 +145,9 @@ export default function V2BlanketsCatHero({
                 <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/85">{intro}</p>
               )}
             </div>
+            {/* Drop 模式规则叠字（2026-11-28 用户定，全类目推广，bedding 同款）：hero 图底部居中
+                + 底部深色渐变滤镜，桌面端整句居中展示 */}
+            <V2HeroRuleOverlay />
           </div>
           {/* 快链排在图正下方，左缘与标题对齐再内缩一点（ml-2）：系列分区（页内锚点 → 各 Throws 分区）；
               屏宽不足不换行，单行可拖拽滚动，见 V2DragScrollRow */}

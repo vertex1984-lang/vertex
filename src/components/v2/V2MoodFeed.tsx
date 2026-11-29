@@ -11,13 +11,13 @@ import { v2url } from '@/lib/v2paths';
  * 氛围图由 scripts/seeany-mood-feed.js 按全站种草图风格约定生成。
  */
 
+// 2026-11-29 用户定：Mats / Decor 类目全站砍掉（非纺织品），两张卡随类目移除
+// （图 mood-mats.webp / cat-social-decor.webp 保留在素材目录备用）；Towels 显示名改为 "Towels & Bathrobes"
 const CARDS = [
-  { image: '/images/mood/mood-living.webp', caption: 'Blankets', desc: 'Soft layers for slow afternoons', href: '/products/?cat=blankets', alt: 'Cozy living room sofa with cream faux-fur throw blanket in afternoon light' },
+  { image: '/images/mood/mood-living.webp', caption: 'Blankets & Throws', desc: 'Soft layers for slow afternoons', href: '/products/?cat=blankets', alt: 'Cozy living room sofa with cream faux-fur throw blanket in afternoon light' },
   { image: '/images/collections/cat-social-pillows.webp', caption: 'Pillows', desc: 'Bed, decorative & neck pillows', href: '/products/?cat=pillows', alt: 'Soft cream pillows styled on a bed in warm light' },
-  { image: '/images/mood/mood-mats.webp', caption: 'Mats', desc: 'A warm welcome underfoot', href: '/products/?cat=mats', alt: 'Warm entryway with woven mat and slippers in morning light' },
-  { image: '/images/mood/mood-towels.webp', caption: 'Towels', desc: 'Spa-soft, every single day', href: '/products/?cat=towels', alt: 'Bright bathroom spa corner with stacked cream cotton towels' },
+  { image: '/images/mood/mood-towels.webp', caption: 'Towels & Bathrobes', desc: 'Spa-soft, every single day', href: '/products/?cat=towels', alt: 'Bright bathroom spa corner with stacked cream cotton towels' },
   { image: '/images/collections/cat-social-cushions.webp', caption: 'Cushions', desc: 'For chairs, sofas & seats', href: '/products/?cat=cushions', alt: 'Cream cushions on a chair in warm home setting' },
-  { image: '/images/collections/cat-social-decor.webp', caption: 'Decor', desc: 'Wall art & warm accents', href: '/products/?cat=decor', alt: 'Warm wall art and home accents in beige tones' },
 ];
 
 function MoodCard({
@@ -67,17 +67,18 @@ function MoodCard({
 }
 
 export default function V2MoodFeed() {
-  const upper = CARDS.slice(0, 4); // Blankets / Pillows / Mats / Towels
-  const lower = CARDS.slice(4);    // Cushions / Decor
+  // 2026-11-29：Mats/Decor 卡移除后 4 张卡两组各 2 张（原 4+2）
+  const upper = CARDS.slice(0, 2); // Blankets / Pillows
+  const lower = CARDS.slice(2);    // Towels & Bathrobes / Cushions
   return (
     // 上边距收窄（2026-10-26 用户定：缩小与信任条之间的空隙，原 mt-6 lg:mt-10）
     <section className="mt-3 lg:mt-5 pb-10 lg:pb-12">
-      {/* 桌面端：2列×2行方卡 + "Find Your Comfort" 标题 + 末行 2 张方卡（2026-10-21 用户定：
-          Blankets 不再通栏，6 卡全部方卡自然排列；标题保持在倒数第二行上方）。
+      {/* 桌面端：上组 2 张方卡 + "Find Your Comfort" 标题 + 末组 2 张方卡（2026-11-29 用户定：
+          Mats/Decor 卡随类目砍掉移除，6 卡 → 4 卡，两组各 2 张）。
           移动端：单列全出血方卡连排，标题同样在 Cushions 卡上方 */}
       <div className="lg:px-10 grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-5">
-        {/* 上组 4 卡的标题（2026-11-26 用户定：与下方 "Find Your Comfort" 同款大标题，
-            上下两组卡各有其名；文案后续可换） */}
+        {/* 上组 2 卡的标题（2026-11-26 用户定：与下方 "Find Your Comfort" 同款大标题，
+            上下两组卡各有其名；文案后续可换；2026-11-29 组内卡数 4 → 2） */}
         <h2 className="px-3 lg:px-0 pt-6 pb-4 lg:pt-8 lg:pb-6 lg:col-span-2 text-2xl lg:text-[32px] font-extrabold tracking-tight text-charcoal">
           Soft Essentials
         </h2>
