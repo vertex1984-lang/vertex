@@ -94,3 +94,37 @@ export async function PATCH(req: Request) {
 
   return NextResponse.json({ error: '无有效操作字段' }, { status: 400 });
 }
+
+/** 删除账号（2026-11-29 策划对策 #9）：仅 admin；守卫三条——不能删自己 / 最后一个可用账号 / 最后一个 admin */
+export async function DELETE(req: Request) {
+  const guard = await requireAdmin(req);
+  if ('error' in guard) return guard.error;
+  const operator: SessionUser = guard.user;
+  const { username } = await req.json().catch(() => ({}));
+  const name = String(username || '').trim();
+  if (!name) return NextResponse.json({ error: '缺少 username' }, { status: 400 });
+  const db = readDb();
+  const user = db.users.find((u) => u.username === name);
+  if (!user) return NextResponse.json({ error: `用户不存在：${name}` }, { status: 404 });
+
+  if (name === operator.username) {
+    return NextResponse.json({ error: '不能删除当前登录账号自己' }, { status: 400 });
+  }
+  const enabledOthers = db.users.filter((u) => u.username !== name && !u.disabled).length;
+  if (!user.disabled && enabledOthers === 0) {
+    return NextResponse.json({ error: '不能删除最后一个可用账号' }, { status: 400 });
+  }
+  if (user.role === 'admin') {
+    const otherAdmins = db.users.filter((u) => u.username !== name && u.role === 'admin' && !u.disabled).length;
+    if (otherAdmins === 0) {
+      return NextResponse.json({ error: '不能删除最后一个管理员（admin）' }, { status: 400 });
+    }
+  }
+
+  db.users = db.users.filter((u) => u.username !== name);
+  delete db.loginLocks[name]; // 同步清失败锁定
+  writeDb(db);
+  // 审计追加式记录：被删账号的历史审计条目保留不抹（audit-log.json 只增不减）
+  appendAudit(operator.username, operator.role, 'user-delete', name, `role=${user.role}${user.disabled ? ' (已停用)' : ''}`);
+  return NextResponse.json({ ok: true, username: name, deleted: true });
+}

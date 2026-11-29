@@ -188,9 +188,10 @@ export default function ProductDetailPage() {
         {p.subcategory ? ` / ${p.subcategory}` : ''} · Shopify 数据：{p.hasShopifyData ? '已关联' : '无'}
       </p>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_400px]">
-        {/* 图片区 */}
-        <div className="rounded-xl border border-zinc-200 bg-white p-5">
+      {/* #10 布局调整（策划对策）：文本编辑区主导宽度（左 2/3+），图区收窄辅助（右栏） */}
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+        {/* 图片区（#10：收窄辅助栏，桌面端排右） */}
+        <div className="rounded-xl border border-zinc-200 bg-white p-5 lg:order-2">
           <h2 className="text-sm font-medium text-zinc-700">图片（{p.images.length} 张；主图替换见下方上传）</h2>
           {p.images.length > 0 ? (
             <>
@@ -237,8 +238,8 @@ export default function ProductDetailPage() {
           )}
         </div>
 
-        {/* 编辑区 */}
-        <div className="space-y-4">
+        {/* 编辑区（#10：主导宽度，桌面端排左） */}
+        <div className="space-y-4 lg:order-1">
           <div className="rounded-xl border border-zinc-200 bg-white p-5">
             <h2 className="text-sm font-medium text-zinc-700">编辑商品信息</h2>
             <div className="mt-4 space-y-4 text-sm">

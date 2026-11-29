@@ -109,7 +109,8 @@ export default function ChangesPage() {
     const parts = [];
     if (data.published > 0) parts.push(`修改 ${data.published} 条`);
     if (data.newProducts > 0) parts.push(`新品 ${data.newProducts} 条（变体组 ${data.variantGroups}）`);
-    setMsg(`已发布：${parts.join('，')} → 写入 vertex ✓（重新导入快照后可在商品列表看到新品）`);
+    // #11① 运营口径：发布后前台需重建部署，约 15 分钟生效
+    setMsg(`已发布：${parts.join('，')} → 写入 vertex ✓（重新导入快照后可在商品列表看到新品；前台约 15 分钟后更新）`);
     load();
   }
 
@@ -211,7 +212,7 @@ export default function ChangesPage() {
               <col className="w-20" />
               <col />
               <col className="w-28" />
-              <col className="w-36" />
+              <col className="w-48" />
               <col className="w-14" />
             </colgroup>
             <thead className="bg-zinc-50 text-left text-xs text-zinc-500">
@@ -237,8 +238,9 @@ export default function ChangesPage() {
                     <span className="font-medium">{c.newValue}</span>
                   </td>
                   <td className="w-28 px-5 py-2 text-zinc-500">{c.note || '—'}</td>
-                  <td className="w-36 px-5 py-2 text-xs text-zinc-400">
-                    {new Date(c.at).toLocaleString('zh-CN')}
+                  <td className="w-48 px-5 py-2 text-xs text-zinc-400">
+                    {/* #12 提交人+时间同行紧凑展示 */}
+                    by {c.by || '—'} · {new Date(c.at).toLocaleString('zh-CN')}
                   </td>
                   <td className="w-14 px-5 py-2 text-right">
                     {isPublisher ? (
@@ -268,7 +270,7 @@ export default function ChangesPage() {
               <col className="w-48" />
               <col className="w-20" />
               <col />
-              <col className="w-36" />
+              <col className="w-48" />
             </colgroup>
             <thead className="bg-zinc-50 text-left text-xs text-zinc-500">
               <tr>
@@ -284,8 +286,8 @@ export default function ChangesPage() {
                   <td className="w-48 truncate px-5 py-2" title={c.handle}>{c.handle}</td>
                   <td className="w-20 whitespace-nowrap px-5 py-2 text-zinc-500">{FIELD_LABEL[c.field] || c.field}</td>
                   <td className="px-5 py-2 break-all">{c.newValue}</td>
-                  <td className="w-36 px-5 py-2 text-xs text-zinc-400">
-                    {c.publishedAt ? new Date(c.publishedAt).toLocaleString('zh-CN') : '—'}
+                  <td className="w-48 px-5 py-2 text-xs text-zinc-400">
+                    by {c.by || '—'} · {c.publishedAt ? new Date(c.publishedAt).toLocaleString('zh-CN') : '—'}
                   </td>
                 </tr>
               ))}

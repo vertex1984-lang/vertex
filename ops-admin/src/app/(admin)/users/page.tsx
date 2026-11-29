@@ -45,6 +45,12 @@ export default function UsersPage() {
 
   async function addUser(e: React.FormEvent) {
     e.preventDefault();
+    // #8 建管理员警示：选管理员角色时强确认（明示全部权限；不强制唯一——多 admin + 审计追责更稳，自锁风险更低）
+    if (newRole === 'admin') {
+      if (!window.confirm('即将创建「管理员（admin）」账号：管理员拥有全部权限（含用户管理、审计日志、发布与账号操作）。\n推荐形态：1 个日常 admin + N 审批员 + N 运营。\n确认创建？')) {
+        return;
+      }
+    }
     setBusy(true);
     setMsg('');
     const res = await fetch('/api/users', {
@@ -81,6 +87,31 @@ export default function UsersPage() {
     setBusy(false);
     if (data.ok) {
       setMsg(`${u.username} 已${data.disabled ? '停用' : '启用'} ✓`);
+      load();
+    } else {
+      setMsg(`失败：${data.error}`);
+    }
+  }
+
+  async function deleteUser(u: UserItem) {
+    // #9 删除用户：二次确认 = 手动输入该用户名（防误删/防手滑），服务端另有三条守卫
+    const typed = window.prompt(`⚠ 高危操作：删除账号「${u.username}」不可恢复。\n请输入该用户名以确认删除：`);
+    if (typed === null) return;
+    if (typed.trim() !== u.username) {
+      setMsg(`已取消：输入的用户名不匹配「${u.username}」`);
+      return;
+    }
+    setBusy(true);
+    setMsg('');
+    const res = await fetch('/api/users', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u.username }),
+    });
+    const data = await res.json();
+    setBusy(false);
+    if (data.ok) {
+      setMsg(`已删除：${data.username} ✓（其历史审计记录保留）`);
       load();
     } else {
       setMsg(`失败：${data.error}`);
@@ -200,6 +231,12 @@ export default function UsersPage() {
                     <button onClick={() => resetPassword(u)} disabled={busy} className="text-zinc-600 hover:text-brand-700 disabled:opacity-50">
                       重置密码
                     </button>
+                    {/* #9 删除账号（高危：输入用户名确认）；自己的行不渲染（服务端同样守卫不能删自己） */}
+                    {me !== u.username ? (
+                      <button onClick={() => deleteUser(u)} disabled={busy} className="text-red-500 hover:text-red-700 disabled:opacity-50">
+                        删除
+                      </button>
+                    ) : null}
                   </td>
                 </tr>
               ))
