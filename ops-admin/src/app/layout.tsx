@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Makimoo 运营后台',
-  description: 'Makimoo 站点运营管理平台（本地演示版）',
+  description: 'Makimoo 站点运营管理平台',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
