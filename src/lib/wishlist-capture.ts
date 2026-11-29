@@ -16,6 +16,10 @@ import { getCustomerToken } from './customer';
 
 const CAPTURE_API =
   process.env.NEXT_PUBLIC_WISHLIST_CAPTURE_API || 'http://localhost:4200/api/wishlist-capture';
+/** 收藏匿名点击计数（2026-11-29 漏斗方案 A）：默认同源换路径 /api/wishlist-click，env 可覆盖 */
+const CLICK_API =
+  process.env.NEXT_PUBLIC_WISHLIST_CLICK_API ||
+  CAPTURE_API.replace(/wishlist-capture$/, 'wishlist-click');
 /** 与 vertex favorites.ts / makimoo-admin WISHLIST_TOKEN 同值（演示版写死；正式版换环境变量） */
 const WISHLIST_TOKEN = process.env.NEXT_PUBLIC_WISHLIST_TOKEN || 'makimoo-wishlist-demo-token';
 
@@ -50,12 +54,32 @@ export function setCaptureCooldown(): void {
 }
 
 /**
+ * 匿名点击上报（2026-11-29 漏斗方案 A，领导拍板）：未登录游客每次收藏点击记一条
+ * 匿名计数（只带 productId + 时间，**无邮箱无任何个人信息**），后台 /wishlist 看板
+ * 「点击数 vs 留资数」两列出漏斗上半截。fire-and-forget：失败静默，不影响收藏功能。
+ */
+function reportAnonymousClick(productId: string): void {
+  try {
+    void fetch(CLICK_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-wishlist-token': WISHLIST_TOKEN },
+      body: JSON.stringify({ productId }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // 静默：计数失败不影响前台
+  }
+}
+
+/**
  * 触发判定（调用方已保证「新增收藏」）：
  * 登录态（token 有效含过期校验）永不弹；冷却期内不弹；其余派发事件给全局面板。
+ * 2026-11-29 方案 A：未登录点击先报匿名计数（不受冷却影响——冷却只管弹面板）。
  */
 export function maybeTriggerCapture(info: CaptureProductInfo): void {
   if (typeof window === 'undefined') return;
   if (getCustomerToken() !== null) return; // 登录态：收藏直接走云同步，不打扰
+  reportAnonymousClick(info.productId); // 游客漏斗上半截：点击即计数
   if (isCaptureCoolingDown()) return; // 冷却：只收藏，不弹面板
   window.dispatchEvent(new CustomEvent(WISHLIST_CAPTURE_EVENT, { detail: info }));
 }

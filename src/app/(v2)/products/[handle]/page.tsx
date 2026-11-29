@@ -41,7 +41,10 @@ function getWords(text: string, count: number): string {
 }
 
 function getProductImageUrl(product: MakimooProduct): string {
-  const first = product.shopifyImages && product.shopifyImages.length > 0 ? product.shopifyImages[0] : product.images[0]?.url;
+  // 2026-11-29 任务 6b：后台主图覆盖进分享卡——featuredImage 覆盖优先于 Shopify 首图
+  const first =
+    product.featuredImage ||
+    (product.shopifyImages && product.shopifyImages.length > 0 ? product.shopifyImages[0] : product.images[0]?.url);
   if (!first) return `${SITE_URL}/images/brand/hero-bg.webp`;
   return first.startsWith('http') ? first : `${SITE_URL}${first}`;
 }
@@ -191,7 +194,10 @@ export default function V2ProductDetailPage({ params }: { params: { handle: stri
         '@context': 'https://schema.org',
         '@type': 'Product',
         name: enriched.title,
-        image: enriched.shopifyImages && enriched.shopifyImages.length > 0
+        // 2026-11-29 任务 6b：主图覆盖同步进 JSON-LD image
+        image: enriched.featuredImage
+          ? [enriched.featuredImage.startsWith('http') ? enriched.featuredImage : `${SITE_URL}${enriched.featuredImage}`]
+          : enriched.shopifyImages && enriched.shopifyImages.length > 0
           ? enriched.shopifyImages.slice(0, 3)
           : enriched.images.slice(0, 3).map((img) => img.url.startsWith('http') ? img.url : `${SITE_URL}${img.url}`),
         description: enriched.description.slice(0, 300),

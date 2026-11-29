@@ -24,6 +24,8 @@ type AdminOverridesFile = {
   prices?: Record<string, string>;
   compareAtPrices?: Record<string, string>;
   statuses?: Record<string, string>;
+  // 2026-11-29 任务 6a：PDP 卖点亮片覆盖（后台编辑页逐条编辑，前台 PDP 卖点区逐条渲染）
+  featureBullets?: Record<string, string[]>;
 };
 const ADMIN_OVERRIDES: AdminOverridesFile =
   (adminOverridesNs as unknown as { default?: AdminOverridesFile }).default ??
@@ -7213,7 +7215,8 @@ export function enrichProductsWithShopifyData(products: MakimooProduct[]): Makim
     const oStatus = ADMIN_OVERRIDES.statuses?.[p.handle];
     const desc = ADMIN_OVERRIDES.descriptions?.[p.handle];
     const img = ADMIN_OVERRIDES.featuredImage?.[p.handle];
-    if (!oTitle && !oPrice && !oCompare && !oStatus && !desc && !img) return p;
+    const bullets = ADMIN_OVERRIDES.featureBullets?.[p.handle]?.filter((s) => s && s.trim() !== '');
+    if (!oTitle && !oPrice && !oCompare && !oStatus && !desc && !img && !(bullets && bullets.length > 0)) return p;
     // 售价覆盖：非法/非正数视同无覆盖；同步改 shopifyPrice 与 priceRange（两条展示通道）
     const priceVal = oPrice && parseFloat(oPrice) > 0 ? oPrice : undefined;
     return {
@@ -7229,6 +7232,8 @@ export function enrichProductsWithShopifyData(products: MakimooProduct[]): Makim
       ...(oStatus === 'unavailable' ? { shopifyAvailable: false, availableForSale: false } : {}),
       ...(desc ? { description: desc, descriptionHtml: desc.split(/\n\s*\n|\.\s+|\.\s*$/).filter(s => s.trim().length > 0).map(s => `<p>${s.trim().replace(/\s*\.\s*$/, '')}.</p>`).join('') } : {}),
       ...(img ? { featuredImage: img } : {}),
+      // 2026-11-29 任务 6a：卖点亮片覆盖（PDP 卖点区 ProductDetailUpgrade 的 detailBullets 逐条渲染）
+      ...(bullets && bullets.length > 0 ? { featureBullets: bullets.slice(0, 5) } : {}),
     };
   });
 }

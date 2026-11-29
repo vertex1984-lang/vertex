@@ -225,6 +225,20 @@ export default function ProductDetailUpgrade({ handle, colorVariants = [], sizeV
     });
   }
 
+  // 2026-11-29 任务 6b：后台主图覆盖接入 PDP 主画廊——featuredImage 覆盖（站内 /images/products/ URL，
+  // 后台上传直写 public/images/products/<asin>/）前置为图集第一张（最高优先级，压过 3:4 / prepend 规则），
+  // 缩略图列随之出现该图。分享卡（OG/JSON-LD）同步消费（见同目录 page.tsx）。
+  if (product.featuredImage && product.featuredImage.startsWith('/')) {
+    productImages.unshift({
+      url: product.featuredImage,
+      mainUrl: product.featuredImage,
+      lightboxUrl: product.featuredImage,
+      thumbUrl: product.featuredImage,
+      altText: product.title,
+      whiteBg: false,
+    });
+  }
+
   // 详情附图区已随 Description 模块删除（2026-09-29 用户定）
 
   const hasShopifyData = product.hasShopifyData;
