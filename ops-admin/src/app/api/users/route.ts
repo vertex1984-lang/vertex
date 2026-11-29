@@ -56,8 +56,12 @@ export async function PATCH(req: Request) {
   const user = db.users.find((u) => u.username === name);
   if (!user) return NextResponse.json({ error: `用户不存在：${name}` }, { status: 404 });
 
-  // 改密码
+  // 改密码（2026-11-30 问题 15：admin 账号不再提供重置密码入口——改密由窗口直接改数据库；
+  // 服务端拒绝防绕过 UI 直发 API。approver/ops 不受影响。admin 锁定最长 15 分钟自动解，无死锁）
   if (typeof password === 'string' && password) {
+    if (user.role === 'admin') {
+      return NextResponse.json({ error: 'admin 账号不支持后台重置密码（改密由开发窗口直接改数据库）' }, { status: 403 });
+    }
     if (password.length < 8) return NextResponse.json({ error: '密码至少 8 位' }, { status: 400 });
     const { salt, hash } = hashPassword(password);
     user.salt = salt;

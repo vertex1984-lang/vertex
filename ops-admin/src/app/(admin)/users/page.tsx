@@ -228,9 +228,12 @@ export default function UsersPage() {
                     ) : (
                       <span className="text-xs text-zinc-400">—</span>
                     )}
-                    <button onClick={() => resetPassword(u)} disabled={busy} className="text-zinc-600 hover:text-brand-700 disabled:opacity-50">
-                      重置密码
-                    </button>
+                    {/* 问题 15：admin 账号不提供重置密码入口（服务端同样拒绝，改密走数据库） */}
+                    {u.role !== 'admin' && (
+                      <button onClick={() => resetPassword(u)} disabled={busy} className="text-zinc-600 hover:text-brand-700 disabled:opacity-50">
+                        重置密码
+                      </button>
+                    )}
                     {/* #9 删除账号（高危：输入用户名确认）；自己的行不渲染（服务端同样守卫不能删自己） */}
                     {me !== u.username ? (
                       <button onClick={() => deleteUser(u)} disabled={busy} className="text-red-500 hover:text-red-700 disabled:opacity-50">
