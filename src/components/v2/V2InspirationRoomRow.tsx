@@ -1,7 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import V2CarouselRow from './V2CarouselRow';
 import V2ImageHotspots from './V2ImageHotspots';
+import V2LikeHeart, { toggleLike, useLikeCounts } from './V2LikeHeart';
 import { v2url } from '@/lib/v2paths';
 import type { BeforeAfterHotspot } from './hotspots';
 
@@ -30,6 +32,27 @@ export default function V2InspirationRoomRow({
   /** 首个分区：与 Inspiration 主标题的间距收紧（2026-11-28 用户定），分区间距不变 */
   tight?: boolean;
 }) {
+  // 点赞（第二期块 2）：imageId = 场景图路径；行级批量拉计数，卡片右下角心形
+  const imageIds = cards.map((c) => c.image);
+  const hookCounts = useLikeCounts(imageIds);
+  const [local, setLocal] = useState<{ counts: Record<string, number>; liked: Record<string, boolean> }>({ counts: {}, liked: {} });
+  // 批量拉取为基线，本地 toggle 结果优先（覆盖）
+  const merged = { ...hookCounts.counts, ...local.counts };
+  const mergedLiked = { ...hookCounts.liked, ...local.liked };
+  const [hint, setHint] = useState('');
+
+  async function handleToggle(imageId: string) {
+    const r = await toggleLike(imageId);
+    if (r.ok) {
+      setLocal((s) => ({
+        counts: { ...s.counts, [imageId]: r.count },
+        liked: { ...s.liked, [imageId]: r.liked },
+      }));
+    } else {
+      setHint(r.error);
+      setTimeout(() => setHint(''), 2600);
+    }
+  }
   return (
     <div className={tight ? 'mt-4 lg:mt-6' : 'mt-10 lg:mt-16'}>
       <div className="flex items-end justify-between gap-4 px-6 lg:px-10">
@@ -59,18 +82,36 @@ export default function V2InspirationRoomRow({
           </svg>
         </a>
       </div>
+      {hint && (
+        <div className="sticky top-2 z-30 mx-auto w-fit rounded-lg bg-charcoal/90 px-4 py-1.5 text-xs text-white shadow-lg">
+          {hint}
+          {hint.includes('登录') && (
+            <a href="/account" className="ml-2 font-semibold text-brand underline underline-offset-2">
+              去登录
+            </a>
+          )}
+        </div>
+      )}
       <V2CarouselRow className="mt-3 lg:mt-4 flex gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory scroll-px-6 lg:scroll-px-10 px-6 lg:px-10 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {cards.map((c) => (
           <div
             key={c.image}
             className="w-[68vw] shrink-0 snap-start lg:w-auto lg:flex-1 lg:min-w-[440px]"
           >
-            <V2ImageHotspots
-              image={c.image}
-              alt={c.alt}
-              hotspots={c.hotspots}
-              className="rounded-lg"
-            />
+            <div className="relative">
+              <V2ImageHotspots
+                image={c.image}
+                alt={c.alt}
+                hotspots={c.hotspots}
+                className="rounded-lg"
+              />
+              <V2LikeHeart
+                imageId={c.image}
+                count={merged[c.image] || 0}
+                liked={mergedLiked[c.image] === true}
+                onToggle={handleToggle}
+              />
+            </div>
           </div>
         ))}
       </V2CarouselRow>
