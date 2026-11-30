@@ -9,8 +9,9 @@
  * 布局约束：iOS 26 刘海对策要求公告条保持 static 文档流 + 纯色条
  * （见 V2Header 内刘海注释）。底色沿革：最初 bg-brand（浅棕）→ 2026-11-28 改
  * bg-charcoal（配 /drop-home 流程条）→ 同日用户定改回 bg-brand → 2026-11-29
- * 用户定改回 bg-charcoal（对齐首页预售徽章/HowItWorksBar 底色），字色改
- * text-cream/60（对齐 "How Makimoo Works" 标签字色）。
+ * 改 bg-charcoal + text-cream/60（对齐预售徽章/HowItWorksBar）→ 同日用户定
+ * 改回 bg-brand 浅棕（对齐首页 "Pre-order now — 30% off" 品牌棕）+ 白色字体 →
+ * 同日用户定改 logo 深棕 #4A3428（取自 makimoo-logo-horizontal.png 实际色值）+ 白色字体。
  *
  * 时序安全（与预售横幅同一策略）：
  * - SSG 帧：构建期已过滤"在线"促销（ACTIVE_PROMOTIONS），无促销时按预售横幅静态帧渲染；
@@ -112,7 +113,7 @@ export default function PromotionsBanner() {
 
   return (
     <div
-      className="bg-charcoal text-cream/60 text-center text-[11px] lg:text-xs font-medium tracking-wide px-4 py-2"
+      className="bg-[#4A3428] text-white text-center text-[11px] lg:text-xs font-medium tracking-wide px-4 py-2"
       onClick={handleClick}
       role={promo ? 'button' : undefined}
       {...(promo ? { tabIndex: 0, onKeyDown: (e: React.KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && handleClick() } : {})}

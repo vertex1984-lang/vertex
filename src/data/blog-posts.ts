@@ -186,10 +186,11 @@ export const BLOG_POSTS: BlogPost[] = [
       { slug: "low-pile-vs-shag", image: "/images/blog/photo-low-pile-vs-shag.jpg", cat: "Rug 101", title: "Low Pile vs. Shag: Pile Height, Explained" },
     ],
     cta: {
-      heading: "Explore soft, easy-care rugs",
-      text: "From plush faux fur to wipe-clean low pile — find the right feel for your floor.",
-      label: "Shop Area Rugs",
-      href: "/categories/?cat=mats&sub=area-rugs",
+      // 2026-11-29 用户定：mats 类目砍掉，地毯 CTA 改写为 Blankets & Throws
+      heading: "Soft layers for the same cozy rooms",
+      text: "Plush throws for couch, sofa & bed — easy-care comfort, no vacuuming required.",
+      label: "Shop Blankets & Throws",
+      href: "/products?cat=blankets",
     },
   },
 
@@ -316,10 +317,11 @@ export const BLOG_POSTS: BlogPost[] = [
       { slug: "nursery-rugs", image: "/images/blog/photo-nursery-rugs.jpg", cat: "Buying Guides", title: "Nursery & Bedroom Rugs: Softness, Safety and Size" },
     ],
     cta: {
-      heading: "Find your size",
-      text: "Area rugs from 100 × 160 to 160 × 230 cm — low pile and plush, in sizes that fit the chart above.",
-      label: "Shop Area Rugs",
-      href: "/categories/?cat=mats&sub=area-rugs",
+      // 2026-11-29 用户定：mats 类目砍掉，地毯 CTA 改写为 Blankets & Throws
+      heading: "Cozy sizes, no measuring",
+      text: "Throws in couch-to-bed sizes — drape one anywhere the room needs softness.",
+      label: "Shop Blankets & Throws",
+      href: "/products?cat=blankets",
     },
   },
 
@@ -700,10 +702,11 @@ export const BLOG_POSTS: BlogPost[] = [
       { slug: "rug-size-guide", image: "/images/blog/photo-rug-size-guide.jpg", cat: "Buying Guides", title: "Rug Size Guide: How to Choose the Right Rug for Every Room" },
     ],
     cta: {
-      heading: "Start at the door",
-      text: "Absorbent, non-slip entry mats — cut-to-fit sizes for every entryway.",
-      label: "Shop Mats",
-      href: "/products?cat=mats",
+      // 2026-11-29 用户定：mats 类目砍掉，门垫 CTA 改写为 Blankets & Throws
+      heading: "Comfort from the first step in",
+      text: "Plush throws for the sofa by the door — soft landings for every evening.",
+      label: "Shop Blankets & Throws",
+      href: "/products?cat=blankets",
     },
   },
 
@@ -792,10 +795,11 @@ export const BLOG_POSTS: BlogPost[] = [
       { slug: "rug-materials", image: "/images/blog/photo-rug-materials.jpg", cat: "Materials", title: "Rug Materials Explained: Faux Rabbit Fur, Faux Cashmere & Printed Polyester" },
     ],
     cta: {
-      heading: "Pick your pile",
-      text: "Low-pile prints for busy rooms, plush faux fur for barefoot zones.",
-      label: "Shop Area Rugs",
-      href: "/categories/?cat=mats&sub=area-rugs",
+      // 2026-11-29 用户定：mats 类目砍掉，地毯 CTA 改写为 Blankets & Throws
+      heading: "Pick your plush",
+      text: "Faux-fur and knit throws — barefoot-soft comfort for sofa and bed.",
+      label: "Shop Blankets & Throws",
+      href: "/products?cat=blankets",
     },
   },
 
@@ -909,10 +913,11 @@ export const BLOG_POSTS: BlogPost[] = [
       { slug: "rug-materials", image: "/images/blog/photo-rug-materials.jpg", cat: "Materials", title: "Rug Materials Explained: Faux Rabbit Fur, Faux Cashmere & Printed Polyester" },
     ],
     cta: {
-      heading: "Rugs worth keeping",
-      text: "Low-pile easy-cleaners and plush fibers — matched to how you actually live.",
-      label: "Shop Area Rugs",
-      href: "/categories/?cat=mats&sub=area-rugs",
+      // 2026-11-29 用户定：mats 类目砍掉，地毯 CTA 改写为 Blankets & Throws
+      heading: "Layers worth keeping",
+      text: "Plush faux fur and easy-care knits — matched to how you actually live.",
+      label: "Shop Blankets & Throws",
+      href: "/products?cat=blankets",
     },
   },
 
@@ -1022,10 +1027,11 @@ export const BLOG_POSTS: BlogPost[] = [
       { slug: "low-pile-vs-shag", image: "/images/blog/photo-low-pile-vs-shag.jpg", cat: "Rug 101", title: "Low Pile vs. Shag: Pile Height, Explained" },
     ],
     cta: {
-      heading: "Ground the room",
-      text: "Persian- and Turkish-style vintage rugs in navy, cream and faded multicolor — 160 × 230 cm.",
-      label: "Shop Area Rugs",
-      href: "/categories/?cat=mats&sub=area-rugs",
+      // 2026-11-29 用户定：mats 类目砍掉，地毯 CTA 改写为 Blankets & Throws
+      heading: "Warm up the room",
+      text: "Vintage-tone throws in cream, navy and faded hues — softness without the upkeep.",
+      label: "Shop Blankets & Throws",
+      href: "/products?cat=blankets",
     },
   },
 
@@ -1124,10 +1130,11 @@ export const BLOG_POSTS: BlogPost[] = [
       { slug: "clean-soft-rug", image: "/images/blog/photo-clean-soft-rug.jpg", cat: "Care & Cleaning", title: "How to Clean a Soft Rug (Without Ruining It)" },
     ],
     cta: {
+      // 2026-11-29 用户定：mats 类目砍掉，地毯 CTA 改写为 Blankets & Throws
       heading: "Soft landings",
-      text: "Plush faux fur and easy-clean rugs in bedside and nursery sizes.",
-      label: "Shop Area Rugs",
-      href: "/categories/?cat=mats&sub=area-rugs",
+      text: "Plush throws for bedside, nursery gliders and reading corners.",
+      label: "Shop Blankets & Throws",
+      href: "/products?cat=blankets",
     },
   },
 ];
