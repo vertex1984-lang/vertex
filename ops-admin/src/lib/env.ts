@@ -32,6 +32,11 @@ export const REWARDS_TOKEN = process.env.REWARDS_TOKEN || 'makimoo-rewards-demo-
 /** shopify-map 源文件（发布时文本解析 slug→shopifyHandle，写入预售配置，避免 vertex 客户端打包全量 map） */
 export const SHOPIFY_MAP_SOURCE = path.join(VERTEX_ROOT, 'src', 'data', 'shopify-map.ts');
 
+/** Resend 发信（2026-11-30 社交二期：心愿达标邮件/magic link OTP；留空 = 发信功能友好降级，绝不 500） */
+export const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
+/** 发信 from（默认 Resend 沙箱地址，正式域名需在 Resend 验证后配置） */
+export const SOCIAL_MAIL_FROM = process.env.SOCIAL_MAIL_FROM || 'Makimoo <onboarding@resend.dev>';
+
 // —— 订单状态 KV 发布（2026-11-26，CF Pages 迁移批次；文档《makimoohome-web-部署与数据流-2026-11》三.3）——
 /** CF API Token：**有值才启用** KV 发布路径；无值回退旧的文件双写（向后兼容） */
 export const CF_API_TOKEN = process.env.CF_API_TOKEN || '';

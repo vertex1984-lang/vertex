@@ -57,6 +57,11 @@ export default function WishlistPage() {
     byAsin = null; // snapshot.json 缺失：全部走 id 兜底，不报错
   }
 
+  // 心愿达标邮件已发送标记（2026-11-30 块 3：sent>0 的 productId 集合）
+  const notifiedIds = new Set(
+    (db.wishNotifies ?? []).filter((n) => n.sent > 0).map((n) => n.productId.toLowerCase())
+  );
+
   const allIds = new Set<string>([...accountCount.keys(), ...captureCount.keys(), ...clickCount.keys()]);
   const rows: WishlistRow[] = [];
   for (const productId of allIds) {
@@ -81,6 +86,7 @@ export default function WishlistPage() {
       total,
       consents: consentCount.get(productId) || 0,
       clicks,
+      notified: notifiedIds.has(productId),
       captureList: (capturesByProduct.get(productId) || []).sort((a, b) => b.at.localeCompare(a.at)),
     });
   }

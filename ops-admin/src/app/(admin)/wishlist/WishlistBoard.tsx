@@ -20,6 +20,8 @@ export interface WishlistRow {
   captureList: { email: string; marketingConsent: boolean; at: string; source: string }[];
   /** 游客收藏点击数（2026-11-29 漏斗方案 A：匿名计数，无邮箱） */
   clicks: number;
+  /** 心愿达标邮件已发送过（2026-11-30 块 3：看板展示已发状态） */
+  notified?: boolean;
 }
 
 /**
@@ -29,6 +31,28 @@ export interface WishlistRow {
 export default function WishlistBoard({ rows }: { rows: WishlistRow[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
+  const [notifying, setNotifying] = useState('');
+  const [notifiedIds, setNotifiedIds] = useState<Set<string>>(new Set(rows.filter((r) => r.notified).map((r) => r.productId)));
+
+  /** 心愿达标邮件（2026-11-30 块 3）：给该商品心愿池邮箱发"解锁了"；RESEND_API_KEY 留空服务端友好降级 */
+  async function sendWishNotify(productId: string) {
+    if (!window.confirm(`给「${productId}」心愿池的全部留资邮箱发送"解锁了"邮件？\n（防重发：已成功发送过的商品会被服务端拦下）`)) return;
+    setNotifying(productId);
+    setMsg('');
+    const res = await fetch('/api/social/wish-notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setNotifying('');
+    if (data.ok) {
+      setNotifiedIds((s) => new Set(s).add(productId));
+      setMsg(`心愿达标邮件已发送：收件 ${data.recipients} 人，成功 ${data.sent}，失败 ${data.failed}`);
+    } else {
+      setMsg(`失败：${data.error}`);
+    }
+  }
 
   function exportCsv() {
     const header = ['productId', 'productName', 'email', 'marketingConsent', 'source', 'at'];
@@ -84,6 +108,7 @@ export default function WishlistBoard({ rows }: { rows: WishlistRow[] }) {
                 <th className="w-20 px-2 py-2 text-right font-medium">账号收藏</th>
                 <th className="w-16 px-2 py-2 text-right font-medium">合计</th>
                 <th className="w-20 px-2 py-2 text-right font-medium">同意营销</th>
+                <th className="w-32 px-2 py-2 text-right font-medium">心愿达标邮件</th>
                 <th className="w-24 px-4 py-2 text-right font-medium">名单</th>
               </tr>
             </thead>
@@ -123,6 +148,18 @@ export default function WishlistBoard({ rows }: { rows: WishlistRow[] }) {
                       <td className="px-2 py-3 text-right font-semibold tabular-nums text-brand-700">{r.total}</td>
                       <td className="px-2 py-3 text-right tabular-nums text-zinc-700">{r.consents}</td>
                       <td className="px-4 py-3 text-right">
+                        <button
+                          onClick={() => sendWishNotify(r.productId)}
+                          disabled={notifying === r.productId || notifiedIds.has(r.productId)}
+                          className={`text-xs underline-offset-2 hover:underline disabled:opacity-50 ${
+                            notifiedIds.has(r.productId) ? 'text-zinc-300' : 'text-brand-600'
+                          }`}
+                          title={notifiedIds.has(r.productId) ? '已发送过（防重发）' : '给该商品心愿池邮箱发送"解锁了"邮件'}
+                        >
+                          {notifiedIds.has(r.productId) ? '已发送' : notifying === r.productId ? '发送中…' : '发送解锁邮件'}
+                        </button>
+                      </td>
+                      <td className="px-4 py-3 text-right">
                         {r.captureList.length > 0 ? (
                           <button
                             onClick={() => setOpenId(open ? null : r.productId)}
@@ -137,7 +174,7 @@ export default function WishlistBoard({ rows }: { rows: WishlistRow[] }) {
                     </tr>
                     {open && (
                       <tr className="border-b border-zinc-100 bg-zinc-50/60">
-                        <td colSpan={9} className="px-8 py-3">
+                        <td colSpan={10} className="px-8 py-3">
                           <ul className="space-y-1 text-xs text-zinc-600">
                             {r.captureList.map((c) => (
                               <li key={c.email}>
