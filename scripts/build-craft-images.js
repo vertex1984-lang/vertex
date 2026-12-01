@@ -72,7 +72,8 @@ async function toWebp(input, output, { extract, resizeWidth, rotateDeg } = {}) {
     rotateDeg: 270,
     extract: { left: 213, top: 45, width: 1622, height: 1081 },
   });
-  await toWebp('detail-jacquard-grey.jpg', 'craft-detail-jacquard.webp', { resizeWidth: 1200 });
+  // 提花特写优先用 AI 清理版（staging/craft-clean-jacquard.png，去手写"2号 浅灰"，2026-12-01 用户定）
+  await toWebp(cleanOf('craft-clean-jacquard.png') || 'detail-jacquard-grey.jpg', 'craft-detail-jacquard.webp', { resizeWidth: 1200 });
 
   // 双层纱（2026-12-01 新增）：2 张印花打样进 strike-off 画廊，1 张 6 色样条进 Fabric Spotlight
   await toWebp('gauze-2.jpg', 'craft-print-gauze-leaf.webp', { resizeWidth: 1200 });

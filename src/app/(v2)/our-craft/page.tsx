@@ -75,7 +75,7 @@ export default function OurCraftPage() {
             Premium Fabrics. Finely Crafted.
           </h1>
           <p className="text-base sm:text-lg text-cream/90 max-w-2xl">
-            From sketch to strike-off, felt by hand before it reaches your home.
+            From sketch to finished piece, felt by hand before it reaches your home.
           </p>
         </div>
       </section>
