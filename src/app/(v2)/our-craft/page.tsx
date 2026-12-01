@@ -66,7 +66,8 @@ export default function OurCraftPage() {
           className="absolute inset-0 w-full h-full object-cover sm:hidden"
         />
         <div className="absolute inset-0 bg-charcoal/50" />
-        <div className="relative h-full flex flex-col items-center justify-center text-center px-6 pt-16">
+        {/* 2026-12-01 用户定：副标段落先删后恢复（同日），标题组保持上下居中（无 pt-16） */}
+        <div className="relative h-full flex flex-col items-center justify-center text-center px-6">
           <p className="text-xs sm:text-sm font-semibold tracking-[0.3em] uppercase text-cream/80 mb-3">
             Our Craft
           </p>
@@ -74,7 +75,7 @@ export default function OurCraftPage() {
             Premium Fabrics. Finely Crafted.
           </h1>
           <p className="text-base sm:text-lg text-cream/90 max-w-2xl">
-            Every Makimoo piece begins on our design table — sketched, strike-off printed, and felt by hand before it ever reaches your home.
+            From sketch to strike-off, felt by hand before it reaches your home.
           </p>
         </div>
       </section>
@@ -82,32 +83,44 @@ export default function OurCraftPage() {
       {/* From Sketch to Strike-Off：印花打样墙（11 张实拍 strike-off）。
           2026-12-01 用户定：移动端改为竖版组+横版组两行横滑，桌面保持瀑布流；容器对齐 Drop 01 区
           （w-full + px-6 lg:px-10，全宽打满、两侧留白边距），自然比例不裁印花；
-          布样名在图下方（PrintCard 共用） */}
+          布样名在图下方（PrintCard 共用）；移动端标题组左对齐（桌面仍居中） */}
       <section className="bg-off-white py-16 lg:py-24">
         <div className="w-full px-6 lg:px-10">
           <Reveal>
-            <div className="text-center mb-10 lg:mb-14 max-w-2xl mx-auto">
+            {/* 2026-12-01 用户定：全端左对齐（桌面不再居中）；原本整段文字在桌面端恢复展示
+                （移动端同一文案拆成两句放在两行横滑图下方，避免重复故 hidden sm:block） */}
+            <div className="text-left mb-10 lg:mb-14 max-w-2xl">
               <p className="text-xs lg:text-sm font-semibold tracking-[0.25em] uppercase text-brand mb-3">
                 From Sketch to Strike-Off
               </p>
-              <h2 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-charcoal mb-4">
+              {/* 2026-12-01 用户定：移动端字号对齐 StorySplit 标题（text-2xl），桌面 lg:text-4xl 不变 */}
+              <h2 className="text-2xl lg:text-4xl font-extrabold tracking-tight text-charcoal">
                 Every Pattern Starts in Our Studio
               </h2>
-              <p className="text-sm lg:text-base text-charcoal-light leading-relaxed">
+              <p className="hidden sm:block mt-4 text-base text-charcoal-light leading-relaxed">
                 Each motif is drawn, printed on real cloth, and held up to the light — then adjusted and printed again until the color and line feel right. These are actual strike-offs from our design table.
               </p>
             </div>
           </Reveal>
-          {/* 2026-12-01 用户定：移动端两组横滑——竖版 6 张一行、横版 5 张一行（全宽滑动、边缘留白），
-              桌面保持瀑布流（平板 3 列 / 桌面 4 列） */}
+          {/* 2026-12-01 用户定：移动端两组横滑——竖版 6 张一行、横版 5 张一行；卡片收回容器内
+              （去掉 -mx-6 出血，左右留缝、左缘与标题对齐）；两行下方各放一句拆开的原文，桌面保持瀑布流 */}
           <div className="sm:hidden">
-            {[['port', 'w-[62vw]'], ['land', 'w-[82vw]']].map(([orient, w]) => (
-              <div key={orient} className="flex gap-4 overflow-x-auto pb-4 mb-2 snap-x snap-mandatory -mx-6 px-6">
-                {PRINTS.filter((p) => p.orient === orient).map((p) => (
-                  <PrintCard key={p.src} p={p} className={`${w} shrink-0 snap-start`} />
-                ))}
-              </div>
-            ))}
+            <div className="flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory">
+              {PRINTS.filter((p) => p.orient === 'port').map((p) => (
+                <PrintCard key={p.src} p={p} className="w-[62vw] shrink-0 snap-start" />
+              ))}
+            </div>
+            <p className="mt-2 mb-6 text-sm text-charcoal-light leading-relaxed">
+              Each motif is drawn, printed on real cloth, and held up to the light — then adjusted and printed again until the color and line feel right
+            </p>
+            <div className="flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory">
+              {PRINTS.filter((p) => p.orient === 'land').map((p) => (
+                <PrintCard key={p.src} p={p} className="w-[82vw] shrink-0 snap-start" />
+              ))}
+            </div>
+            <p className="mt-2 text-sm text-charcoal-light leading-relaxed">
+              These are actual strike-offs from our design table.
+            </p>
           </div>
           <div className="hidden sm:block columns-3 lg:columns-4 gap-4 lg:gap-6">
             {PRINTS.map((p, i) => (
