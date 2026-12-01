@@ -396,7 +396,7 @@ export default function V2Header({ catStyles = {} }: V2HeaderProps) {
   // 尾段 /index 或 /index.html 归一化为首页（静态托管可能以此形式serve首页）
   const normalizedPath = (pathname || '').replace(/\/+$/, '').replace(/\/index(\.html)?$/, '');
   // /test/ 与首页同构（2026-10-11：第七轮真机验证通过后，sticky 结构全站推广，test 页同享透明页头）
-  const transparentStart = normalizedPath === '' || normalizedPath === '/about' || normalizedPath === '/test' || normalizedPath.startsWith('/hero-test');
+  const transparentStart = normalizedPath === '' || normalizedPath === '/about' || normalizedPath === '/our-craft' || normalizedPath === '/test' || normalizedPath.startsWith('/hero-test');
   // 移动端恒实底（isMobile matchMedia 强制 solid）已于 2026-10-10 移除：
   // /test/ 真机诊断证实——移动端大图页头在 sticky 终版结构下刘海采样恒回落米色，
   // 透明头部可安全保留（白 logo/白图标压大图的原设计）；且首帧即终态，

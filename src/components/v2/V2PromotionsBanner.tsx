@@ -112,6 +112,7 @@ export default function PromotionsBanner() {
   };
 
   return (
+    // 2026-12-01 回滚：恢复 py-2 原始样式（加高/居中改版撤回，用户定）
     <div
       className="bg-[#4A3428] text-white text-center text-[11px] lg:text-xs font-medium tracking-wide px-4 py-2"
       onClick={handleClick}

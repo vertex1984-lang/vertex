@@ -62,6 +62,7 @@ const staticPages = [
   // Cushions 二级 PLP（2026-10-23 用户定：原 corduroy/solids/prints 三风格页下线，合并为单页）
   { loc: '/cushions/outdoor-cushions/', priority: '0.7', changefreq: 'weekly' },
   { loc: '/about/', priority: '0.6', changefreq: 'monthly' },
+  { loc: '/our-craft/', priority: '0.6', changefreq: 'monthly' },
   { loc: '/contact/', priority: '0.6', changefreq: 'monthly' },
   { loc: '/shipping-returns/', priority: '0.4', changefreq: 'monthly' },
   { loc: '/privacy/', priority: '0.2', changefreq: 'yearly' },

@@ -7,6 +7,7 @@ import { v2url } from '@/lib/v2paths';
  * 2026-11-28 用户定：背景由 trust-texture 静态图换成原 BrandBanner 的品牌意境视频
  * （brand-banner.mp4 / -mobile.mp4，自动播放/静音/循环，poster 用视频首帧）；
  * 文案大幅精简（只留 eyebrow + 一行信条 + 链接，去掉 "Designed in-house" 与整句描述）。
+ * 2026-12-01 曾试换 /our-craft/ hero 实拍静态图，用户看效果后定回滚为视频原版。
  */
 export default function V2Manifesto() {
   const videoProps = {
@@ -40,8 +41,10 @@ export default function V2Manifesto() {
           <p className="text-cream text-xl lg:text-4xl font-extrabold tracking-tight leading-tight">
             Premium fabrics. Finely crafted.
           </p>
+          {/* 2026-11-28 用户定：文案凸显高品质布料 + 精细做工；链接文字改 Discover More。
+              2026-11-30：落地页由 fabric-guide 改指新建的 /our-craft/ 品牌页（用户定） */}
           <a
-            href={v2url('/fabric-guide/')}
+            href={v2url('/our-craft/')}
             className="mt-3 lg:mt-5 inline-block text-[11px] lg:text-sm font-semibold text-cream border-b border-cream/50 pb-0.5 hover:border-cream transition-colors"
           >
             Discover More →

@@ -83,6 +83,7 @@ export default function V2Footer() {
           </FooterSection>
           <FooterSection id="footer-about" title="About" open={openKey === 'about'} onToggle={() => toggle('about')}>
             <a href={v2url('/about')} className={footerLinkClass}>Our Story</a>
+            <a href={v2url('/our-craft/')} className={footerLinkClass}>Our Craft</a>
             <a href={v2url('/about#quality')} className={footerLinkClass}>Quality Promise</a>
             <a href={v2url('/about#sustainability')} className={footerLinkClass}>Sustainability</a>
             <a href={v2url('/inspiration/')} className={footerLinkClass}>Inspiration</a>
