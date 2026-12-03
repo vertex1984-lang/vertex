@@ -58,13 +58,14 @@ async function toWebp(input, output, { extract, resizeWidth, rotateDeg } = {}) {
   }
 
   // 选料 2 张 + 做工 1 张（StorySplit 容器 object-cover，保留自然竖比例即可）。
-  // 选料两张优先用 AI 清理版（staging/craft-clean-*.png，去手写字/人脚，2026-11-30 用户定），
-  // 不存在时回退原图。
+  // 2026-12-03：craft-swatch-colors / craft-detail-jacquard 两张整体换为 AI 生成图
+  // （staging/craft-new-colors.png 生产现场纪实风 + craft-new-jacquard.png 双手检查提花，用户定），
+  // 优先级：新 AI 图 > 旧 AI 清理版 > 原始实拍。
   const cleanOf = (name) => {
     const p = path.join(__dirname, 'staging', name);
     return fs.existsSync(p) ? p : null;
   };
-  await toWebp(cleanOf('craft-clean-colors.png') || 'swatch-color-strips.jpg', 'craft-swatch-colors.webp', { resizeWidth: 1400 });
+  await toWebp(cleanOf('craft-new-colors.png') || cleanOf('craft-clean-colors.png') || 'swatch-color-strips.jpg', 'craft-swatch-colors.webp', { resizeWidth: 1400 });
   // 纯色样横放（2026-11-30 用户定：逆时针 90°，色样横排展示更多颜色）+
   // 只保留桌面范围（同日用户定：顶部裁到红边以下、保留色样上方白布空间，底部到木纹桌沿，3:2）
   await toWebp(cleanOf('craft-clean-solids.png') || 'swatch-solids-pastel.jpg', 'craft-swatch-solids.webp', {
@@ -72,8 +73,9 @@ async function toWebp(input, output, { extract, resizeWidth, rotateDeg } = {}) {
     rotateDeg: 270,
     extract: { left: 213, top: 45, width: 1622, height: 1081 },
   });
-  // 提花特写优先用 AI 清理版（staging/craft-clean-jacquard.png，去手写"2号 浅灰"，2026-12-01 用户定）
-  await toWebp(cleanOf('craft-clean-jacquard.png') || 'detail-jacquard-grey.jpg', 'craft-detail-jacquard.webp', { resizeWidth: 1200 });
+  // 提花特写优先用 AI 生成版（staging/craft-new-jacquard.png，双手检查提花+刺绣花边，2026-12-03 用户定），
+  // 其次旧 AI 清理版（staging/craft-clean-jacquard.png，去手写"2号 浅灰"，2026-12-01 用户定）
+  await toWebp(cleanOf('craft-new-jacquard.png') || cleanOf('craft-clean-jacquard.png') || 'detail-jacquard-grey.jpg', 'craft-detail-jacquard.webp', { resizeWidth: 1200 });
 
   // 双层纱（2026-12-01 新增）：2 张印花打样进 strike-off 画廊，1 张 6 色样条进 Fabric Spotlight
   await toWebp('gauze-2.jpg', 'craft-print-gauze-leaf.webp', { resizeWidth: 1200 });

@@ -12,9 +12,10 @@ export const metadata: Metadata = {
 
 /**
  * Our Craft 品牌页（2026-11-30 新建）：从 drop-home 的 V2Manifesto「Discover More」进入。
- * 素材全部为用户实拍（scripts/staging/craft-raw/ → scripts/build-craft-images.js 生成），
- * 保留毛边/工作台痕迹；选料两张的手写字与人脚已由 AI 清理（2026-11-30 用户定）。
- * 叙事线：设计打样（印花 strike-off 瀑布流）→ 选料（色卡/纯色样/双层纱）→ 做工（提花+刺绣特写）。
+ * 印花打样与 hero 素材为用户实拍（scripts/staging/craft-raw/ → scripts/build-craft-images.js 生成），
+ * 保留毛边/工作台痕迹；两个 StorySplit 配图 2026-12-03 换为 AI 生成
+ * （seeany-craft-storysplit.js：生产现场纪实风选料图 + 双手检查提花图，用户定）。
+ * 叙事线：设计打样（印花 strike-off 瀑布流）→ 选料（垂布手背+色样）→ 做工（提花+刺绣检查特写）。
  * 2026-12-01：新增双层纱素材——2 张印花打样并入画廊（11 张），6 色样条新增 Fabric Spotlight 段。
  */
 const PRINTS = [
@@ -132,7 +133,7 @@ export default function OurCraftPage() {
         </div>
       </section>
 
-      {/* Choosing the Cloth：色织提花色卡条实拍（手写色号已 AI 清理，2026-11-30 用户定） */}
+      {/* Choosing the Cloth：AI 生成选料图——面料垂在手背+工作台色样，生产现场纪实风（2026-12-03 用户定） */}
       <StorySplit
         eyebrow="Choosing the Cloth"
         title="Selected by Hand, Not by Catalog"
@@ -140,25 +141,16 @@ export default function OurCraftPage() {
         ctaLabel="Explore Our Fabrics"
         ctaHref="/fabric-guide/"
         image="/images/craft/craft-swatch-colors.webp"
-        imageAlt="Jacquard fabric color strips compared side by side at the mill"
+        imageAlt="A length of oatmeal washed cotton draped over a hand above fabric color swatches on the workshop cutting table"
         tone="cream"
       />
 
-      {/* Colors You Can Live With：纯色样横排实拍（手写字与人脚已 AI 清理，仅保留桌面范围） */}
-      <StorySplit
-        eyebrow="Color, Tested to Last"
-        title="Colors You Can Live With"
-        body="Every colorway is checked in daylight and after washing before it is approved. Soft, livable tones — and they stay that way, season after season."
-        ctaLabel="Shop the Collection"
-        ctaHref="/categories/"
-        image="/images/craft/craft-swatch-solids.webp"
-        imageAlt="A row of pastel solid fabric swatches laid out on the work table"
-        reverse
-        tone="off-white"
-      />
+      {/* 2026-12-01 用户定：删除 Color, Tested to Last 区（纯色样横排），下方 Finely Crafted 上移顶替，
+          图/文位置不变；craft-swatch-solids.webp 素材保留未引用 */}
 
-      {/* Finely Crafted：提花+刺绣花边特写；文案与 about 页 Quality Promise 口径对齐。
-          2026-12-01 用户定：去掉 reverse（图回左侧）——上方 Color 区图在右侧，两图同侧相邻不要 */}
+      {/* Finely Crafted：AI 生成做工图——双手检查浅灰提花+黑色刺绣花边，配顶针裁缝剪（2026-12-03 用户定）；
+          文案与 about 页 Quality Promise 口径对齐。
+          2026-12-01：Color 区删除后上方 Choosing 区图在左侧，用户定加回 reverse（图回右侧）错开相邻两图 */}
       <StorySplit
         eyebrow="Finely Crafted"
         title="Checked Piece by Piece"
@@ -166,7 +158,8 @@ export default function OurCraftPage() {
         ctaLabel="Read Our Story"
         ctaHref="/about/"
         image="/images/craft/craft-detail-jacquard.webp"
-        imageAlt="Close-up of a light grey jacquard swatch beside an embroidered floral border"
+        imageAlt="Hands checking a light grey floral jacquard fabric with a black embroidered border, thimble and scissors on the workshop table"
+        reverse
         tone="off-white"
       />
 
