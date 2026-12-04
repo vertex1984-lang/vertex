@@ -104,6 +104,24 @@ const COLOR_LABELS: Record<string, string> = {
   CHAMP4: 'Champagne',
   // 2026-11-27：Cherry Cream 樱桃印花四件套（mk-cherry4 前缀，family key 第二段；合并命名）
   CHERRY4: 'Cherry Cream',
+  // 2026-12-03：17 组新品（mk- 前缀，family key 第二段 = 组 id；色码不与 PERCALE 既有 asin 前缀冲突）
+  CMILK4: 'Coconut Milk',
+  EUCAL4: 'Eucalyptus',
+  LAVFG4: 'Lavender Fog',
+  MISTG4: 'Mist Grey',
+  NUDEP4: 'Nude Pink',
+  SKYBL4: 'Sky Blue',
+  CAMEL4: 'Camel',
+  MOCHA4: 'Mocha',
+  FLAX4: 'Flax',
+  STOILE4: 'Sepia Toile',
+  OTOILE4: 'Olive Toile',
+  RSTRIPE4: 'Rose Stripe',
+  TBLOOM4: 'Taupe Bloom',
+  SFLORAL4: 'Sepia Floral',
+  USKETCH4: 'Umber Sketch',
+  ISTRIPE4: 'Indigo Stripe',
+  SATFL4: 'Satin Floral',
 };
 
 export interface SetFamily {
@@ -184,6 +202,7 @@ export function classifySet(asin: string): SetKind | null {
   // 2026-10-26 用户定：Cotton Feel（聚酯水洗棉手感）格纹四件套（3 色 × 仅 Queen，同日由格纹旧前缀迁移 1688 sku），归 four
   if (a.startsWith('1071466105053')) return 'four';
   // 2026-10-26 用户定：Cotton Blend（85%棉/15%聚酯）Muslin 双层纱四件套（3 色 × 仅 Queen），归 four
+  // （2026-12-04 用户定：面料改挂 Cotton Feel，specs material 已统一改 'Washed Cotton-Like'）
   if (a.startsWith('1025015219200')) return 'four';
   // 2026-10-26 用户定：Linen Feel（仿麻聚酯）爱心四件套单品（单色 × 仅 Queen，无变体组），归 four
   if (a.startsWith('mk-heart4-')) return 'four';
@@ -197,6 +216,24 @@ export function classifySet(asin: string): SetKind | null {
   if (a.startsWith('mk-toile4-')) return 'four'; // 2026-11-27：Scarlet Toile
   if (a.startsWith('mk-champ4-')) return 'four'; // 2026-11-27：Champagne Cream
   if (a.startsWith('mk-cherry4-')) return 'four'; // 2026-11-27：Cherry Bloom
+  // 2026-12-03 用户定：17 组新品四件套（各 Queen/King），归 four
+  if (a.startsWith('mk-cmilk4-')) return 'four'; // Coconut Milk
+  if (a.startsWith('mk-eucal4-')) return 'four'; // Eucalyptus
+  if (a.startsWith('mk-lavfg4-')) return 'four'; // Lavender Fog
+  if (a.startsWith('mk-mistg4-')) return 'four'; // Mist Grey
+  if (a.startsWith('mk-nudep4-')) return 'four'; // Nude Pink
+  if (a.startsWith('mk-skybl4-')) return 'four'; // Sky Blue
+  if (a.startsWith('mk-camel4-')) return 'four'; // Camel
+  if (a.startsWith('mk-mocha4-')) return 'four'; // Mocha
+  if (a.startsWith('mk-flax4-')) return 'four'; // Flax
+  if (a.startsWith('mk-stoile4-')) return 'four'; // Sepia Toile
+  if (a.startsWith('mk-otoile4-')) return 'four'; // Olive Toile
+  if (a.startsWith('mk-rstripe4-')) return 'four'; // Rose Stripe
+  if (a.startsWith('mk-tbloom4-')) return 'four'; // Taupe Bloom
+  if (a.startsWith('mk-sfloral4-')) return 'four'; // Sepia Floral
+  if (a.startsWith('mk-usketch4-')) return 'four'; // Umber Sketch
+  if (a.startsWith('mk-istripe4-')) return 'four'; // Indigo Stripe
+  if (a.startsWith('mk-satfl4-')) return 'four'; // Satin Floral
   // 2026-10-26 用户定：三个预留类型前缀（暂无产品；与 duvset- 等既有前缀互不前缀冲突）
   if (a.startsWith('sheetset-')) return 'sheetset';
   if (a.startsWith('duvetset-')) return 'duvetset';

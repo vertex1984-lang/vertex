@@ -6951,14 +6951,14 @@ export const MATERIALS_SHORT_BULLETS: Record<string, string[]> = {
     "Easy Care: machine washable, gets softer with every wash",
   ],
   "mk-cherry4-bloom-queen": [
-    "100% Cotton Percale: crisp, tightly woven plain weave, cool & breathable",
+    "Cotton Seersucker: softly puckered crinkle weave, airy & breathable",
     "Delicate cherry print on soft cream, clean solid white reverse",
     "4-Piece Queen Set: duvet cover 88 x 88 in, fitted sheet 60 x 80 in, 2 pillowcases 20 x 30 in",
     "Hidden zipper & corner ties keep your comforter in place",
     "Easy Care: machine washable, gets softer with every wash",
   ],
   "mk-cherry4-bloom-king": [
-    "100% Cotton Percale: crisp, tightly woven plain weave, cool & breathable",
+    "Cotton Seersucker: softly puckered crinkle weave, airy & breathable",
     "Delicate cherry print on soft cream, clean solid white reverse",
     "4-Piece King Set: duvet cover 104 x 90 in, fitted sheet 78 x 80 in, 2 pillowcases 20 x 36 in",
     "Hidden zipper & corner ties keep your comforter in place",

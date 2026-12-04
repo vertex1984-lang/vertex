@@ -31,6 +31,8 @@ export type V2CardProduct = Pick<
   | 'rating'
   | 'reviewCount'
   | 'compareAtPrice'
+  | 'hasShopifyData'
+  | 'shopifyAvailable'
 > & { tagLabel?: string; familyKey?: string; familyColor?: string };
 
 interface V2ProductCardProps {
@@ -39,8 +41,9 @@ interface V2ProductCardProps {
   tallImage?: boolean;
   /** 2026-10-19 用户定：bedding 页 1:1 图在 3:4 容器中裁剪左:右=2:1（object-position 66.67%） */
   cropBiasRight?: boolean;
-  /** 2026-11-26 首发预售进度条（首页预售区专用，可选）：claimed=已售、total=限量总数 */
-  scarcity?: { claimed: number; total: number };
+  /** 2026-11-26 首发预售进度条（首页预售区专用，可选）：claimed=已售、total=限量总数；
+   *  2026-12-04 扩展：noun 覆盖量词（心愿区传 'wanted'），rank 传排名序号（Top Wished 榜单 "No.1 · " 前缀） */
+  scarcity?: { claimed: number; total: number; noun?: string; rank?: number };
   /** 2026-11-26 用户定（首页预售区）：标题/预售信息压到图片下端（渐变罩 + 白字），
       不渲染图下类目/价格块 */
   overlayInfo?: boolean;
@@ -107,6 +110,10 @@ export default function V2ProductCard({ product, tallImage = true, cropBiasRight
   })();
   // 预售商品（2026-11-10 预售系统第一批）：左上角徽章 + 价格下交期行
   const po = preorderOf(product.handle);
+  // Concept 徽章（2026-12-04 用户定，仅 overlayInfo 压图卡——bedding 心愿区概念款与主网格
+  // Concept 卡同一三态语言；判定同 GroupProductCard 口径：非预售且无库存
+  // （可售 = hasShopifyData && shopifyAvailable）。不影响普通卡
+  const isConcept = overlayInfo && !po && !(product.hasShopifyData && product.shopifyAvailable);
   // SALE（批次 1 促销展示层）：划线价 > 现价时显示徽章 + 划线原价
   const showSale =
     !!product.compareAtPrice &&
@@ -132,6 +139,13 @@ export default function V2ProductCard({ product, tallImage = true, cropBiasRight
         {po && (
           <span className="absolute left-2 top-2 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-charcoal/85 text-cream backdrop-blur-sm">
             Pre-Order
+          </span>
+        )}
+        {/* Concept 徽章：左上角（仅 overlayInfo 模式；与 Pre-Order 互斥——预售优先；
+            样式同 GroupProductCard / V2WishCard 的 Concept 角标） */}
+        {isConcept && (
+          <span className="absolute left-2 top-2 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cream/85 text-charcoal backdrop-blur-sm">
+            Concept
           </span>
         )}
         {/* SALE 徽章：右上角（批次 1 促销展示层） */}
@@ -183,7 +197,7 @@ export default function V2ProductCard({ product, tallImage = true, cropBiasRight
                       ? `Only ${scarcity.total - scarcity.claimed} left`
                       : scarcity.claimed === 0
                         ? `${scarcity.total} available — be the first`
-                        : `${scarcity.claimed} of ${scarcity.total} claimed`}
+                        : `${scarcity.rank ? `No.${scarcity.rank} · ` : ''}${scarcity.claimed} of ${scarcity.total} ${scarcity.noun ?? 'claimed'}`}
                 </p>
               </div>
             )}
@@ -239,7 +253,7 @@ export default function V2ProductCard({ product, tallImage = true, cropBiasRight
                   ? `Only ${scarcity.total - scarcity.claimed} left`
                   : scarcity.claimed === 0
                     ? `${scarcity.total} available — be the first`
-                    : `${scarcity.claimed} of ${scarcity.total} claimed`}
+                    : `${scarcity.rank ? `No.${scarcity.rank} · ` : ''}${scarcity.claimed} of ${scarcity.total} ${scarcity.noun ?? 'claimed'}`}
             </p>
           </div>
         )}

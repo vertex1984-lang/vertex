@@ -44640,6 +44640,54 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
                   "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Cream White)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-TWIN/2.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-TWIN/3.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-TWIN/4.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-TWIN/5.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-TWIN/6.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-TWIN/7.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-TWIN/8.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-TWIN/9.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -44674,12 +44722,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-CREAM-FULL/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-CREAM-FULL/1.webp",
                   "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Cream White)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-FULL/2.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-FULL/3.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-FULL/4.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-FULL/5.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-FULL/6.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-FULL/7.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-FULL/8.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-FULL/9.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -44714,12 +44811,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-CREAM-KING/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-CREAM-KING/1.webp",
                   "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Cream White)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-KING/2.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-KING/3.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-KING/4.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-KING/5.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-KING/6.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-KING/7.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-KING/8.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-CREAM-KING/9.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Cream White)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -44754,12 +44900,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-BEIGE-TWIN/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-BEIGE-TWIN/1.webp",
                   "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Soft Beige)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-TWIN/2.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-TWIN/3.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-TWIN/4.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-TWIN/5.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-TWIN/6.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-TWIN/7.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-TWIN/8.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-TWIN/9.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -44794,12 +44989,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-BEIGE-FULL/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-BEIGE-FULL/1.webp",
                   "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Soft Beige)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-FULL/2.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-FULL/3.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-FULL/4.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-FULL/5.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-FULL/6.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-FULL/7.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-FULL/8.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-FULL/9.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -44834,12 +45078,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-BEIGE-QUEEN/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-BEIGE-QUEEN/1.webp",
                   "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Soft Beige)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-QUEEN/2.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-QUEEN/3.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-QUEEN/4.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-QUEEN/5.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-QUEEN/6.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-QUEEN/7.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-QUEEN/8.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-QUEEN/9.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -44874,12 +45167,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-BEIGE-KING/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-BEIGE-KING/1.webp",
                   "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Soft Beige)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-KING/2.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-KING/3.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-KING/4.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-KING/5.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-KING/6.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-KING/7.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-KING/8.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-BEIGE-KING/9.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Soft Beige)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -44914,12 +45256,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-MUSTARD-TWIN/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-MUSTARD-TWIN/1.webp",
                   "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Mustard Yellow)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-TWIN/2.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-TWIN/3.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-TWIN/4.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-TWIN/5.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-TWIN/6.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-TWIN/7.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-TWIN/8.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-TWIN/9.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -44954,12 +45345,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-MUSTARD-FULL/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-MUSTARD-FULL/1.webp",
                   "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Mustard Yellow)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-FULL/2.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-FULL/3.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-FULL/4.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-FULL/5.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-FULL/6.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-FULL/7.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-FULL/8.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-FULL/9.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -44994,12 +45434,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-MUSTARD-QUEEN/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-MUSTARD-QUEEN/1.webp",
                   "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Mustard Yellow)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-QUEEN/2.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-QUEEN/3.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-QUEEN/4.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-QUEEN/5.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-QUEEN/6.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-QUEEN/7.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-QUEEN/8.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-QUEEN/9.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -45034,12 +45523,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-MUSTARD-KING/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-MUSTARD-KING/1.webp",
                   "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Mustard Yellow)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-KING/2.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-KING/3.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-KING/4.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-KING/5.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-KING/6.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-KING/7.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-KING/8.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-MUSTARD-KING/9.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Mustard Yellow)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -45074,12 +45612,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-TAUPE-TWIN/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-TAUPE-TWIN/1.webp",
                   "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Taupe)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-TWIN/2.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-TWIN/3.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-TWIN/4.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-TWIN/5.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-TWIN/6.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-TWIN/7.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-TWIN/8.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-TWIN/9.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -45114,12 +45701,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-TAUPE-FULL/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-TAUPE-FULL/1.webp",
                   "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Taupe)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-FULL/2.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-FULL/3.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-FULL/4.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-FULL/5.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-FULL/6.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-FULL/7.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-FULL/8.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-FULL/9.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -45154,12 +45790,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-TAUPE-QUEEN/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-TAUPE-QUEEN/1.webp",
                   "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Taupe)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-QUEEN/2.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-QUEEN/3.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-QUEEN/4.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-QUEEN/5.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-QUEEN/6.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-QUEEN/7.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-QUEEN/8.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-QUEEN/9.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -45194,12 +45879,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-TAUPE-KING/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-TAUPE-KING/1.webp",
                   "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Taupe)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-KING/2.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-KING/3.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-KING/4.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-KING/5.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-KING/6.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-KING/7.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-KING/8.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TAUPE-KING/9.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Taupe)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -45234,12 +45968,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-TERRACOTTA-TWIN/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-TERRACOTTA-TWIN/1.webp",
                   "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Terracotta)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-TWIN/2.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-TWIN/3.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-TWIN/4.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-TWIN/5.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-TWIN/6.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-TWIN/7.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-TWIN/8.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-TWIN/9.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -45274,12 +46057,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-TERRACOTTA-FULL/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-TERRACOTTA-FULL/1.webp",
                   "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Terracotta)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-FULL/2.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-FULL/3.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-FULL/4.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-FULL/5.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-FULL/6.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-FULL/7.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-FULL/8.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-FULL/9.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -45314,12 +46146,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-TERRACOTTA-QUEEN/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-TERRACOTTA-QUEEN/1.webp",
                   "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Terracotta)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-QUEEN/2.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-QUEEN/3.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-QUEEN/4.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-QUEEN/5.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-QUEEN/6.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-QUEEN/7.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-QUEEN/8.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-QUEEN/9.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -45354,12 +46235,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-TERRACOTTA-KING/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-TERRACOTTA-KING/1.webp",
                   "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Terracotta)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-KING/2.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-KING/3.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-KING/4.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-KING/5.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-KING/6.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-KING/7.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-KING/8.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-TERRACOTTA-KING/9.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Terracotta)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -45394,12 +46324,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-OLIVE-TWIN/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-OLIVE-TWIN/1.webp",
                   "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Olive Green)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-TWIN/2.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-TWIN/3.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-TWIN/4.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-TWIN/5.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-TWIN/6.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-TWIN/7.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-TWIN/8.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-TWIN/9.webp",
+                  "altText": "Makimoo Twin Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 68 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -45434,12 +46413,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-OLIVE-FULL/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-OLIVE-FULL/1.webp",
                   "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Olive Green)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-FULL/2.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-FULL/3.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-FULL/4.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-FULL/5.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-FULL/6.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-FULL/7.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-FULL/8.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-FULL/9.webp",
+                  "altText": "Makimoo Full Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 80 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -45474,12 +46502,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-OLIVE-QUEEN/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-OLIVE-QUEEN/1.webp",
                   "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Olive Green)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-QUEEN/2.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-QUEEN/3.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-QUEEN/4.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-QUEEN/5.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-QUEEN/6.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-QUEEN/7.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-QUEEN/8.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-QUEEN/9.webp",
+                  "altText": "Makimoo Queen Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 88 x 88 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -45514,12 +46591,61 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
               "Bedding"
           ],
           "availableForSale": false,
+          "featuredImage": "/images/products/SATEEN4-OLIVE-KING/0-main-3x4.webp",
           "images": [
               {
                   "url": "/images/products/SATEEN4-OLIVE-KING/1.webp",
                   "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Olive Green)",
                   "width": 1200,
                   "height": 1200
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-KING/2.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-KING/3.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-KING/4.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-KING/5.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-KING/6.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-KING/7.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-KING/8.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
+              },
+              {
+                  "url": "/images/products/SATEEN4-OLIVE-KING/9.webp",
+                  "altText": "Makimoo King Bedding Set 4 Piece 100% Cotton Sateen Silky Soft Duvet Cover Fitted Sheet Pillowcases with Zipper Closure Corner Ties 104 x 90 in (Olive Green)",
+                  "width": 1200,
+                  "height": 1600
               }
           ],
           "priceRange": {
@@ -49936,6 +51062,42 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
             "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sketch Rose)",
             "width": 1344,
             "height": 1792
+        },
+        {
+            "url": "/images/products/MK-SKROSE4-IVORY-QUEEN/8.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sketch Rose)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-SKROSE4-IVORY-QUEEN/9.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sketch Rose)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-SKROSE4-IVORY-QUEEN/10.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sketch Rose)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-SKROSE4-IVORY-QUEEN/11.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sketch Rose)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-SKROSE4-IVORY-QUEEN/12.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sketch Rose)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-SKROSE4-IVORY-QUEEN/13.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sketch Rose)",
+            "width": 1200,
+            "height": 1600
         }
     ],
     "priceRange": {
@@ -50012,6 +51174,42 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
             "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sketch Rose)",
             "width": 1344,
             "height": 1792
+        },
+        {
+            "url": "/images/products/MK-SKROSE4-IVORY-KING/8.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sketch Rose)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-SKROSE4-IVORY-KING/9.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sketch Rose)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-SKROSE4-IVORY-KING/10.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sketch Rose)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-SKROSE4-IVORY-KING/11.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sketch Rose)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-SKROSE4-IVORY-KING/12.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sketch Rose)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-SKROSE4-IVORY-KING/13.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sketch Rose Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sketch Rose)",
+            "width": 1200,
+            "height": 1600
         }
     ],
     "priceRange": {
@@ -50088,6 +51286,60 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
             "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Scarlet Toile)",
             "width": 1344,
             "height": 1792
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-QUEEN/8.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-QUEEN/9.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-QUEEN/10.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-QUEEN/11.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-QUEEN/12.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-QUEEN/13.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-QUEEN/14.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-QUEEN/15.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-QUEEN/16.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
         }
     ],
     "priceRange": {
@@ -50164,6 +51416,60 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
             "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Scarlet Toile)",
             "width": 1344,
             "height": 1792
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-KING/8.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-KING/9.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-KING/10.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-KING/11.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-KING/12.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-KING/13.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-KING/14.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-KING/15.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-TOILE4-SCARLET-KING/16.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Scarlet Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Scarlet Toile)",
+            "width": 1200,
+            "height": 1600
         }
     ],
     "priceRange": {
@@ -50269,10 +51575,10 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-MK-CHERRY4-BLOOM-QUEEN",
     "asin": "MK-CHERRY4-BLOOM-QUEEN",
-    "title": "Makimoo Queen Bedding Set 4 Piece Cotton Percale Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Cherry Bloom)",
+    "title": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Cherry Bloom)",
     "handle": "makimoo-queen-bedding-set-4-piece-cotton-percale-cherry-bloom-queen-mk-cherry4-bloom-queen",
-    "description": "A delicate cherry print scatters across a crisp cotton percale ground in soft cream, reversing to a clean solid white.\nComplete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).\nMachine washable and softens with every wash.",
-    "descriptionHtml": "<p>A delicate cherry print scatters across a crisp cotton percale ground in soft cream, reversing to a clean solid white.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "description": "A delicate cherry print scatters across a softly puckered cotton seersucker ground in soft cream, reversing to a clean solid white.\nComplete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).\nMachine washable and softens with every wash.",
+    "descriptionHtml": "<p>A delicate cherry print scatters across a softly puckered cotton seersucker ground in soft cream, reversing to a clean solid white.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -50281,9 +51587,63 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/MK-CHERRY4-BLOOM-QUEEN/1.webp",
-            "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Percale Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Cherry Bloom)",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Cherry Bloom)",
             "width": 1344,
             "height": 1792
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-QUEEN/2.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-QUEEN/3.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-QUEEN/4.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-QUEEN/5.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-QUEEN/6.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-QUEEN/7.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-QUEEN/8.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-QUEEN/9.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-QUEEN/10.webp",
+            "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
         }
     ],
     "priceRange": {
@@ -50309,10 +51669,10 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-MK-CHERRY4-BLOOM-KING",
     "asin": "MK-CHERRY4-BLOOM-KING",
-    "title": "Makimoo King Bedding Set 4 Piece Cotton Percale Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Cherry Bloom)",
+    "title": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Cherry Bloom)",
     "handle": "makimoo-king-bedding-set-4-piece-cotton-percale-cherry-bloom-king-mk-cherry4-bloom-king",
-    "description": "A delicate cherry print scatters across a crisp cotton percale ground in soft cream, reversing to a clean solid white.\nComplete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).\nMachine washable and softens with every wash.",
-    "descriptionHtml": "<p>A delicate cherry print scatters across a crisp cotton percale ground in soft cream, reversing to a clean solid white.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "description": "A delicate cherry print scatters across a softly puckered cotton seersucker ground in soft cream, reversing to a clean solid white.\nComplete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).\nMachine washable and softens with every wash.",
+    "descriptionHtml": "<p>A delicate cherry print scatters across a softly puckered cotton seersucker ground in soft cream, reversing to a clean solid white.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -50321,9 +51681,63 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/MK-CHERRY4-BLOOM-KING/1.webp",
-            "altText": "Makimoo King Bedding Set 4 Piece Cotton Percale Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Cherry Bloom)",
+            "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Cherry Bloom)",
             "width": 1344,
             "height": 1792
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-KING/2.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-KING/3.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-KING/4.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-KING/5.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-KING/6.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-KING/7.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-KING/8.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-KING/9.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
+        },
+        {
+            "url": "/images/products/MK-CHERRY4-BLOOM-KING/10.webp",
+            "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Cherry Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Cherry Bloom)",
+            "width": 1200,
+            "height": 1600
         }
     ],
     "priceRange": {
@@ -50879,4 +52293,3270 @@ export const MATERIALS_PRODUCTS: MakimooProduct[] = [
     ],
     "amazonUrl": ""
 },
+  {
+    "id": "makimoo-MK-CMILK4-CMILK-QUEEN",
+    "asin": "MK-CMILK4-CMILK-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Coconut Milk)",
+    "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-coconut-milk-queen-mk-cmilk4-cmilk-queen",
+    "description": "A solid coconut milk white in a soft cotton-feel weave—clean and airy, it layers easily with any bedroom palette. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid coconut milk white in a soft cotton-feel weave—clean and airy, it layers easily with any bedroom palette.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-CMILK4-CMILK-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-QUEEN/10.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-QUEEN/11.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-CMILK4-CMILK-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-CMILK4-CMILK-KING",
+    "asin": "MK-CMILK4-CMILK-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Coconut Milk)",
+    "handle": "makimoo-king-bedding-set-4-piece-cotton-feel-coconut-milk-king-mk-cmilk4-cmilk-king",
+    "description": "A solid coconut milk white in a soft cotton-feel weave—clean and airy, it layers easily with any bedroom palette. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid coconut milk white in a soft cotton-feel weave—clean and airy, it layers easily with any bedroom palette.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-CMILK4-CMILK-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-KING/10.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CMILK4-CMILK-KING/11.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Coconut Milk)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-CMILK4-CMILK-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-EUCAL4-EUCAL-QUEEN",
+    "asin": "MK-EUCAL4-EUCAL-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Eucalyptus)",
+    "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-eucalyptus-queen-mk-eucal4-eucal-queen",
+    "description": "A solid eucalyptus green in a soft cotton-feel weave—a muted grey-green that brings a calm, botanical note to the room. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid eucalyptus green in a soft cotton-feel weave—a muted grey-green that brings a calm, botanical note to the room.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-EUCAL4-EUCAL-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-EUCAL4-EUCAL-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-EUCAL4-EUCAL-KING",
+    "asin": "MK-EUCAL4-EUCAL-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Eucalyptus)",
+    "handle": "makimoo-king-bedding-set-4-piece-cotton-feel-eucalyptus-king-mk-eucal4-eucal-king",
+    "description": "A solid eucalyptus green in a soft cotton-feel weave—a muted grey-green that brings a calm, botanical note to the room. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid eucalyptus green in a soft cotton-feel weave—a muted grey-green that brings a calm, botanical note to the room.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-EUCAL4-EUCAL-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-EUCAL4-EUCAL-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Eucalyptus)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-EUCAL4-EUCAL-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-LAVFG4-LAVFG-QUEEN",
+    "asin": "MK-LAVFG4-LAVFG-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Lavender Fog)",
+    "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-lavender-fog-queen-mk-lavfg4-lavfg-queen",
+    "description": "A solid lavender fog in a soft cotton-feel weave—a pale, hazy lilac that reads soft and restful. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid lavender fog in a soft cotton-feel weave—a pale, hazy lilac that reads soft and restful.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-LAVFG4-LAVFG-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-LAVFG4-LAVFG-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-LAVFG4-LAVFG-KING",
+    "asin": "MK-LAVFG4-LAVFG-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Lavender Fog)",
+    "handle": "makimoo-king-bedding-set-4-piece-cotton-feel-lavender-fog-king-mk-lavfg4-lavfg-king",
+    "description": "A solid lavender fog in a soft cotton-feel weave—a pale, hazy lilac that reads soft and restful. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid lavender fog in a soft cotton-feel weave—a pale, hazy lilac that reads soft and restful.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-LAVFG4-LAVFG-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-LAVFG4-LAVFG-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Lavender Fog)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-LAVFG4-LAVFG-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-MISTG4-MISTG-QUEEN",
+    "asin": "MK-MISTG4-MISTG-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mist Grey)",
+    "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-mist-grey-queen-mk-mistg4-mistg-queen",
+    "description": "A solid mist grey in a soft cotton-feel weave—a cool, pale grey-blue that pairs quietly with any décor. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid mist grey in a soft cotton-feel weave—a cool, pale grey-blue that pairs quietly with any décor.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-MISTG4-MISTG-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mist Grey)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-MISTG4-MISTG-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-MISTG4-MISTG-KING",
+    "asin": "MK-MISTG4-MISTG-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mist Grey)",
+    "handle": "makimoo-king-bedding-set-4-piece-cotton-feel-mist-grey-king-mk-mistg4-mistg-king",
+    "description": "A solid mist grey in a soft cotton-feel weave—a cool, pale grey-blue that pairs quietly with any décor. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid mist grey in a soft cotton-feel weave—a cool, pale grey-blue that pairs quietly with any décor.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-MISTG4-MISTG-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mist Grey)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MISTG4-MISTG-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mist Grey)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-MISTG4-MISTG-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-NUDEP4-NUDEP-QUEEN",
+    "asin": "MK-NUDEP4-NUDEP-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Nude Pink)",
+    "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-nude-pink-queen-mk-nudep4-nudep-queen",
+    "description": "A solid nude pink in a soft cotton-feel weave—a gentle, warm blush that stays soft and understated. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid nude pink in a soft cotton-feel weave—a gentle, warm blush that stays soft and understated.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-NUDEP4-NUDEP-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Nude Pink)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Nude Pink)",
+        "width": 1067,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-NUDEP4-NUDEP-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-NUDEP4-NUDEP-KING",
+    "asin": "MK-NUDEP4-NUDEP-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Nude Pink)",
+    "handle": "makimoo-king-bedding-set-4-piece-cotton-feel-nude-pink-king-mk-nudep4-nudep-king",
+    "description": "A solid nude pink in a soft cotton-feel weave—a gentle, warm blush that stays soft and understated. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid nude pink in a soft cotton-feel weave—a gentle, warm blush that stays soft and understated.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-NUDEP4-NUDEP-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Nude Pink)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Nude Pink)",
+        "width": 1067,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-NUDEP4-NUDEP-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Nude Pink)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-NUDEP4-NUDEP-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-SKYBL4-SKYBL-QUEEN",
+    "asin": "MK-SKYBL4-SKYBL-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sky Blue)",
+    "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-sky-blue-queen-mk-skybl4-skybl-queen",
+    "description": "A solid sky blue in a soft cotton-feel weave—light and fresh, it keeps the bed looking crisp and airy. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid sky blue in a soft cotton-feel weave—light and fresh, it keeps the bed looking crisp and airy.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-SKYBL4-SKYBL-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sky Blue)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-SKYBL4-SKYBL-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-SKYBL4-SKYBL-KING",
+    "asin": "MK-SKYBL4-SKYBL-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sky Blue)",
+    "handle": "makimoo-king-bedding-set-4-piece-cotton-feel-sky-blue-king-mk-skybl4-skybl-king",
+    "description": "A solid sky blue in a soft cotton-feel weave—light and fresh, it keeps the bed looking crisp and airy. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid sky blue in a soft cotton-feel weave—light and fresh, it keeps the bed looking crisp and airy.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-SKYBL4-SKYBL-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sky Blue)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SKYBL4-SKYBL-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Feel Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sky Blue)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-SKYBL4-SKYBL-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-CAMEL4-CAMEL-QUEEN",
+    "asin": "MK-CAMEL4-CAMEL-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Camel)",
+    "handle": "makimoo-queen-bedding-set-4-piece-cotton-seersucker-camel-queen-mk-camel4-camel-queen",
+    "description": "A solid camel beige in a puckered cotton seersucker weave—warm and neutral, with a light, airy texture. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid camel beige in a puckered cotton seersucker weave—warm and neutral, with a light, airy texture.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-CAMEL4-CAMEL-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Camel)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-CAMEL4-CAMEL-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-CAMEL4-CAMEL-KING",
+    "asin": "MK-CAMEL4-CAMEL-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Camel)",
+    "handle": "makimoo-king-bedding-set-4-piece-cotton-seersucker-camel-king-mk-camel4-camel-king",
+    "description": "A solid camel beige in a puckered cotton seersucker weave—warm and neutral, with a light, airy texture. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid camel beige in a puckered cotton seersucker weave—warm and neutral, with a light, airy texture.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-CAMEL4-CAMEL-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Camel)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-CAMEL4-CAMEL-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Camel)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-CAMEL4-CAMEL-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-MOCHA4-MOCHA-QUEEN",
+    "asin": "MK-MOCHA4-MOCHA-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mocha)",
+    "handle": "makimoo-queen-bedding-set-4-piece-cotton-seersucker-mocha-queen-mk-mocha4-mocha-queen",
+    "description": "A solid mocha taupe in a puckered cotton seersucker weave—a muted earthy neutral with a light, airy texture. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid mocha taupe in a puckered cotton seersucker weave—a muted earthy neutral with a light, airy texture.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-MOCHA4-MOCHA-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mocha)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-QUEEN/10.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-QUEEN/11.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-QUEEN/12.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-MOCHA4-MOCHA-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-MOCHA4-MOCHA-KING",
+    "asin": "MK-MOCHA4-MOCHA-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mocha)",
+    "handle": "makimoo-king-bedding-set-4-piece-cotton-seersucker-mocha-king-mk-mocha4-mocha-king",
+    "description": "A solid mocha taupe in a puckered cotton seersucker weave—a muted earthy neutral with a light, airy texture. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A solid mocha taupe in a puckered cotton seersucker weave—a muted earthy neutral with a light, airy texture.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-MOCHA4-MOCHA-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mocha)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-KING/10.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-KING/11.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-MOCHA4-MOCHA-KING/12.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Solid Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Mocha)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-MOCHA4-MOCHA-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-FLAX4-FLAX-QUEEN",
+    "asin": "MK-FLAX4-FLAX-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Flax)",
+    "handle": "makimoo-queen-bedding-set-4-piece-cotton-seersucker-flax-queen-mk-flax4-flax-queen",
+    "description": "A grey botanical sketch print drifts across a natural flax cotton-seersucker ground, reversing to a solid flax beige. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A grey botanical sketch print drifts across a natural flax cotton-seersucker ground, reversing to a solid flax beige.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-FLAX4-FLAX-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Flax)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-QUEEN/10.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-QUEEN/11.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-FLAX4-FLAX-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-FLAX4-FLAX-KING",
+    "asin": "MK-FLAX4-FLAX-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Flax)",
+    "handle": "makimoo-king-bedding-set-4-piece-cotton-seersucker-flax-king-mk-flax4-flax-king",
+    "description": "A grey botanical sketch print drifts across a natural flax cotton-seersucker ground, reversing to a solid flax beige. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A grey botanical sketch print drifts across a natural flax cotton-seersucker ground, reversing to a solid flax beige.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-FLAX4-FLAX-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Flax)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-KING/10.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-FLAX4-FLAX-KING/11.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Botanical Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Flax)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-FLAX4-FLAX-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-STOILE4-SEPIA-QUEEN",
+    "asin": "MK-STOILE4-SEPIA-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Toile)",
+    "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-sepia-toile-queen-mk-stoile4-sepia-queen",
+    "description": "Sepia-brown etched toile bouquets with delicate golden butterfly accents drift across a warm ivory linen-feel ground, reversing to a solid light taupe. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Sepia-brown etched toile bouquets with delicate golden butterfly accents drift across a warm ivory linen-feel ground, reversing to a solid light taupe.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-STOILE4-SEPIA-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-QUEEN/10.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-STOILE4-SEPIA-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-STOILE4-SEPIA-KING",
+    "asin": "MK-STOILE4-SEPIA-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Toile)",
+    "handle": "makimoo-king-bedding-set-4-piece-linen-feel-sepia-toile-king-mk-stoile4-sepia-king",
+    "description": "Sepia-brown etched toile bouquets with delicate golden butterfly accents drift across a warm ivory linen-feel ground, reversing to a solid light taupe. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Sepia-brown etched toile bouquets with delicate golden butterfly accents drift across a warm ivory linen-feel ground, reversing to a solid light taupe.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-STOILE4-SEPIA-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-STOILE4-SEPIA-KING/10.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Toile)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-STOILE4-SEPIA-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-OTOILE4-OLIVE-QUEEN",
+    "asin": "MK-OTOILE4-OLIVE-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Olive Toile)",
+    "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-olive-toile-queen-mk-otoile4-olive-queen",
+    "description": "Ink-green etched toile bouquets with soft olive-gold butterfly accents drift across a warm ivory linen-feel ground, reversing to a solid pale grey-green. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Ink-green etched toile bouquets with soft olive-gold butterfly accents drift across a warm ivory linen-feel ground, reversing to a solid pale grey-green.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-OTOILE4-OLIVE-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Olive Toile)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-QUEEN/10.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-QUEEN/11.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-OTOILE4-OLIVE-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-OTOILE4-OLIVE-KING",
+    "asin": "MK-OTOILE4-OLIVE-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Olive Toile)",
+    "handle": "makimoo-king-bedding-set-4-piece-linen-feel-olive-toile-king-mk-otoile4-olive-king",
+    "description": "Ink-green etched toile bouquets with soft olive-gold butterfly accents drift across a warm ivory linen-feel ground, reversing to a solid pale grey-green. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Ink-green etched toile bouquets with soft olive-gold butterfly accents drift across a warm ivory linen-feel ground, reversing to a solid pale grey-green.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-OTOILE4-OLIVE-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Olive Toile)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-KING/10.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-OTOILE4-OLIVE-KING/11.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Olive Toile Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Olive Toile)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-OTOILE4-OLIVE-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-RSTRIPE4-ROSE-QUEEN",
+    "asin": "MK-RSTRIPE4-ROSE-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Rose Stripe)",
+    "handle": "makimoo-queen-bedding-set-4-piece-cotton-seersucker-rose-stripe-queen-mk-rstripe4-rose-queen",
+    "description": "Rose-pink floral vines trail along fine dotted stripes on an ivory cotton-seersucker ground, reversing to a solid dusty pink. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Rose-pink floral vines trail along fine dotted stripes on an ivory cotton-seersucker ground, reversing to a solid dusty pink.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-RSTRIPE4-ROSE-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-RSTRIPE4-ROSE-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-RSTRIPE4-ROSE-KING",
+    "asin": "MK-RSTRIPE4-ROSE-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Rose Stripe)",
+    "handle": "makimoo-king-bedding-set-4-piece-cotton-seersucker-rose-stripe-king-mk-rstripe4-rose-king",
+    "description": "Rose-pink floral vines trail along fine dotted stripes on an ivory cotton-seersucker ground, reversing to a solid dusty pink. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Rose-pink floral vines trail along fine dotted stripes on an ivory cotton-seersucker ground, reversing to a solid dusty pink.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-RSTRIPE4-ROSE-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-RSTRIPE4-ROSE-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Rose Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Rose Stripe)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-RSTRIPE4-ROSE-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-TBLOOM4-TAUPE-QUEEN",
+    "asin": "MK-TBLOOM4-TAUPE-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Taupe Bloom)",
+    "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-taupe-bloom-queen-mk-tbloom4-taupe-queen",
+    "description": "Dusty rose and cream watercolor blossoms scatter across a warm taupe linen-feel ground, reversing to a solid grey taupe. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Dusty rose and cream watercolor blossoms scatter across a warm taupe linen-feel ground, reversing to a solid grey taupe.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-TBLOOM4-TAUPE-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-QUEEN/10.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-QUEEN/11.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-QUEEN/12.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-TBLOOM4-TAUPE-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-TBLOOM4-TAUPE-KING",
+    "asin": "MK-TBLOOM4-TAUPE-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Taupe Bloom)",
+    "handle": "makimoo-king-bedding-set-4-piece-linen-feel-taupe-bloom-king-mk-tbloom4-taupe-king",
+    "description": "Dusty rose and cream watercolor blossoms scatter across a warm taupe linen-feel ground, reversing to a solid grey taupe. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Dusty rose and cream watercolor blossoms scatter across a warm taupe linen-feel ground, reversing to a solid grey taupe.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-TBLOOM4-TAUPE-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-KING/10.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-KING/11.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-TBLOOM4-TAUPE-KING/12.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Taupe Bloom Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Taupe Bloom)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-TBLOOM4-TAUPE-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-SFLORAL4-SEPIAF-QUEEN",
+    "asin": "MK-SFLORAL4-SEPIAF-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Floral)",
+    "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-sepia-floral-queen-mk-sfloral4-sepiaf-queen",
+    "description": "Soft sepia-grey watercolor blossoms traced with light brown line work bloom across an ivory linen-feel ground, reversing to a solid light taupe. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Soft sepia-grey watercolor blossoms traced with light brown line work bloom across an ivory linen-feel ground, reversing to a solid light taupe.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-SFLORAL4-SEPIAF-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-QUEEN/10.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-QUEEN/11.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-SFLORAL4-SEPIAF-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-SFLORAL4-SEPIAF-KING",
+    "asin": "MK-SFLORAL4-SEPIAF-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Floral)",
+    "handle": "makimoo-king-bedding-set-4-piece-linen-feel-sepia-floral-king-mk-sfloral4-sepiaf-king",
+    "description": "Soft sepia-grey watercolor blossoms traced with light brown line work bloom across an ivory linen-feel ground, reversing to a solid light taupe. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Soft sepia-grey watercolor blossoms traced with light brown line work bloom across an ivory linen-feel ground, reversing to a solid light taupe.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-SFLORAL4-SEPIAF-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-KING/10.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SFLORAL4-SEPIAF-KING/11.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Sepia Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Sepia Floral)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-SFLORAL4-SEPIAF-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-USKETCH4-UMBER-QUEEN",
+    "asin": "MK-USKETCH4-UMBER-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Umber Sketch)",
+    "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-umber-sketch-queen-mk-usketch4-umber-queen",
+    "description": "Umber-grey sketch-style floral branches drift across a pale grey linen-feel ground, reversing to a solid deep grey. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Umber-grey sketch-style floral branches drift across a pale grey linen-feel ground, reversing to a solid deep grey.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-USKETCH4-UMBER-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-QUEEN/10.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-QUEEN/11.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-QUEEN/12.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-USKETCH4-UMBER-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-USKETCH4-UMBER-KING",
+    "asin": "MK-USKETCH4-UMBER-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Umber Sketch)",
+    "handle": "makimoo-king-bedding-set-4-piece-linen-feel-umber-sketch-king-mk-usketch4-umber-king",
+    "description": "Umber-grey sketch-style floral branches drift across a pale grey linen-feel ground, reversing to a solid deep grey. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Umber-grey sketch-style floral branches drift across a pale grey linen-feel ground, reversing to a solid deep grey.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-USKETCH4-UMBER-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-KING/10.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-KING/11.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-USKETCH4-UMBER-KING/12.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Linen Feel Umber Sketch Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Umber Sketch)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-USKETCH4-UMBER-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-ISTRIPE4-INDIGO-QUEEN",
+    "asin": "MK-ISTRIPE4-INDIGO-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Indigo Stripe)",
+    "handle": "makimoo-queen-bedding-set-4-piece-cotton-seersucker-indigo-stripe-queen-mk-istripe4-indigo-queen",
+    "description": "Black-grey ornamental floral bands and fine indigo pinstripes line an ivory cotton-seersucker ground, reversing to a solid light grey-blue. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Black-grey ornamental floral bands and fine indigo pinstripes line an ivory cotton-seersucker ground, reversing to a solid light grey-blue.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-ISTRIPE4-INDIGO-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Indigo Stripe)",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-ISTRIPE4-INDIGO-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-ISTRIPE4-INDIGO-KING",
+    "asin": "MK-ISTRIPE4-INDIGO-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Indigo Stripe)",
+    "handle": "makimoo-king-bedding-set-4-piece-cotton-seersucker-indigo-stripe-king-mk-istripe4-indigo-king",
+    "description": "Black-grey ornamental floral bands and fine indigo pinstripes line an ivory cotton-seersucker ground, reversing to a solid light grey-blue. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>Black-grey ornamental floral bands and fine indigo pinstripes line an ivory cotton-seersucker ground, reversing to a solid light grey-blue.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-ISTRIPE4-INDIGO-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Indigo Stripe)",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-ISTRIPE4-INDIGO-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Cotton Seersucker Indigo Stripe Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Indigo Stripe)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-ISTRIPE4-INDIGO-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-SATFL4-SATIN-QUEEN",
+    "asin": "MK-SATFL4-SATIN-QUEEN",
+    "title": "Makimoo Queen Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Satin Floral)",
+    "handle": "makimoo-queen-bedding-set-4-piece-satin-floral-queen-mk-satfl4-satin-queen",
+    "description": "A silvery-grey floral toile print glides across an ivory satin ground with a soft sheen, reversing to a solid dusty mauve. Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A silvery-grey floral toile print glides across an ivory satin ground with a soft sheen, reversing to a solid dusty mauve.</p><p>Complete Queen 4-piece set: duvet cover (88 x 88 in), fitted sheet (60 x 80 in), and 2 pillowcases (20 x 30 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-SATFL4-SATIN-QUEEN/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-QUEEN/1.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Satin Floral)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-QUEEN/2.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-QUEEN/3.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-QUEEN/4.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-QUEEN/5.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-QUEEN/6.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-QUEEN/7.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-QUEEN/8.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-QUEEN/9.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-QUEEN/10.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-QUEEN/11.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-QUEEN/12.webp",
+        "altText": "Makimoo Queen Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 88 x 88 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-SATFL4-SATIN-QUEEN",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
+  {
+    "id": "makimoo-MK-SATFL4-SATIN-KING",
+    "asin": "MK-SATFL4-SATIN-KING",
+    "title": "Makimoo King Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Satin Floral)",
+    "handle": "makimoo-king-bedding-set-4-piece-satin-floral-king-mk-satfl4-satin-king",
+    "description": "A silvery-grey floral toile print glides across an ivory satin ground with a soft sheen, reversing to a solid dusty mauve. Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in). Machine washable and softens with every wash.",
+    "descriptionHtml": "<p>A silvery-grey floral toile print glides across an ivory satin ground with a soft sheen, reversing to a solid dusty mauve.</p><p>Complete King 4-piece set: duvet cover (104 x 90 in), fitted sheet (78 x 80 in), and 2 pillowcases (20 x 36 in).</p><p>Machine washable and softens with every wash.</p>",
+    "productType": "Bedding",
+    "tags": [
+      "Bedding"
+    ],
+    "availableForSale": false,
+    "featuredImage": "/images/products/MK-SATFL4-SATIN-KING/0-main-3x4.webp",
+    "images": [
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-KING/1.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Satin Floral)",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-KING/2.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-KING/3.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-KING/4.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-KING/5.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-KING/6.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-KING/7.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-KING/8.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-KING/9.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-KING/10.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-KING/11.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "url": "/images/products/MK-SATFL4-SATIN-KING/12.webp",
+        "altText": "Makimoo King Bedding Set 4 Piece Satin Floral Print Duvet Cover Fitted Sheet 2 Pillowcases 104 x 90 in (Satin Floral)",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "priceRange": {
+      "minVariantPrice": {
+        "amount": "0.00",
+        "currencyCode": "USD"
+      }
+    },
+    "variants": [
+      {
+        "id": "variant-MK-SATFL4-SATIN-KING",
+        "title": "Default Title",
+        "price": {
+          "amount": "0.00",
+          "currencyCode": "USD"
+        },
+        "availableForSale": false,
+        "selectedOptions": []
+      }
+    ],
+    "amazonUrl": ""
+  },
 ];

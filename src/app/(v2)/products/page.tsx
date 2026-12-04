@@ -250,22 +250,25 @@ export default function V2ProductsPage() {
     const typeLinks: BeddingHeroLink[] = [];
     // 2026-10-26 用户定：快链顺序与导航类型列一致（矩阵顺序）；sheetset/duvetset/bundle
     // 暂无产品不显示，任一产品入库（对应前缀 asin）后自动出现
-    if (fams.some((f) => f.kind === 'sheetset'))
+    // 2026-12-04 用户定：五个单品类型页改展示 4 件套复制卡（bedding/[slug]/page.tsx
+    // COPY_4PC_SLUGS），本类产品已全部隐藏，快链改随 four 家族存在而出
+    const hasFour = fams.some((f) => f.kind === 'four');
+    if (fams.some((f) => f.kind === 'sheetset') || hasFour)
       typeLinks.push({ label: 'Sheet Sets', href: v2url('/bedding/sheet-sets/') });
-    if (fams.some((f) => f.kind === 'duvetset'))
+    if (fams.some((f) => f.kind === 'duvetset') || hasFour)
       typeLinks.push({ label: 'Duvet Cover Sets', href: v2url('/bedding/duvet-cover-sets/') });
-    if (fams.some((f) => f.kind === 'four'))
+    if (hasFour)
       typeLinks.push({ label: 'Sheets & Duvet Sets', href: v2url('/bedding/4-piece-sets/') });
     if (fams.some((f) => f.kind === 'bundle'))
       typeLinks.push({ label: 'Complete Bundles', href: v2url('/bedding/complete-bundles/') });
-    if (fams.some((f) => f.kind === 'duvet'))
+    if (fams.some((f) => f.kind === 'duvet') || hasFour)
       typeLinks.push({ label: 'Duvet Covers', href: v2url('/bedding/duvet-covers/') });
     // 2026-10-25 用户定：Sheets 占位上线为 Fitted Sheets 分类（/bedding/fitted-sheets/）
-    if (fams.some((f) => f.kind === 'sheet'))
+    if (fams.some((f) => f.kind === 'sheet') || hasFour)
       typeLinks.push({ label: 'Fitted Sheets', href: v2url('/bedding/fitted-sheets/') });
     // 2026-10-26 用户定：Pillow Covers 分类上线（/bedding/pillow-covers/），同日改名
     // Pillowcases & Shams（URL 不变）；无产品时不出快链
-    if (fams.some((f) => f.kind === 'pillowcase'))
+    if (fams.some((f) => f.kind === 'pillowcase') || hasFour)
       typeLinks.push({ label: 'Pillowcases & Shams', href: v2url('/bedding/pillow-covers/') });
     // 2026-10-26 用户定：此区域只展示 bedding 类型分类，布料快链移除（布料入口在导航 Fabric 列）
     const fabricLinks: BeddingHeroLink[] = [];

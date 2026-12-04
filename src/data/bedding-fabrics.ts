@@ -33,6 +33,9 @@ export const BEDDING_FABRICS: BeddingFabric[] = [
   {
     slug: 'linen',
     material: '100% Linen',
+    // 2026-12-04 用户定：100% Linen 面料线下线，LINEN3 全部 101 个 SKU 已入 HIDDEN_HANDLES
+    // （scripts/hide-linen3.js，只隐藏不删除）；本注册条目保留，无在售产品后
+    // /bedding/linen/ 自动 404、抽屉 Fabric 列自动隐藏
     desc: 'Airy. Naturally breathable.',
     story:
       'Woven from natural flax, pure linen breathes with you — cool on warm nights, cozy when the air turns cold. It softens with every wash, and its lived-in texture only gets better over time.',
@@ -65,6 +68,9 @@ export const BEDDING_FABRICS: BeddingFabric[] = [
   },
   {
     // 2026-10-26 用户定：Cotton Blend（85%棉/15%聚酯）Muslin 双层纱四件套新面料线（3 色 × 仅 Queen）
+    // 2026-12-04 用户定：Cotton Blend 面料线下线，全部 51 个 SKU（1025015219200 族四件套 +
+    // sheetset/duvet 单品）改挂 Cotton Feel（specs material 统一改 'Washed Cotton-Like'）；
+    // 本注册条目保留（无产品引用后 /bedding/cotton-blend/ 自动不再生成、菜单 Fabric 列自动隐藏）
     slug: 'cotton-blend',
     material: 'Cotton Blend',
     desc: 'Soft. Durable. Easy care.',

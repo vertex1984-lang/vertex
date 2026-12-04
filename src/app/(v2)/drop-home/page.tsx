@@ -38,6 +38,8 @@ export default function DropHomePage() {
           内容重复，已撤下（组件保留在 V2HowItWorks.tsx，可恢复） */}
       <V2HowItWorksBar />
       <V2DropLatest />
+      {/* Top Wished 区已移除（2026-12-04 用户定：与 Next Drops 内容同池重复，只保留 Next Drops，
+          副标题改用 Top Wished 文案）；V2TopWished 现主页仍在用 */}
       <V2NextDrops />
       <V2Manifesto />
       <V2MoodFeedDrop />

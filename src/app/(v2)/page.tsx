@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import V2Hero from '@/components/v2/V2Hero';
 import V2FirstDrop from '@/components/v2/V2FirstDrop';
+import V2TopWished from '@/components/v2/V2TopWished';
 import V2TrustBar from '@/components/v2/V2TrustBar';
 import V2MoodFeed from '@/components/v2/V2MoodFeed';
 import V2BrandBanner from '@/components/v2/V2BrandBanner';
@@ -50,6 +51,8 @@ export default function V2HomePage() {
       {/* 首发预售区（2026-11-26 v3）：TrustBar 下轻量 4 卡区 + 卡上购买进度条，
           福利一行小字、导流 /pre-order/；保持首页多图少字氛围 */}
       <V2FirstDrop />
+      {/* Top Wished 心愿榜区（2026-12-04 用户定）：Drop 01 下方，wanted 前 6 概念款 */}
+      <V2TopWished />
       <V2MoodFeed />
       {/* Before/After 首页模块 2026-10-30 用户定移除（对比内容只保留 PDP 双图区 + /inspiration 页）；
           V2BeforeAfterSection 组件文件保留磁盘备用 */}

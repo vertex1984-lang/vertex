@@ -44,9 +44,10 @@ interface MenuCard {
 }
 const MEGA_CARDS: Record<string, MenuCard[]> = {
   bedding: [
-    { image: '/images/products/LINEN3-SAGE-TWIN/1.webp', caption: 'Pure linen, naturally breathable.', linkLabel: 'Shop 100% Linen', href: '/bedding/linen/' },
-    // 2026-10-26：原 916370884976 水洗棉撞色三件套全家族已彻底移除（数据归档 archive/removed-products），图卡改用在售水洗棉产品图
-    { image: '/images/products/WASHSTRIPE-SAGEGREEN-QUEEN/1-3x4.webp', caption: 'Soft washed feel, easy everyday care.', linkLabel: 'Shop Cotton Feel', href: '/bedding/washed-cotton/' },
+    // 2026-12-04 用户定：右卡1 = Sheets & Duvet Sets，用预售排位第一的产品图（Sketch Rose
+    // Ivory Queen），跳转该产品 PDP；右卡2 = Our Craft 品牌页（craft-detail-jacquard 特写图）
+    { image: '/images/products/MK-SKROSE4-IVORY-QUEEN/1.webp', caption: 'Duvet cover, fitted sheet & two pillowcases or shams.', linkLabel: 'Shop Sheets & Duvet Sets', href: '/products/makimoo-queen-bedding-set-4-piece-linen-feel-sketch-rose-ivory-queen-mk-skrose4-ivory-queen/' },
+    { image: '/images/craft/craft-detail-jacquard.webp', caption: 'Premium Fabrics. Finely Crafted.', linkLabel: 'Our Craft', href: '/our-craft/' },
   ],
   blankets: [
     { image: '/images/collections/blanket.webp', caption: 'Plush throws for couch & bed.', linkLabel: 'Shop Blankets & Throws', href: '/products?cat=blankets' },
@@ -199,7 +200,9 @@ function menuColumns(cat: string, styles: { key: string; label: string }[]): Men
     const FABRIC_MENU_ORDER = [
       'Cotton Percale',
       'Washed Cotton-Like',
+      // 2026-12-04 用户定：100% Linen 面料线下线（LINEN3 全站隐藏），保留占位但不展示
       '100% Linen',
+      // 2026-12-04 用户定：Cotton Blend 面料线下线（产品改挂 Cotton Feel），保留占位但不展示
       'Cotton Blend',
       'Linen-Like',
       'Embossed Velvet',
@@ -220,26 +223,25 @@ function menuColumns(cat: string, styles: { key: string; label: string }[]): Men
       {
         title: 'Bedding',
         href: '/products?cat=bedding',
-        // 2026-10-26 用户定：类型项增至 7 个，桌面端改双列网格（同 Fabric 列）防止超高
+        // 2026-12-04 用户定：类型列固定 6 项两列——左列 Sheet Sets / Sheets & Duvet Sets /
+        // Duvet Cover Sets，右列 Duvet Covers / Fitted Sheets / Pillowcases & Shams
+        // （grid-cols-2 行优先排布，数组按左右穿插顺序写）；Complete Bundles 从菜单移除（记录保留在此注释）
         twoCol: true,
         links: [
-          // 2026-10-26 用户定：类型列按新矩阵重排——Duvet Cover Sets / Complete Bundles
-          // 为即将上线占位（comingSoon 置灰不可点，产品上线后改活链到对应类型页；
-          // Sheet Sets 2026-10-27 已上线）；4 件套曾短暂改名 Complete Sets，同日改回 Sheets & Duvet Sets
-          // URL slug /bedding/4-piece-sets/ 不变）；Pillow Covers 改名 Pillowcases & Shams
-          // （URL /bedding/pillow-covers/ 不变）。3 件套类型 2026-10-22 已下线（/bedding/3-piece-sets/ 404）
-          // 2026-10-27 用户定：Sheet Sets 上线（首款 SHEETSET-SAND-QUEEN，Cotton Percale 细格提花），翻转活链
+          // 历史备注：4 件套曾短暂改名 Complete Sets，同日改回 Sheets & Duvet Sets（URL slug
+          // /bedding/4-piece-sets/ 不变）；Pillow Covers 改名 Pillowcases & Shams（URL
+          // /bedding/pillow-covers/ 不变）；Duvet Cover Sets 仍为即将上线占位（comingSoon 置灰不可点）
           { label: 'Sheet Sets', desc: 'Fitted sheet, flat sheet & two pillowcases.', href: '/bedding/sheet-sets/' },
-          { label: 'Duvet Cover Sets', desc: 'Duvet cover & two pillow shams.', href: '/products?cat=bedding', comingSoon: true },
-          { label: 'Sheets & Duvet Sets', desc: 'Duvet cover, fitted sheet & two pillowcases or shams.', href: '/bedding/4-piece-sets/' },
-          { label: 'Complete Bundles', desc: 'Duvet cover, fitted & flat sheets, two pillowcases & two shams.', href: '/products?cat=bedding', comingSoon: true },
           { label: 'Duvet Covers', desc: 'Covers only — mix & match.', href: '/bedding/duvet-covers/' },
+          { label: 'Sheets & Duvet Sets', desc: 'Duvet cover, fitted sheet & two pillowcases or shams.', href: '/bedding/4-piece-sets/' },
           { label: 'Fitted Sheets', desc: 'Deep pocket, all-around elastic.', href: '/bedding/fitted-sheets/' },
+          // 2026-12-04 用户定：Duvet Cover Sets 页面上线（/bedding/duvet-cover-sets/，展示 4 件套复制卡），翻转活链
+          { label: 'Duvet Cover Sets', desc: 'Duvet cover & two pillow shams.', href: '/bedding/duvet-cover-sets/' },
           { label: 'Pillowcases & Shams', desc: 'Two matching pillowcases.', href: '/bedding/pillow-covers/' },
         ],
       },
-      // 面料列标题不可点（面料没有汇总页，每个面料有独立 PLP）
-      { title: 'Fabric', links: fabricLinks, twoCol: true },
+      // 面料列标题不可点（面料没有汇总页，每个面料有独立 PLP）；2026-12-04 用户定：改回单列展示
+      { title: 'Fabric', links: fabricLinks },
     ];
   }
   const first: MenuColumn = {

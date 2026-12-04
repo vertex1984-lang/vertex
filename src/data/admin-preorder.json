@@ -36,7 +36,8 @@
       "deadline": "2026-11-17T23:59:00-08:00",
       "deadlineLabel": "Nov 17",
       "reason": "Cut and sewn to order, then shipped by fast sea freight — you wait a little, you save a lot.",
-      "claimed": 0
+      "claimed": 0,
+      "hidden": true
     },
     {
       "handle": "makimoo-100-linen-duvet-cover-set-3-piece-bedding-set-with-linen3-sage-queen",
@@ -47,7 +48,8 @@
       "deadline": "2026-11-20T23:59:00.000Z",
       "deadlineLabel": "Nov 20",
       "reason": "Made to order, then shipped by fast sea freight — you wait a little, you save a lot.",
-      "claimed": 0
+      "claimed": 0,
+      "hidden": true
     },
     {
       "handle": "long-staple-cotton-towel-cream-40x70-mk-towel-lsc-cream-40x70",
@@ -58,7 +60,8 @@
       "deadline": "2026-11-20T23:59:00.000Z",
       "deadlineLabel": "Nov 20",
       "reason": "Made to order, then shipped by fast sea freight — you wait a little, you save a lot.",
-      "claimed": 0
+      "claimed": 0,
+      "hidden": true
     },
     {
       "handle": "long-staple-cotton-towel-sage-40x70-mk-towel-lsc-sage-40x70",
@@ -69,7 +72,8 @@
       "deadline": "2026-11-20T23:59:00.000Z",
       "deadlineLabel": "Nov 20",
       "reason": "Made to order, then shipped by fast sea freight — you wait a little, you save a lot.",
-      "claimed": 0
+      "claimed": 0,
+      "hidden": true
     },
     {
       "handle": "long-staple-cotton-towel-dustyblue-40x70-mk-towel-lsc-dustyblue-40x70",
@@ -80,7 +84,8 @@
       "deadline": "2026-11-20T23:59:00.000Z",
       "deadlineLabel": "Nov 20",
       "reason": "Made to order, then shipped by fast sea freight — you wait a little, you save a lot.",
-      "claimed": 0
+      "claimed": 0,
+      "hidden": true
     },
     {
       "handle": "100-linen-duvet-cover-set-queen-size-3-piece-bedding-set-1-linen3-dustyblue-queen",
@@ -91,7 +96,8 @@
       "deadline": "2026-11-20T23:59:00.000Z",
       "deadlineLabel": "Nov 20",
       "reason": "Made to order, then shipped by fast sea freight — you wait a little, you save a lot.",
-      "claimed": 0
+      "claimed": 0,
+      "hidden": true
     },
     {
       "handle": "makimoo-100-linen-duvet-cover-set-3-pieces-queen-size-with-linen3-ivory-queen",
@@ -102,7 +108,8 @@
       "deadline": "2026-11-20T23:59:00.000Z",
       "deadlineLabel": "Nov 20",
       "reason": "Made to order, then shipped by fast sea freight — you wait a little, you save a lot.",
-      "claimed": 0
+      "claimed": 0,
+      "hidden": true
     },
     {
       "handle": "100-percent-linen-duvet-cover-set-3-piece-king-size-bedding-linen3-sage-king",
@@ -113,7 +120,8 @@
       "deadline": "2026-11-20T23:59:00.000Z",
       "deadlineLabel": "Nov 20",
       "reason": "Made to order, then shipped by fast sea freight — you wait a little, you save a lot.",
-      "claimed": 0
+      "claimed": 0,
+      "hidden": true
     },
     {
       "handle": "makimoo-100-linen-duvet-cover-set-3-piece-bedding-set-with-linen3-dustyblue-king",
@@ -124,7 +132,8 @@
       "deadline": "2026-11-20T23:59:00.000Z",
       "deadlineLabel": "Nov 20",
       "reason": "Made to order, then shipped by fast sea freight — you wait a little, you save a lot.",
-      "claimed": 0
+      "claimed": 0,
+      "hidden": true
     },
     {
       "handle": "makimoo-100-linen-duvet-cover-set-king-3-piece-bedding-with-linen3-ivory-king",
@@ -135,7 +144,8 @@
       "deadline": "2026-11-20T23:59:00.000Z",
       "deadlineLabel": "Nov 20",
       "reason": "Made to order, then shipped by fast sea freight — you wait a little, you save a lot.",
-      "claimed": 0
+      "claimed": 0,
+      "hidden": true
     },
     {
       "handle": "outdoor-patio-cushion-rocking-chair-cushion-tufted-pads-set--b0cbt7b1ty",
@@ -146,7 +156,8 @@
       "deadline": "2026-11-20T01:15:00.000Z",
       "deadlineLabel": "Nov 17",
       "reason": "Made to order, then shipped by fast sea freight - you wait a little, you save a lot.",
-      "claimed": 0
+      "claimed": 0,
+      "hidden": true
     },
     {
       "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-scarlet-toile-queen-mk-toile4-scarlet-queen",

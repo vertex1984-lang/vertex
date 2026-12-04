@@ -27,9 +27,12 @@ export default function V2PreOrderZone({ products }: { products: MakimooProduct[
   if (picks.length === 0) return null; // 本类目无预售配置时零痕迹
 
   return (
-    <div className="mb-10 lg:mb-14">
-      {/* Apple 式标题（同首页 The Latest 口径） */}
-      <h2 className="text-xl lg:text-2xl font-extrabold tracking-tight text-charcoal">
+    /* 2026-12-04 用户定：bedding 页三大区间距增大（mb-10 lg:mb-14 → mb-14 lg:mb-24，
+       与上方区域的空隙加大 mt-8 lg:mt-14；同日补充：移动端再大一点 mt-8 → mt-12，桌面端不变） */
+    <div className="mt-12 lg:mt-14 mb-14 lg:mb-24">
+      {/* Apple 式标题（同首页 The Latest 口径）；2026-12-04 用户定：bedding 页桌面端标题大两号
+          （lg:text-2xl → lg:text-4xl，移动端与副标题不变；本组件全类目共用，但目前仅 bedding 有预售配置） */}
+      <h2 className="text-xl lg:text-4xl font-extrabold tracking-tight text-charcoal">
         The First Drop.{' '}
         <span className="block lg:inline mt-1 lg:mt-0 text-base lg:text-xl font-semibold text-brand">
           Pre-order now — 30% off · In-house design.
@@ -37,7 +40,8 @@ export default function V2PreOrderZone({ products }: { products: MakimooProduct[
       </h2>
       {/* 卡片规格与首页 Drop 01 区一致（2026-11-28 用户定）：移动端 68vw 横滑，
           桌面 flex-1 + min-w-[440px] 恒定不压缩、溢出出箭头 */}
-      <V2CarouselRow className="mt-5 flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 lg:gap-6 lg:pb-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      {/* 2026-12-04 用户定：标题与卡片间距 mt-5 → mt-8，与首页 The Latest 区一致 */}
+      <V2CarouselRow className="mt-8 flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 lg:gap-6 lg:pb-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {picks.map(({ product, group }) => (
           <div key={product.handle} className="w-[68vw] shrink-0 snap-start lg:w-auto lg:flex-1 lg:min-w-[440px]">
             <V2ProductCard

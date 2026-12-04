@@ -4,11 +4,9 @@ import { PRODUCTS_DATA, enrichProductsWithShopifyData } from '@/data/products';
 import { buildSetFamilies, SET_KIND_PAGE_COPY, SET_KIND_SLUGS } from '@/data/bedding-families';
 import { BEDDING_FABRICS, fabricBySlug, fabricDisplayName } from '@/data/bedding-fabrics';
 import V2FabricShop from '@/components/v2/V2FabricShop';
-import V2FabricCrossSell from '@/components/v2/V2FabricCrossSell';
 import V2DragScrollRow from '@/components/v2/V2DragScrollRow';
 import { resolveUrl } from '@/lib/paths';
 import { v2url } from '@/lib/v2paths';
-import { PLP_EDITORIAL_TILES } from '@/data/editorial-tiles';
 
 /**
  * Bedding 二级类目 PLP（2026-09，仿 Parachute fabric-led 模型），一个路由两种页型：
@@ -34,13 +32,23 @@ function beddingFamilies() {
   return buildSetFamilies(products);
 }
 
+/**
+ * 2026-12-04 用户定：Sheet Sets / Duvet Covers / Pillowcases & Shams / Fitted Sheets /
+ * Duvet Cover Sets（新启用）五个类型页展示 4 件套卡的复制（产品卡与图沿用 /bedding/4-piece-sets/，
+ * 即 Featured 集合 + POMPOM4-DAMASK）；五个类型的原有产品已全部隐藏
+ * （scripts/hide-bedding-non-four-types.js）。复制卡排在本类产品之后。
+ */
+const COPY_4PC_SLUGS = new Set(['sheet-sets', 'duvet-covers', 'pillow-covers', 'fitted-sheets', 'duvet-cover-sets']);
+
 export function generateStaticParams() {
   const families = beddingFamilies();
   const fabricParams = BEDDING_FABRICS.filter((fb) =>
     families.some((f) => f.materials.includes(fb.material))
   ).map((fb) => ({ slug: fb.slug }));
+  const hasFour = families.some((f) => f.kind === 'four');
   const typeParams = Object.entries(SET_KIND_SLUGS)
-    .filter(([, kind]) => families.some((f) => f.kind === kind))
+    // COPY_4PC_SLUGS 页面随 4 件套产品生成（本类产品已隐藏、不再作为生成条件）
+    .filter(([slug, kind]) => families.some((f) => f.kind === kind) || (COPY_4PC_SLUGS.has(slug) && hasFour))
     .map(([slug]) => ({ slug }));
   return [...fabricParams, ...typeParams];
 }
@@ -75,6 +83,11 @@ export default function BeddingSubPage({ params }: { params: { slug: string } })
   const families = fb
     ? all.filter((f) => f.materials.includes(fb.material))
     : all.filter((f) => f.kind === kind);
+  // 2026-12-04 用户定：五个类型页尾部追加 4 件套复制卡（产品卡/图与 /bedding/4-piece-sets/ 一致）
+  if (!fb && COPY_4PC_SLUGS.has(params.slug)) {
+    const four = all.filter((f) => f.kind === 'four');
+    families.push(...four);
+  }
   if (families.length === 0) notFound();
 
   const pageCopy = kind ? SET_KIND_PAGE_COPY[kind] : null;
@@ -98,6 +111,14 @@ export default function BeddingSubPage({ params }: { params: { slug: string } })
              + Fabric Guide，移动端为横滚胶囊，样式同 V2BeddingCatHero ── */
           <>
             <div className="relative -mx-3 -mt-7 lg:-mx-10 lg:-mt-6">
+              {/* 回退链（2026-12-04 用户定）：叠 hero 左上，位置与标题错层（链接底部 < 标题 pt），
+                  → /products?cat=bedding */}
+              <a
+                href={v2url('/products?cat=bedding')}
+                className="absolute left-4 top-3 lg:left-10 lg:top-4 z-20 inline-flex items-center gap-1 text-xs lg:text-sm font-medium text-cream/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.4)] transition-colors hover:text-white"
+              >
+                <span aria-hidden="true">‹</span> All Bedding
+              </a>
               <img
                 src={resolveUrl(fb.heroImage)}
                 alt={`${fabricDisplayName(fb.material)} fabric close-up`}
@@ -172,9 +193,17 @@ export default function BeddingSubPage({ params }: { params: { slug: string } })
           </>
         ) : (
           /* ── 类型页页头：按 bedding 类目页标准（2026-10-16 用户定）——
-             无图 hero 只保留标题 + 副标题：大标题（带上标家族数，同 V2BeddingCatHero 排版）+ 一句话说明 ── */
+             无图 hero 只保留标题 + 副标题：大标题（带上标家族数，同 V2BeddingCatHero 排版）+ 一句话说明；
+             2026-12-04 用户定：页头上方加 "‹ All Bedding" 回退链（→ /products?cat=bedding），
+             页头下方加 Drop 机制说明条（同首页 hero 叠字文案，链 /pre-order/）── */
           <div className="mb-8 lg:mb-12">
-            <h1 className="text-3xl lg:text-6xl font-extrabold tracking-tight text-charcoal">
+            <a
+              href={v2url('/products?cat=bedding')}
+              className="inline-flex items-center gap-1 text-xs lg:text-sm font-medium text-charcoal-light transition-colors hover:text-brand"
+            >
+              <span aria-hidden="true">‹</span> All Bedding
+            </a>
+            <h1 className="mt-2 lg:mt-3 text-3xl lg:text-6xl font-extrabold tracking-tight text-charcoal">
               {pageCopy!.heading}
               <sup className="ml-1 lg:ml-2 align-super text-xs lg:text-base font-semibold text-[#999]">
                 {families.length}
@@ -183,6 +212,19 @@ export default function BeddingSubPage({ params }: { params: { slug: string } })
             <p className="mt-2 lg:mt-3 max-w-xl text-sm lg:text-base leading-relaxed text-charcoal-light">
               {pageCopy!.blurb}
             </p>
+            {/* Drop 机制说明条（2026-12-04 用户定）：类型页无 hero 图可叠字，改为页头下方浅色横条 */}
+            <div className="mt-5 lg:mt-7 rounded-xl bg-warm-gray/50 px-4 py-3.5 lg:px-6 lg:py-4">
+              <p className="text-center text-[13px] lg:text-base leading-relaxed text-charcoal">
+                Most Makimoo pieces are made to order — pre-order the live drop, or wishlist a concept
+                to unlock its batch.{' '}
+                <a
+                  href={v2url('/pre-order/')}
+                  className="block mt-0.5 lg:mt-0 lg:inline font-semibold text-brand underline underline-offset-4 decoration-brand/50 transition-colors hover:decoration-brand"
+                >
+                  How it works →
+                </a>
+              </p>
+            </div>
           </div>
         )}
 
@@ -191,16 +233,18 @@ export default function BeddingSubPage({ params }: { params: { slug: string } })
             不再按面料分区）；
             卡片 badge 规则（2026-09 用户定）：面料页整页同一布料不叠标签，类型页（多布料混排）
             叠布料标签 ── */}
+        {/* 2026-12-04 用户定：/bedding/4-piece-sets/ 不再插 "Shop this look" 种草图卡，
+            本页不再传 editorialTiles（数据保留 editorial-tiles.ts，V2FabricShop prop 保留） */}
         <V2FabricShop
           families={families}
           flat={!fb && !byFabric}
           noBadges={!!fb || byFabric}
           byFabric={byFabric}
-          editorialTiles={PLP_EDITORIAL_TILES[params.slug]}
         />
 
-        {/* ── 面料互导（含当前面料，全量展示）── */}
-        <V2FabricCrossSell fabrics={fabricsWithCounts} currentSlug={fb?.slug} />
+        {/* ── 面料互导模块已移除（2026-12-04 用户定：bedding 所有二级分类页底部的
+            "Other High Quality Materials to Consider" 区全部移除；组件保留，
+            pillows 二级页与 PDP 仍在用）── */}
       </div>
 
       {/* Related Guides 已从 bedding 二级类目页移除（2026-09-27 用户定）；PDP 仍保留 */}

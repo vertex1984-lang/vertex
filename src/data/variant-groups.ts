@@ -1406,29 +1406,61 @@ export const VARIANT_GROUPS: VariantGroup[] = [
     ],
   },
   {
-    id: 'SATEEN4',
+    id: 'SATEEN4-CREAM',
     optionName: 'Size',
     // Cotton Sateen 四件套（6 色 × 4 尺寸，2026-10-18 用户定）
+    // 2026-12-04 用户定：6 色拆为 6 个独立组（每色一组，PDP 不再跨色互跳，成员顺序不变）；
+    // cream 无 queen（3 成员），其余 5 色各 4 成员，共 23 成员
     members: [
     { asin: 'sateen4-cream-twin', handle: 'makimoo-twin-bedding-set-4-piece-cotton-sateen-cream-twin', color: 'Cream White', size: '170 x 220 cm' },
     { asin: 'sateen4-cream-full', handle: 'makimoo-full-bedding-set-4-piece-cotton-sateen-cream-full', color: 'Cream White', size: '200 x 220 cm' },
     { asin: 'sateen4-cream-king', handle: 'makimoo-king-bedding-set-4-piece-cotton-sateen-cream-king', color: 'Cream White', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'SATEEN4-BEIGE',
+    optionName: 'Size',
+    members: [
     { asin: 'sateen4-beige-twin', handle: 'makimoo-twin-bedding-set-4-piece-cotton-sateen-beige-twin', color: 'Soft Beige', size: '170 x 220 cm' },
     { asin: 'sateen4-beige-full', handle: 'makimoo-full-bedding-set-4-piece-cotton-sateen-beige-full', color: 'Soft Beige', size: '200 x 220 cm' },
     { asin: 'sateen4-beige-queen', handle: 'makimoo-queen-bedding-set-4-piece-cotton-sateen-beige-queen', color: 'Soft Beige', size: '220 x 220 cm' },
     { asin: 'sateen4-beige-king', handle: 'makimoo-king-bedding-set-4-piece-cotton-sateen-beige-king', color: 'Soft Beige', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'SATEEN4-MUSTARD',
+    optionName: 'Size',
+    members: [
     { asin: 'sateen4-mustard-twin', handle: 'makimoo-twin-bedding-set-4-piece-cotton-sateen-mustard-twin', color: 'Mustard Yellow', size: '170 x 220 cm' },
     { asin: 'sateen4-mustard-full', handle: 'makimoo-full-bedding-set-4-piece-cotton-sateen-mustard-full', color: 'Mustard Yellow', size: '200 x 220 cm' },
     { asin: 'sateen4-mustard-queen', handle: 'makimoo-queen-bedding-set-4-piece-cotton-sateen-mustard-queen', color: 'Mustard Yellow', size: '220 x 220 cm' },
     { asin: 'sateen4-mustard-king', handle: 'makimoo-king-bedding-set-4-piece-cotton-sateen-mustard-king', color: 'Mustard Yellow', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'SATEEN4-TAUPE',
+    optionName: 'Size',
+    members: [
     { asin: 'sateen4-taupe-twin', handle: 'makimoo-twin-bedding-set-4-piece-cotton-sateen-taupe-twin', color: 'Taupe', size: '170 x 220 cm' },
     { asin: 'sateen4-taupe-full', handle: 'makimoo-full-bedding-set-4-piece-cotton-sateen-taupe-full', color: 'Taupe', size: '200 x 220 cm' },
     { asin: 'sateen4-taupe-queen', handle: 'makimoo-queen-bedding-set-4-piece-cotton-sateen-taupe-queen', color: 'Taupe', size: '220 x 220 cm' },
     { asin: 'sateen4-taupe-king', handle: 'makimoo-king-bedding-set-4-piece-cotton-sateen-taupe-king', color: 'Taupe', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'SATEEN4-TERRACOTTA',
+    optionName: 'Size',
+    members: [
     { asin: 'sateen4-terracotta-twin', handle: 'makimoo-twin-bedding-set-4-piece-cotton-sateen-terracotta-twin', color: 'Terracotta', size: '170 x 220 cm' },
     { asin: 'sateen4-terracotta-full', handle: 'makimoo-full-bedding-set-4-piece-cotton-sateen-terracotta-full', color: 'Terracotta', size: '200 x 220 cm' },
     { asin: 'sateen4-terracotta-queen', handle: 'makimoo-queen-bedding-set-4-piece-cotton-sateen-terracotta-queen', color: 'Terracotta', size: '220 x 220 cm' },
     { asin: 'sateen4-terracotta-king', handle: 'makimoo-king-bedding-set-4-piece-cotton-sateen-terracotta-king', color: 'Terracotta', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'SATEEN4-OLIVE',
+    optionName: 'Size',
+    members: [
     { asin: 'sateen4-olive-twin', handle: 'makimoo-twin-bedding-set-4-piece-cotton-sateen-olive-twin', color: 'Olive Green', size: '170 x 220 cm' },
     { asin: 'sateen4-olive-full', handle: 'makimoo-full-bedding-set-4-piece-cotton-sateen-olive-full', color: 'Olive Green', size: '200 x 220 cm' },
     { asin: 'sateen4-olive-queen', handle: 'makimoo-queen-bedding-set-4-piece-cotton-sateen-olive-queen', color: 'Olive Green', size: '220 x 220 cm' },
@@ -3268,7 +3300,161 @@ export const VARIANT_GROUPS: VariantGroup[] = [
     { asin: '1071466105053-C9-PC-KING', handle: 'makimoo-king-pillowcases-set-of-2-cotton-feel-polka-cream-king-1071466105053-c9-pc', color: 'Cream Polka', size: 'King' },
     ],
   },
-  // <<< planned-20261101  // >>> planned-blankets-20261102 >>>  {    id: 'RABBIT-FUR',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: 'rabbitfur-white-45x45', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-45x45', color: 'White', size: '45 x 45 cm' },    { asin: 'rabbitfur-white-70x100', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-70x100', color: 'White', size: '70 x 100 cm' },    { asin: 'rabbitfur-white-100x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-100x160', color: 'White', size: '100 x 160 cm' },    { asin: 'rabbitfur-white-130x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-130x160', color: 'White', size: '130 x 160 cm' },    { asin: 'rabbitfur-white-140x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-140x200', color: 'White', size: '140 x 200 cm' },    { asin: 'rabbitfur-white-160x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-160x200', color: 'White', size: '160 x 200 cm' },    { asin: 'rabbitfur-white-180x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-180x200', color: 'White', size: '180 x 200 cm' },    { asin: 'rabbitfur-white-200x230', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-200x230', color: 'White', size: '200 x 230 cm' },    { asin: 'rabbitfur-camel-45x45', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-45x45', color: 'Light Camel', size: '45 x 45 cm' },    { asin: 'rabbitfur-camel-70x100', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-70x100', color: 'Light Camel', size: '70 x 100 cm' },    { asin: 'rabbitfur-camel-100x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-100x160', color: 'Light Camel', size: '100 x 160 cm' },    { asin: 'rabbitfur-camel-130x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-130x160', color: 'Light Camel', size: '130 x 160 cm' },    { asin: 'rabbitfur-camel-140x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-140x200', color: 'Light Camel', size: '140 x 200 cm' },    { asin: 'rabbitfur-camel-160x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-160x200', color: 'Light Camel', size: '160 x 200 cm' },    { asin: 'rabbitfur-camel-180x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-180x200', color: 'Light Camel', size: '180 x 200 cm' },    { asin: 'rabbitfur-camel-200x230', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-200x230', color: 'Light Camel', size: '200 x 230 cm' },    { asin: 'rabbitfur-smoke-45x45', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-45x45', color: 'Smoke Grey', size: '45 x 45 cm' },    { asin: 'rabbitfur-smoke-70x100', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-70x100', color: 'Smoke Grey', size: '70 x 100 cm' },    { asin: 'rabbitfur-smoke-100x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-100x160', color: 'Smoke Grey', size: '100 x 160 cm' },    { asin: 'rabbitfur-smoke-130x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-130x160', color: 'Smoke Grey', size: '130 x 160 cm' },    { asin: 'rabbitfur-smoke-140x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-140x200', color: 'Smoke Grey', size: '140 x 200 cm' },    { asin: 'rabbitfur-smoke-160x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-160x200', color: 'Smoke Grey', size: '160 x 200 cm' },    { asin: 'rabbitfur-smoke-180x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-180x200', color: 'Smoke Grey', size: '180 x 200 cm' },    { asin: 'rabbitfur-smoke-200x230', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-200x230', color: 'Smoke Grey', size: '200 x 230 cm' },    { asin: 'rabbitfur-sakura-45x45', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-45x45', color: 'Sakura Pink', size: '45 x 45 cm' },    { asin: 'rabbitfur-sakura-70x100', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-70x100', color: 'Sakura Pink', size: '70 x 100 cm' },    { asin: 'rabbitfur-sakura-100x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-100x160', color: 'Sakura Pink', size: '100 x 160 cm' },    { asin: 'rabbitfur-sakura-130x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-130x160', color: 'Sakura Pink', size: '130 x 160 cm' },    { asin: 'rabbitfur-sakura-140x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-140x200', color: 'Sakura Pink', size: '140 x 200 cm' },    { asin: 'rabbitfur-sakura-160x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-160x200', color: 'Sakura Pink', size: '160 x 200 cm' },    { asin: 'rabbitfur-sakura-180x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-180x200', color: 'Sakura Pink', size: '180 x 200 cm' },    { asin: 'rabbitfur-sakura-200x230', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-200x230', color: 'Sakura Pink', size: '200 x 230 cm' },    { asin: 'rabbitfur-coffee-45x45', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-45x45', color: 'Coffee Brown', size: '45 x 45 cm' },    { asin: 'rabbitfur-coffee-70x100', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-70x100', color: 'Coffee Brown', size: '70 x 100 cm' },    { asin: 'rabbitfur-coffee-100x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-100x160', color: 'Coffee Brown', size: '100 x 160 cm' },    { asin: 'rabbitfur-coffee-130x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-130x160', color: 'Coffee Brown', size: '130 x 160 cm' },    { asin: 'rabbitfur-coffee-140x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-140x200', color: 'Coffee Brown', size: '140 x 200 cm' },    { asin: 'rabbitfur-coffee-160x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-160x200', color: 'Coffee Brown', size: '160 x 200 cm' },    { asin: 'rabbitfur-coffee-180x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-180x200', color: 'Coffee Brown', size: '180 x 200 cm' },    { asin: 'rabbitfur-coffee-200x230', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-200x230', color: 'Coffee Brown', size: '200 x 230 cm' },    { asin: 'rabbitfur-grey-45x45', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-45x45', color: 'Light Grey', size: '45 x 45 cm' },    { asin: 'rabbitfur-grey-70x100', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-70x100', color: 'Light Grey', size: '70 x 100 cm' },    { asin: 'rabbitfur-grey-100x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-100x160', color: 'Light Grey', size: '100 x 160 cm' },    { asin: 'rabbitfur-grey-130x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-130x160', color: 'Light Grey', size: '130 x 160 cm' },    { asin: 'rabbitfur-grey-140x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-140x200', color: 'Light Grey', size: '140 x 200 cm' },    { asin: 'rabbitfur-grey-160x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-160x200', color: 'Light Grey', size: '160 x 200 cm' },    { asin: 'rabbitfur-grey-180x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-180x200', color: 'Light Grey', size: '180 x 200 cm' },    { asin: 'rabbitfur-grey-200x230', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-200x230', color: 'Light Grey', size: '200 x 230 cm' },    ],  },  {    id: 'ZIP-FLEECE',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: 'zipfleece-teagreen-180x200', handle: 'makimoo-embossed-fleece-throw-blanket-with-zipper-teagreen-180x200', color: 'Tea Green', size: '180 x 200 cm' },    { asin: 'zipfleece-teagreen-200x230', handle: 'makimoo-embossed-fleece-throw-blanket-with-zipper-teagreen-200x230', color: 'Tea Green', size: '200 x 230 cm' },    { asin: 'zipfleece-grey-180x200', handle: 'makimoo-embossed-fleece-throw-blanket-with-zipper-grey-180x200', color: 'Grey', size: '180 x 200 cm' },    { asin: 'zipfleece-grey-200x230', handle: 'makimoo-embossed-fleece-throw-blanket-with-zipper-grey-200x230', color: 'Grey', size: '200 x 230 cm' },    { asin: 'zipfleece-ivory-180x200', handle: 'makimoo-embossed-fleece-throw-blanket-with-zipper-ivory-180x200', color: 'Ivory White', size: '180 x 200 cm' },    { asin: 'zipfleece-ivory-200x230', handle: 'makimoo-embossed-fleece-throw-blanket-with-zipper-ivory-200x230', color: 'Ivory White', size: '200 x 230 cm' },    ],  },  {    id: 'SPRUCE-FLEECE',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: 'spruce-cream-150x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-cream-150x200', color: 'Cream White', size: '150 x 200 cm' },    { asin: 'spruce-cream-180x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-cream-180x200', color: 'Cream White', size: '180 x 200 cm' },    { asin: 'spruce-cream-200x230', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-cream-200x230', color: 'Cream White', size: '200 x 230 cm' },    { asin: 'spruce-green-150x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-green-150x200', color: 'Spruce Green', size: '150 x 200 cm' },    { asin: 'spruce-green-180x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-green-180x200', color: 'Spruce Green', size: '180 x 200 cm' },    { asin: 'spruce-green-200x230', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-green-200x230', color: 'Spruce Green', size: '200 x 230 cm' },    { asin: 'spruce-coffee-150x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-coffee-150x200', color: 'Coffee Brown', size: '150 x 200 cm' },    { asin: 'spruce-coffee-180x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-coffee-180x200', color: 'Coffee Brown', size: '180 x 200 cm' },    { asin: 'spruce-coffee-200x230', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-coffee-200x230', color: 'Coffee Brown', size: '200 x 230 cm' },    { asin: 'spruce-khaki-150x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-khaki-150x200', color: 'Khaki', size: '150 x 200 cm' },    { asin: 'spruce-khaki-180x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-khaki-180x200', color: 'Khaki', size: '180 x 200 cm' },    { asin: 'spruce-khaki-200x230', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-khaki-200x230', color: 'Khaki', size: '200 x 230 cm' },    ],  },  {    id: 'WAFFLE-FLEECE',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: 'wafflefl-latte-150x200', handle: 'makimoo-waffle-fleece-throw-blanket-latte-150x200', color: 'Cream Latte', size: '150 x 200 cm' },    { asin: 'wafflefl-latte-200x230', handle: 'makimoo-waffle-fleece-throw-blanket-latte-200x230', color: 'Cream Latte', size: '200 x 230 cm' },    { asin: 'wafflefl-greige-150x200', handle: 'makimoo-waffle-fleece-throw-blanket-greige-150x200', color: 'Greige', size: '150 x 200 cm' },    { asin: 'wafflefl-greige-200x230', handle: 'makimoo-waffle-fleece-throw-blanket-greige-200x230', color: 'Greige', size: '200 x 230 cm' },    { asin: 'wafflefl-lilac-150x200', handle: 'makimoo-waffle-fleece-throw-blanket-lilac-150x200', color: 'Lilac', size: '150 x 200 cm' },    { asin: 'wafflefl-lilac-200x230', handle: 'makimoo-waffle-fleece-throw-blanket-lilac-200x230', color: 'Lilac', size: '200 x 230 cm' },    { asin: 'wafflefl-nude-150x200', handle: 'makimoo-waffle-fleece-throw-blanket-nude-150x200', color: 'Nude Pink', size: '150 x 200 cm' },    { asin: 'wafflefl-nude-200x230', handle: 'makimoo-waffle-fleece-throw-blanket-nude-200x230', color: 'Nude Pink', size: '200 x 230 cm' },    ],  },  {    id: '989320962592',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: '989320962592-khaki-127x180', handle: 'makimoo-soft-throw-blanket-989320962592-khaki-127x180', color: 'Khaki', size: '127 x 180 cm' },    { asin: '989320962592-khaki-130x230', handle: 'makimoo-soft-throw-blanket-989320962592-khaki-130x230', color: 'Khaki', size: '130 x 230 cm' },    { asin: '989320962592-grey-127x180', handle: 'makimoo-soft-throw-blanket-989320962592-grey-127x180', color: 'Light Grey', size: '127 x 180 cm' },    { asin: '989320962592-grey-130x230', handle: 'makimoo-soft-throw-blanket-989320962592-grey-130x230', color: 'Light Grey', size: '130 x 230 cm' },    { asin: '989320962592-beige-127x180', handle: 'makimoo-soft-throw-blanket-989320962592-beige-127x180', color: 'Beige', size: '127 x 180 cm' },    { asin: '989320962592-beige-130x230', handle: 'makimoo-soft-throw-blanket-989320962592-beige-130x230', color: 'Beige', size: '130 x 230 cm' },    { asin: '989320962592-mint-127x180', handle: 'makimoo-soft-throw-blanket-989320962592-mint-127x180', color: 'Mint Green', size: '127 x 180 cm' },    { asin: '989320962592-mint-130x230', handle: 'makimoo-soft-throw-blanket-989320962592-mint-130x230', color: 'Mint Green', size: '130 x 230 cm' },    { asin: '989320962592-blue-127x180', handle: 'makimoo-soft-throw-blanket-989320962592-blue-127x180', color: 'Blue', size: '127 x 180 cm' },    { asin: '989320962592-blue-130x230', handle: 'makimoo-soft-throw-blanket-989320962592-blue-130x230', color: 'Blue', size: '130 x 230 cm' },    ],  },  {    id: '891678348176',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: '891678348176-oat-130x170', handle: 'makimoo-soft-throw-blanket-891678348176-oat-130x170', color: 'Oat White', size: '130 x 170 cm' },    { asin: '891678348176-oat-150x220', handle: 'makimoo-soft-throw-blanket-891678348176-oat-150x220', color: 'Oat White', size: '150 x 220 cm' },    { asin: '891678348176-ukulele-130x170', handle: 'makimoo-soft-throw-blanket-891678348176-ukulele-130x170', color: 'Ukulele', size: '130 x 170 cm' },    { asin: '891678348176-ukulele-150x220', handle: 'makimoo-soft-throw-blanket-891678348176-ukulele-150x220', color: 'Ukulele', size: '150 x 220 cm' },    ],  },  {    id: '897719548267',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: '897719548267-mist-130x170', handle: 'makimoo-soft-throw-blanket-897719548267-mist-130x170', color: 'Mist Grey', size: '130 x 170 cm' },    { asin: '897719548267-beige-130x170', handle: 'makimoo-soft-throw-blanket-897719548267-beige-130x170', color: 'Beige', size: '130 x 170 cm' },    ],  },  {    id: '628822447872',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: '628822447872-beige-127x178', handle: 'makimoo-soft-throw-blanket-628822447872-beige-127x178', color: 'Beige', size: '127 x 178 cm' },    { asin: '628822447872-beige-130x240', handle: 'makimoo-soft-throw-blanket-628822447872-beige-130x240', color: 'Beige', size: '130 x 240 cm' },    { asin: '628822447872-khaki-127x178', handle: 'makimoo-soft-throw-blanket-628822447872-khaki-127x178', color: 'Khaki', size: '127 x 178 cm' },    { asin: '628822447872-khaki-130x240', handle: 'makimoo-soft-throw-blanket-628822447872-khaki-130x240', color: 'Khaki', size: '130 x 240 cm' },    { asin: '628822447872-darkgrey-127x178', handle: 'makimoo-soft-throw-blanket-628822447872-darkgrey-127x178', color: 'Dark Grey', size: '127 x 178 cm' },    { asin: '628822447872-darkgrey-130x240', handle: 'makimoo-soft-throw-blanket-628822447872-darkgrey-130x240', color: 'Dark Grey', size: '130 x 240 cm' },    ],  },  // <<< planned-blankets-20261102 <<<];
+  // <<< planned-20261101  // >>> planned-blankets-20261102 >>>  {    id: 'RABBIT-FUR',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: 'rabbitfur-white-45x45', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-45x45', color: 'White', size: '45 x 45 cm' },    { asin: 'rabbitfur-white-70x100', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-70x100', color: 'White', size: '70 x 100 cm' },    { asin: 'rabbitfur-white-100x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-100x160', color: 'White', size: '100 x 160 cm' },    { asin: 'rabbitfur-white-130x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-130x160', color: 'White', size: '130 x 160 cm' },    { asin: 'rabbitfur-white-140x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-140x200', color: 'White', size: '140 x 200 cm' },    { asin: 'rabbitfur-white-160x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-160x200', color: 'White', size: '160 x 200 cm' },    { asin: 'rabbitfur-white-180x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-180x200', color: 'White', size: '180 x 200 cm' },    { asin: 'rabbitfur-white-200x230', handle: 'makimoo-faux-rabbit-fur-throw-blanket-white-200x230', color: 'White', size: '200 x 230 cm' },    { asin: 'rabbitfur-camel-45x45', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-45x45', color: 'Light Camel', size: '45 x 45 cm' },    { asin: 'rabbitfur-camel-70x100', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-70x100', color: 'Light Camel', size: '70 x 100 cm' },    { asin: 'rabbitfur-camel-100x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-100x160', color: 'Light Camel', size: '100 x 160 cm' },    { asin: 'rabbitfur-camel-130x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-130x160', color: 'Light Camel', size: '130 x 160 cm' },    { asin: 'rabbitfur-camel-140x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-140x200', color: 'Light Camel', size: '140 x 200 cm' },    { asin: 'rabbitfur-camel-160x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-160x200', color: 'Light Camel', size: '160 x 200 cm' },    { asin: 'rabbitfur-camel-180x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-180x200', color: 'Light Camel', size: '180 x 200 cm' },    { asin: 'rabbitfur-camel-200x230', handle: 'makimoo-faux-rabbit-fur-throw-blanket-camel-200x230', color: 'Light Camel', size: '200 x 230 cm' },    { asin: 'rabbitfur-smoke-45x45', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-45x45', color: 'Smoke Grey', size: '45 x 45 cm' },    { asin: 'rabbitfur-smoke-70x100', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-70x100', color: 'Smoke Grey', size: '70 x 100 cm' },    { asin: 'rabbitfur-smoke-100x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-100x160', color: 'Smoke Grey', size: '100 x 160 cm' },    { asin: 'rabbitfur-smoke-130x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-130x160', color: 'Smoke Grey', size: '130 x 160 cm' },    { asin: 'rabbitfur-smoke-140x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-140x200', color: 'Smoke Grey', size: '140 x 200 cm' },    { asin: 'rabbitfur-smoke-160x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-160x200', color: 'Smoke Grey', size: '160 x 200 cm' },    { asin: 'rabbitfur-smoke-180x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-180x200', color: 'Smoke Grey', size: '180 x 200 cm' },    { asin: 'rabbitfur-smoke-200x230', handle: 'makimoo-faux-rabbit-fur-throw-blanket-smoke-200x230', color: 'Smoke Grey', size: '200 x 230 cm' },    { asin: 'rabbitfur-sakura-45x45', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-45x45', color: 'Sakura Pink', size: '45 x 45 cm' },    { asin: 'rabbitfur-sakura-70x100', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-70x100', color: 'Sakura Pink', size: '70 x 100 cm' },    { asin: 'rabbitfur-sakura-100x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-100x160', color: 'Sakura Pink', size: '100 x 160 cm' },    { asin: 'rabbitfur-sakura-130x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-130x160', color: 'Sakura Pink', size: '130 x 160 cm' },    { asin: 'rabbitfur-sakura-140x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-140x200', color: 'Sakura Pink', size: '140 x 200 cm' },    { asin: 'rabbitfur-sakura-160x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-160x200', color: 'Sakura Pink', size: '160 x 200 cm' },    { asin: 'rabbitfur-sakura-180x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-180x200', color: 'Sakura Pink', size: '180 x 200 cm' },    { asin: 'rabbitfur-sakura-200x230', handle: 'makimoo-faux-rabbit-fur-throw-blanket-sakura-200x230', color: 'Sakura Pink', size: '200 x 230 cm' },    { asin: 'rabbitfur-coffee-45x45', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-45x45', color: 'Coffee Brown', size: '45 x 45 cm' },    { asin: 'rabbitfur-coffee-70x100', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-70x100', color: 'Coffee Brown', size: '70 x 100 cm' },    { asin: 'rabbitfur-coffee-100x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-100x160', color: 'Coffee Brown', size: '100 x 160 cm' },    { asin: 'rabbitfur-coffee-130x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-130x160', color: 'Coffee Brown', size: '130 x 160 cm' },    { asin: 'rabbitfur-coffee-140x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-140x200', color: 'Coffee Brown', size: '140 x 200 cm' },    { asin: 'rabbitfur-coffee-160x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-160x200', color: 'Coffee Brown', size: '160 x 200 cm' },    { asin: 'rabbitfur-coffee-180x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-180x200', color: 'Coffee Brown', size: '180 x 200 cm' },    { asin: 'rabbitfur-coffee-200x230', handle: 'makimoo-faux-rabbit-fur-throw-blanket-coffee-200x230', color: 'Coffee Brown', size: '200 x 230 cm' },    { asin: 'rabbitfur-grey-45x45', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-45x45', color: 'Light Grey', size: '45 x 45 cm' },    { asin: 'rabbitfur-grey-70x100', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-70x100', color: 'Light Grey', size: '70 x 100 cm' },    { asin: 'rabbitfur-grey-100x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-100x160', color: 'Light Grey', size: '100 x 160 cm' },    { asin: 'rabbitfur-grey-130x160', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-130x160', color: 'Light Grey', size: '130 x 160 cm' },    { asin: 'rabbitfur-grey-140x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-140x200', color: 'Light Grey', size: '140 x 200 cm' },    { asin: 'rabbitfur-grey-160x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-160x200', color: 'Light Grey', size: '160 x 200 cm' },    { asin: 'rabbitfur-grey-180x200', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-180x200', color: 'Light Grey', size: '180 x 200 cm' },    { asin: 'rabbitfur-grey-200x230', handle: 'makimoo-faux-rabbit-fur-throw-blanket-grey-200x230', color: 'Light Grey', size: '200 x 230 cm' },    ],  },  {    id: 'ZIP-FLEECE',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: 'zipfleece-teagreen-180x200', handle: 'makimoo-embossed-fleece-throw-blanket-with-zipper-teagreen-180x200', color: 'Tea Green', size: '180 x 200 cm' },    { asin: 'zipfleece-teagreen-200x230', handle: 'makimoo-embossed-fleece-throw-blanket-with-zipper-teagreen-200x230', color: 'Tea Green', size: '200 x 230 cm' },    { asin: 'zipfleece-grey-180x200', handle: 'makimoo-embossed-fleece-throw-blanket-with-zipper-grey-180x200', color: 'Grey', size: '180 x 200 cm' },    { asin: 'zipfleece-grey-200x230', handle: 'makimoo-embossed-fleece-throw-blanket-with-zipper-grey-200x230', color: 'Grey', size: '200 x 230 cm' },    { asin: 'zipfleece-ivory-180x200', handle: 'makimoo-embossed-fleece-throw-blanket-with-zipper-ivory-180x200', color: 'Ivory White', size: '180 x 200 cm' },    { asin: 'zipfleece-ivory-200x230', handle: 'makimoo-embossed-fleece-throw-blanket-with-zipper-ivory-200x230', color: 'Ivory White', size: '200 x 230 cm' },    ],  },  {    id: 'SPRUCE-FLEECE',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: 'spruce-cream-150x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-cream-150x200', color: 'Cream White', size: '150 x 200 cm' },    { asin: 'spruce-cream-180x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-cream-180x200', color: 'Cream White', size: '180 x 200 cm' },    { asin: 'spruce-cream-200x230', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-cream-200x230', color: 'Cream White', size: '200 x 230 cm' },    { asin: 'spruce-green-150x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-green-150x200', color: 'Spruce Green', size: '150 x 200 cm' },    { asin: 'spruce-green-180x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-green-180x200', color: 'Spruce Green', size: '180 x 200 cm' },    { asin: 'spruce-green-200x230', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-green-200x230', color: 'Spruce Green', size: '200 x 230 cm' },    { asin: 'spruce-coffee-150x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-coffee-150x200', color: 'Coffee Brown', size: '150 x 200 cm' },    { asin: 'spruce-coffee-180x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-coffee-180x200', color: 'Coffee Brown', size: '180 x 200 cm' },    { asin: 'spruce-coffee-200x230', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-coffee-200x230', color: 'Coffee Brown', size: '200 x 230 cm' },    { asin: 'spruce-khaki-150x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-khaki-150x200', color: 'Khaki', size: '150 x 200 cm' },    { asin: 'spruce-khaki-180x200', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-khaki-180x200', color: 'Khaki', size: '180 x 200 cm' },    { asin: 'spruce-khaki-200x230', handle: 'makimoo-spruce-velvet-fleece-throw-blanket-khaki-200x230', color: 'Khaki', size: '200 x 230 cm' },    ],  },  {    id: 'WAFFLE-FLEECE',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: 'wafflefl-latte-150x200', handle: 'makimoo-waffle-fleece-throw-blanket-latte-150x200', color: 'Cream Latte', size: '150 x 200 cm' },    { asin: 'wafflefl-latte-200x230', handle: 'makimoo-waffle-fleece-throw-blanket-latte-200x230', color: 'Cream Latte', size: '200 x 230 cm' },    { asin: 'wafflefl-greige-150x200', handle: 'makimoo-waffle-fleece-throw-blanket-greige-150x200', color: 'Greige', size: '150 x 200 cm' },    { asin: 'wafflefl-greige-200x230', handle: 'makimoo-waffle-fleece-throw-blanket-greige-200x230', color: 'Greige', size: '200 x 230 cm' },    { asin: 'wafflefl-lilac-150x200', handle: 'makimoo-waffle-fleece-throw-blanket-lilac-150x200', color: 'Lilac', size: '150 x 200 cm' },    { asin: 'wafflefl-lilac-200x230', handle: 'makimoo-waffle-fleece-throw-blanket-lilac-200x230', color: 'Lilac', size: '200 x 230 cm' },    { asin: 'wafflefl-nude-150x200', handle: 'makimoo-waffle-fleece-throw-blanket-nude-150x200', color: 'Nude Pink', size: '150 x 200 cm' },    { asin: 'wafflefl-nude-200x230', handle: 'makimoo-waffle-fleece-throw-blanket-nude-200x230', color: 'Nude Pink', size: '200 x 230 cm' },    ],  },  {    id: '989320962592',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: '989320962592-khaki-127x180', handle: 'makimoo-soft-throw-blanket-989320962592-khaki-127x180', color: 'Khaki', size: '127 x 180 cm' },    { asin: '989320962592-khaki-130x230', handle: 'makimoo-soft-throw-blanket-989320962592-khaki-130x230', color: 'Khaki', size: '130 x 230 cm' },    { asin: '989320962592-grey-127x180', handle: 'makimoo-soft-throw-blanket-989320962592-grey-127x180', color: 'Light Grey', size: '127 x 180 cm' },    { asin: '989320962592-grey-130x230', handle: 'makimoo-soft-throw-blanket-989320962592-grey-130x230', color: 'Light Grey', size: '130 x 230 cm' },    { asin: '989320962592-beige-127x180', handle: 'makimoo-soft-throw-blanket-989320962592-beige-127x180', color: 'Beige', size: '127 x 180 cm' },    { asin: '989320962592-beige-130x230', handle: 'makimoo-soft-throw-blanket-989320962592-beige-130x230', color: 'Beige', size: '130 x 230 cm' },    { asin: '989320962592-mint-127x180', handle: 'makimoo-soft-throw-blanket-989320962592-mint-127x180', color: 'Mint Green', size: '127 x 180 cm' },    { asin: '989320962592-mint-130x230', handle: 'makimoo-soft-throw-blanket-989320962592-mint-130x230', color: 'Mint Green', size: '130 x 230 cm' },    { asin: '989320962592-blue-127x180', handle: 'makimoo-soft-throw-blanket-989320962592-blue-127x180', color: 'Blue', size: '127 x 180 cm' },    { asin: '989320962592-blue-130x230', handle: 'makimoo-soft-throw-blanket-989320962592-blue-130x230', color: 'Blue', size: '130 x 230 cm' },    ],  },  {    id: '891678348176',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: '891678348176-oat-130x170', handle: 'makimoo-soft-throw-blanket-891678348176-oat-130x170', color: 'Oat White', size: '130 x 170 cm' },    { asin: '891678348176-oat-150x220', handle: 'makimoo-soft-throw-blanket-891678348176-oat-150x220', color: 'Oat White', size: '150 x 220 cm' },    { asin: '891678348176-ukulele-130x170', handle: 'makimoo-soft-throw-blanket-891678348176-ukulele-130x170', color: 'Ukulele', size: '130 x 170 cm' },    { asin: '891678348176-ukulele-150x220', handle: 'makimoo-soft-throw-blanket-891678348176-ukulele-150x220', color: 'Ukulele', size: '150 x 220 cm' },    ],  },  {    id: '897719548267',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: '897719548267-mist-130x170', handle: 'makimoo-soft-throw-blanket-897719548267-mist-130x170', color: 'Mist Grey', size: '130 x 170 cm' },    { asin: '897719548267-beige-130x170', handle: 'makimoo-soft-throw-blanket-897719548267-beige-130x170', color: 'Beige', size: '130 x 170 cm' },    ],  },  {    id: '628822447872',    optionName: 'Color',    // planned-blankets-20261102：规划毯子（图缺省，Coming Soon）    members: [    { asin: '628822447872-beige-127x178', handle: 'makimoo-soft-throw-blanket-628822447872-beige-127x178', color: 'Beige', size: '127 x 178 cm' },    { asin: '628822447872-beige-130x240', handle: 'makimoo-soft-throw-blanket-628822447872-beige-130x240', color: 'Beige', size: '130 x 240 cm' },    { asin: '628822447872-khaki-127x178', handle: 'makimoo-soft-throw-blanket-628822447872-khaki-127x178', color: 'Khaki', size: '127 x 178 cm' },    { asin: '628822447872-khaki-130x240', handle: 'makimoo-soft-throw-blanket-628822447872-khaki-130x240', color: 'Khaki', size: '130 x 240 cm' },    { asin: '628822447872-darkgrey-127x178', handle: 'makimoo-soft-throw-blanket-628822447872-darkgrey-127x178', color: 'Dark Grey', size: '127 x 178 cm' },    { asin: '628822447872-darkgrey-130x240', handle: 'makimoo-soft-throw-blanket-628822447872-darkgrey-130x240', color: 'Dark Grey', size: '130 x 240 cm' },    ],  },  // <<< planned-blankets-20261102 <<<
+  {
+    id: 'CMILK4',
+    optionName: 'Size',
+    // 2026-12-03：Coconut Milk 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-CMILK4-CMILK-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-coconut-milk-queen-mk-cmilk4-cmilk-queen', color: 'Coconut Milk', size: '220 x 220 cm' },
+    { asin: 'MK-CMILK4-CMILK-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-coconut-milk-king-mk-cmilk4-cmilk-king', color: 'Coconut Milk', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'EUCAL4',
+    optionName: 'Size',
+    // 2026-12-03：Eucalyptus 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-EUCAL4-EUCAL-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-eucalyptus-queen-mk-eucal4-eucal-queen', color: 'Eucalyptus', size: '220 x 220 cm' },
+    { asin: 'MK-EUCAL4-EUCAL-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-eucalyptus-king-mk-eucal4-eucal-king', color: 'Eucalyptus', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'LAVFG4',
+    optionName: 'Size',
+    // 2026-12-03：Lavender Fog 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-LAVFG4-LAVFG-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-lavender-fog-queen-mk-lavfg4-lavfg-queen', color: 'Lavender Fog', size: '220 x 220 cm' },
+    { asin: 'MK-LAVFG4-LAVFG-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-lavender-fog-king-mk-lavfg4-lavfg-king', color: 'Lavender Fog', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'MISTG4',
+    optionName: 'Size',
+    // 2026-12-03：Mist Grey 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-MISTG4-MISTG-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-mist-grey-queen-mk-mistg4-mistg-queen', color: 'Mist Grey', size: '220 x 220 cm' },
+    { asin: 'MK-MISTG4-MISTG-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-mist-grey-king-mk-mistg4-mistg-king', color: 'Mist Grey', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'NUDEP4',
+    optionName: 'Size',
+    // 2026-12-03：Nude Pink 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-NUDEP4-NUDEP-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-nude-pink-queen-mk-nudep4-nudep-queen', color: 'Nude Pink', size: '220 x 220 cm' },
+    { asin: 'MK-NUDEP4-NUDEP-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-nude-pink-king-mk-nudep4-nudep-king', color: 'Nude Pink', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'SKYBL4',
+    optionName: 'Size',
+    // 2026-12-03：Sky Blue 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-SKYBL4-SKYBL-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-sky-blue-queen-mk-skybl4-skybl-queen', color: 'Sky Blue', size: '220 x 220 cm' },
+    { asin: 'MK-SKYBL4-SKYBL-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-sky-blue-king-mk-skybl4-skybl-king', color: 'Sky Blue', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'CAMEL4',
+    optionName: 'Size',
+    // 2026-12-03：Camel 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-CAMEL4-CAMEL-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-seersucker-camel-queen-mk-camel4-camel-queen', color: 'Camel', size: '220 x 220 cm' },
+    { asin: 'MK-CAMEL4-CAMEL-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-seersucker-camel-king-mk-camel4-camel-king', color: 'Camel', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'MOCHA4',
+    optionName: 'Size',
+    // 2026-12-03：Mocha 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-MOCHA4-MOCHA-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-seersucker-mocha-queen-mk-mocha4-mocha-queen', color: 'Mocha', size: '220 x 220 cm' },
+    { asin: 'MK-MOCHA4-MOCHA-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-seersucker-mocha-king-mk-mocha4-mocha-king', color: 'Mocha', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'FLAX4',
+    optionName: 'Size',
+    // 2026-12-03：Flax 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-FLAX4-FLAX-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-seersucker-flax-queen-mk-flax4-flax-queen', color: 'Flax', size: '220 x 220 cm' },
+    { asin: 'MK-FLAX4-FLAX-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-seersucker-flax-king-mk-flax4-flax-king', color: 'Flax', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'STOILE4',
+    optionName: 'Size',
+    // 2026-12-03：Sepia Toile 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-STOILE4-SEPIA-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-linen-feel-sepia-toile-queen-mk-stoile4-sepia-queen', color: 'Sepia Toile', size: '220 x 220 cm' },
+    { asin: 'MK-STOILE4-SEPIA-KING', handle: 'makimoo-king-bedding-set-4-piece-linen-feel-sepia-toile-king-mk-stoile4-sepia-king', color: 'Sepia Toile', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'OTOILE4',
+    optionName: 'Size',
+    // 2026-12-03：Olive Toile 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-OTOILE4-OLIVE-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-linen-feel-olive-toile-queen-mk-otoile4-olive-queen', color: 'Olive Toile', size: '220 x 220 cm' },
+    { asin: 'MK-OTOILE4-OLIVE-KING', handle: 'makimoo-king-bedding-set-4-piece-linen-feel-olive-toile-king-mk-otoile4-olive-king', color: 'Olive Toile', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'RSTRIPE4',
+    optionName: 'Size',
+    // 2026-12-03：Rose Stripe 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-RSTRIPE4-ROSE-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-seersucker-rose-stripe-queen-mk-rstripe4-rose-queen', color: 'Rose Stripe', size: '220 x 220 cm' },
+    { asin: 'MK-RSTRIPE4-ROSE-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-seersucker-rose-stripe-king-mk-rstripe4-rose-king', color: 'Rose Stripe', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'TBLOOM4',
+    optionName: 'Size',
+    // 2026-12-03：Taupe Bloom 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-TBLOOM4-TAUPE-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-linen-feel-taupe-bloom-queen-mk-tbloom4-taupe-queen', color: 'Taupe Bloom', size: '220 x 220 cm' },
+    { asin: 'MK-TBLOOM4-TAUPE-KING', handle: 'makimoo-king-bedding-set-4-piece-linen-feel-taupe-bloom-king-mk-tbloom4-taupe-king', color: 'Taupe Bloom', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'SFLORAL4',
+    optionName: 'Size',
+    // 2026-12-03：Sepia Floral 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-SFLORAL4-SEPIAF-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-linen-feel-sepia-floral-queen-mk-sfloral4-sepiaf-queen', color: 'Sepia Floral', size: '220 x 220 cm' },
+    { asin: 'MK-SFLORAL4-SEPIAF-KING', handle: 'makimoo-king-bedding-set-4-piece-linen-feel-sepia-floral-king-mk-sfloral4-sepiaf-king', color: 'Sepia Floral', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'USKETCH4',
+    optionName: 'Size',
+    // 2026-12-03：Umber Sketch 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-USKETCH4-UMBER-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-linen-feel-umber-sketch-queen-mk-usketch4-umber-queen', color: 'Umber Sketch', size: '220 x 220 cm' },
+    { asin: 'MK-USKETCH4-UMBER-KING', handle: 'makimoo-king-bedding-set-4-piece-linen-feel-umber-sketch-king-mk-usketch4-umber-king', color: 'Umber Sketch', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'ISTRIPE4',
+    optionName: 'Size',
+    // 2026-12-03：Indigo Stripe 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-ISTRIPE4-INDIGO-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-seersucker-indigo-stripe-queen-mk-istripe4-indigo-queen', color: 'Indigo Stripe', size: '220 x 220 cm' },
+    { asin: 'MK-ISTRIPE4-INDIGO-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-seersucker-indigo-stripe-king-mk-istripe4-indigo-king', color: 'Indigo Stripe', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'SATFL4',
+    optionName: 'Size',
+    // 2026-12-03：Satin Floral 四件套（单色 × Queen/King，G 盘新图源，Coming Soon）
+    members: [
+    { asin: 'MK-SATFL4-SATIN-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-satin-floral-queen-mk-satfl4-satin-queen', color: 'Satin Floral', size: '220 x 220 cm' },
+    { asin: 'MK-SATFL4-SATIN-KING', handle: 'makimoo-king-bedding-set-4-piece-satin-floral-king-mk-satfl4-satin-king', color: 'Satin Floral', size: '260 x 220 cm' },
+    ],
+  },
+];
 
 const groupsByAsin = new Map<string, VariantGroup>();
 for (const g of VARIANT_GROUPS) {

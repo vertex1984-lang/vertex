@@ -2,7 +2,6 @@ import V2CarouselRow from '@/components/v2/V2CarouselRow';
 import V2WishCard from '@/components/v2/V2WishCard';
 import { PRODUCTS_DATA, enrichProductsWithShopifyData, MakimooProduct } from '@/data/products';
 import { NEXT_DROPS_WISHLIST, WishItem } from '@/data/next-drops';
-import { v2url } from '@/lib/v2paths';
 
 /**
  * V2NextDrops —— Drop 模式首页副本的「心愿解锁」区（2026-11-27，/drop-home 试验页专用）。
@@ -25,25 +24,15 @@ export default function V2NextDrops() {
         <div className="px-6 lg:px-10 flex items-end justify-between gap-4">
           <div>
             {/* 2026-11-28 用户定：删 "Help decide what we make next."，Next Drops 升为主标题；
-                副标 "when it hits its goal" → "when hit the goal" */}
+                2026-12-04 用户定：副标题改用 Top Wished 区文案（drop-home 的 Top Wished 区已移除，文案由本区继承） */}
             <h2 className="text-2xl lg:text-[32px] font-extrabold tracking-tight text-charcoal">
               Next Drops{' '}
               <span className="block lg:inline mt-1 lg:mt-0 text-lg lg:text-2xl font-semibold text-brand">
-                Wishlist a design — when hit the goal, we make the batch.
+                The most wanted designs right now — wishlist your favorite to unlock its batch.
               </span>
             </h2>
           </div>
-          <a
-            href={v2url('/next-drops/')}
-            className="group hidden lg:inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand"
-          >
-            <span className="border-b border-brand/40 pb-0.5 transition-colors group-hover:border-brand">
-              View all {picks.length}
-            </span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-hover:translate-x-1" aria-hidden>
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </a>
+          {/* View all 链接已移除（2026-12-04 用户定）；/next-drops/ 页面保留 */}
         </div>
         {/* 与 Drop 01 区同一滑动/定宽语言 */}
         <V2CarouselRow className="mt-8 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-6 lg:scroll-px-10 pb-2 px-6 lg:gap-6 lg:px-10 lg:pb-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
@@ -53,12 +42,6 @@ export default function V2NextDrops() {
             </div>
           ))}
         </V2CarouselRow>
-        {/* 移动端 View all 入口（桌面端在标题行右侧） */}
-        <p className="mt-4 px-6 lg:hidden">
-          <a href={v2url('/next-drops/')} className="text-xs font-semibold text-brand border-b border-brand/40 pb-0.5">
-            View all {picks.length} concepts →
-          </a>
-        </p>
       </div>
     </section>
   );

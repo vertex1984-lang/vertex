@@ -32,6 +32,12 @@ export interface PreorderConfig {
   reason: string;
   /** 已售数量（2026-11-26 首页进度条用；admin 发布时写入，缺省不渲染进度条） */
   claimed?: number;
+  /**
+   * 隐藏标记（2026-12-03 用户指令：bedding 除 Drop 01 四款外全站隐藏，非保留款预售配置同步隐藏）。
+   * 注意：这是本站手工标记，admin-preorder.json 顶部注明"手工勿改：下次发布会整体重写"——
+   * 运营后台重新发布会丢掉 hidden 字段，届时需重新标记（或恢复发布）。
+   */
+  hidden?: boolean;
 }
 
 import * as adminPreorderNs from './admin-preorder.json';
@@ -54,7 +60,9 @@ export const PREORDER_SALE_DEADLINE_LABEL = adminPreorderFile.sale?.deadlineLabe
 /** 横幅主文案 */
 export const PREORDER_BANNER_LINE = adminPreorderFile.sale?.bannerLine ?? 'Pre-Order Event · Up to 30% Off';
 
-export const PREORDER_CONFIGS: PreorderConfig[] = adminPreorderFile.configs ?? [];
+// 2026-12-03 用户指令：带 hidden 标记的配置只隐藏不删除（JSON 记录保留），此处统一过滤——
+// PREORDER_CONFIGS 是唯一出口，preorderOf / mergedPreorderGroups / mergedPreorderOf 全部走过滤后的数组。
+export const PREORDER_CONFIGS: PreorderConfig[] = (adminPreorderFile.configs ?? []).filter((c) => !c.hidden);
 
 /** 首发每款限量（2026-11-26 用户确认的运营承诺数字；进度条分母，改数字需同步 /pre-order 页文案） */
 export const PREORDER_LIMIT_PER_DROP = 50;
