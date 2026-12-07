@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { requestOtp, socialLogout, socialMe, verifyOtp, type SocialMe } from '@/lib/social';
+import { getPendingLikes, replayPendingLikes, requestOtp, socialLogout, socialMe, verifyOtp, type SocialMe } from '@/lib/social';
 import { v2url } from '@/lib/v2paths';
+import { resolveUrl } from '@/lib/paths';
 
 /**
  * /account 轻账号区 + 四模块（2026-11-30 第二期块 5，方案 §四「/account 页扩展」）：
@@ -24,9 +25,24 @@ export default function AccountSocialModules() {
   const [devCode, setDevCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  // 我点赞的场景（2026-12-07 完整版定稿：登录才计数；mine 列表 = /account 前台展示）
+  const [likedIds, setLikedIds] = useState<string[]>([]);
 
   useEffect(() => {
-    socialMe().then(setMe);
+    socialMe().then(async (m) => {
+      setMe(m);
+      if (m.loggedIn) {
+        // 登录后补记本地预点赞（完整版定稿口径）
+        await replayPendingLikes();
+        try {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_SOCIAL_API || '/api/social'}/like?mine=1`);
+          const j = (await res.json().catch(() => ({}))) as { ids?: string[] };
+          if (Array.isArray(j.ids)) setLikedIds(j.ids);
+        } catch {
+          // 静默：列表拉取失败不影响账户区
+        }
+      }
+    });
   }, []);
 
   async function send() {
@@ -60,6 +76,17 @@ export default function AccountSocialModules() {
     setStep('email');
     setCode('');
     setDevCode('');
+    // 登录成功即补记本地预点赞 + 拉点赞清单（完整版定稿口径）
+    const pendingBefore = getPendingLikes().length;
+    const remaining = await replayPendingLikes();
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_SOCIAL_API || '/api/social'}/like?mine=1`);
+      const j = (await res.json().catch(() => ({}))) as { ids?: string[] };
+      if (Array.isArray(j.ids)) setLikedIds(j.ids);
+    } catch {
+      // 静默
+    }
+    if (remaining < pendingBefore) setMsg(`已为你补记 ${pendingBefore - remaining} 条预点赞`);
   }
 
   async function logout() {
@@ -104,6 +131,26 @@ export default function AccountSocialModules() {
               <p className="mt-0.5 text-xs text-charcoal-light">Your reward codes and their terms.</p>
             </a>
           </div>
+          {/* 我点赞的场景（2026-12-07 完整版定稿：登录才计数，此处为前台展示位） */}
+          {likedIds.length > 0 && (
+            <div className="mt-3 rounded-xl border border-warm-gray bg-white p-3">
+              <p className="text-sm font-semibold text-charcoal">Liked scenes ♥ {likedIds.length}</p>
+              <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
+                {likedIds.slice(0, 12).map((id) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={id}
+                    src={resolveUrl(id)}
+                    alt="Liked scene"
+                    className="aspect-square w-full rounded-lg border border-warm-gray object-cover"
+                  />
+                ))}
+              </div>
+              {likedIds.length > 12 && (
+                <p className="mt-1.5 text-[11px] text-zinc-400">and {likedIds.length - 12} more…</p>
+              )}
+            </div>
+          )}
         </>
       ) : (
         <>

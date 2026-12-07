@@ -70,3 +70,52 @@ export async function socialLogout(): Promise<void> {
     // 静默：cookie 清理失败无碍（30 天自动过期兜底）
   }
 }
+
+/* ============================================================================
+ * 点赞本地预点（2026-12-07 完整版定稿：登录才计数 + 未登录本地预点 + 登录后补记）。
+ * localStorage key = mk-social-pending-likes（imageId 数组）；登录后 replay 逐条补记。
+ * ========================================================================== */
+
+const PENDING_LIKES_KEY = 'mk-social-pending-likes';
+
+export function getPendingLikes(): string[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PENDING_LIKES_KEY) || '[]') as unknown;
+    return Array.isArray(raw) ? raw.map(String).slice(0, 100) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addPendingLike(imageId: string): void {
+  const ids = getPendingLikes();
+  if (!ids.includes(imageId)) ids.push(imageId);
+  localStorage.setItem(PENDING_LIKES_KEY, JSON.stringify(ids.slice(-100)));
+}
+
+export function removePendingLike(imageId: string): void {
+  localStorage.setItem(PENDING_LIKES_KEY, JSON.stringify(getPendingLikes().filter((i) => i !== imageId)));
+}
+
+/** 登录后补记：逐条 POST 待补点赞，成功的从队列移除；返回仍待补数量 */
+export async function replayPendingLikes(): Promise<number> {
+  const pending = getPendingLikes();
+  if (pending.length === 0) return 0;
+  const remaining: string[] = [];
+  for (const imageId of pending) {
+    try {
+      const res = await fetch(`${SOCIAL_API}/like`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageId }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean };
+      if (json.ok === true) continue; // 补记成功（已赞过也算成功幂等，跳过）
+    } catch {
+      // 网络失败保留待重试
+    }
+    remaining.push(imageId);
+  }
+  localStorage.setItem(PENDING_LIKES_KEY, JSON.stringify(remaining));
+  return remaining.length;
+}
