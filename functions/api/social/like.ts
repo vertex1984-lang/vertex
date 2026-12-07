@@ -7,8 +7,10 @@
  *
  * GET  ?ids=a,b,c          → { ok, counts:{id:n}, liked:{id:true}, degraded? }（liked 仅登录会话返回）
  * GET  ?mine=1             → { ok, ids:[...] }（当前登录账号赞过的 imageId 列表，/account 展示用）
- * POST { imageId }         → 登录：重复点赞=取消（计数-1）；未登录 → 401 { error:'Sign in to like' }
+ * POST { imageId, mode? }  → 登录：重复点赞=取消（计数-1）；未登录 → 401 { error:'Sign in to like' }
  *                            （401 前顺带记游客匿名点击；SOCIAL_KV 缺失 → 友好降级，绝不 500）
+ *                            mode='replay'：补记语义（跨设备幂等）——已赞=直接成功返回（不 toggle 取消），
+ *                            修复 P2 盲点：A 设备补记后 B 设备残留队列 replay 会误取消
  */
 import { corsJson, corsPreflight } from '../_cors';
 import { verifySessionCookie, type SocialEnv } from './_shared';
@@ -61,8 +63,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 };
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  const body = (await request.json().catch(() => null)) as { imageId?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { imageId?: unknown; mode?: unknown } | null;
   const imageId = String(body?.imageId || '').trim().slice(0, 200);
+  const replay = body?.mode === 'replay';
   if (!imageId) return corsJson({ ok: false, error: 'Missing imageId' }, { status: 400 });
   if (!env.SOCIAL_KV) return corsJson({ ok: false, error: 'Coming soon — this feature is being set up' }, { status: 200 });
 
@@ -83,6 +86,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const likeKey = `like:${imageId}:${session.uid}`;
   const existing = await env.SOCIAL_KV.get(likeKey);
   if (existing) {
+    // replay 语义：已赞 = 幂等成功（不 toggle 取消，修跨设备残留队列误取消盲点）
+    if (replay) return corsJson({ ok: true, liked: true, count: await readCount(env.SOCIAL_KV, imageId), replayed: true });
     await env.SOCIAL_KV.delete(likeKey);
     await writeCount(env.SOCIAL_KV, imageId, (await readCount(env.SOCIAL_KV, imageId)) - 1);
     return corsJson({ ok: true, liked: false, count: await readCount(env.SOCIAL_KV, imageId) });
