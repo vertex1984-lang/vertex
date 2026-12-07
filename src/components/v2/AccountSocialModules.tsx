@@ -154,16 +154,18 @@ export default function AccountSocialModules() {
               )}
             </p>
           )}
-          {/* Google 一键登录（2026-12-02 OAuth 批次）：按钮恒渲染；服务端凭证未配置时
-              点击落到友好提示页「登录功能配置中」（留空降级铁律，绝不 500）。
-              OAuth 服务 = makimoo-admin（NEXT_PUBLIC_OAUTH_BASE 可覆写；本地默认 localhost:3000）。 */}
+          {/* Google 登录（2026-12-07 方案变更：改用 Shopify 原生社交登录，弃自建 OAuth）——
+              链接 = 新版 customer accounts 标准登录入口（主域名 /customer_authentication/login，
+              return_to 带回当前页）；Google 等社交登录方式由领导在 Shopify 后台
+              Customer accounts → Sign-in options 连接（Google Cloud OAuth 注册走 Shopify Connect 流程）。
+              链接恒渲染，无 secret、无服务端依赖。 */}
           <div className="mt-3 flex items-center gap-3">
             <div className="h-px flex-1 bg-warm-gray" />
             <span className="text-[11px] uppercase tracking-wide text-charcoal-light">or</span>
             <div className="h-px flex-1 bg-warm-gray" />
           </div>
           <a
-            href={`${oauthBase()}/api/auth/oauth/google/start?returnTo=${encodeURIComponent(location.pathname)}`}
+            href={`https://shop.makimoohome.com/customer_authentication/login?return_to=${encodeURIComponent(typeof location !== 'undefined' ? (location.pathname + location.search) : '/account')}`}
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-warm-gray bg-white px-4 py-2 text-sm font-semibold text-charcoal transition hover:border-brand/50 hover:text-brand"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
@@ -178,14 +180,4 @@ export default function AccountSocialModules() {
       )}
     </section>
   );
-}
-
-/** OAuth 服务基址：NEXT_PUBLIC_OAUTH_BASE 优先；本地（localhost/127.0.0.1）默认 admin dev :3000，线上默认 makimoo-admin 子域（正式域名以 lead 确认为准） */
-function oauthBase(): string {
-  const env = process.env.NEXT_PUBLIC_OAUTH_BASE;
-  if (env) return env.replace(/\/$/, '');
-  if (typeof window !== 'undefined' && /localhost|127\.0\.0\.1/.test(window.location.host)) {
-    return 'http://localhost:3000';
-  }
-  return 'https://makimoo-admin.makimoohome.com';
 }
