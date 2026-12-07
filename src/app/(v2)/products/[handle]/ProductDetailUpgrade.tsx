@@ -28,6 +28,7 @@ import NotifyMe from '@/components/v2/NotifyMe';
 import PdpFavoriteButton from '@/components/v2/PdpFavoriteButton';
 import PayIcons from '@/components/v2/PayIcons';
 import PreorderBox from '@/components/v2/PreorderBox';
+import V2GroupBuyInvite from '@/components/v2/V2GroupBuyInvite';
 import { preorderOf } from '@/data/preorder';
 import StarDisplay from '@/components/v2/StarDisplay';
 import PdpStoryBlocks from '@/components/v2/PdpStoryBlocks';
@@ -807,6 +808,8 @@ export default function ProductDetailUpgrade({ handle, colorVariants = [], sizeV
             )}
             {/* 支付方式信任图标条（批次 5 T2：S2 购买区退款行下方，config 驱动 payments.ts） */}
             {preorder && sellable && <PayIcons className="mb-4" />}
+            {/* 拼单营案 B（第二期块 4）：drop（预售）商品页"邀请 N 人买同款双方得券" */}
+            {preorder && sellable && <V2GroupBuyInvite productUrl={`/products/${product.handle}/`} />}
             {/* 展示层 / Coming Soon：购买按钮换「到货通知」订阅（上线方案 1.1——不留无解释的灰色按钮）。
                 Amazon 外链/本地购物车兜底已随分层下线（技术清单 1.2 边界 1/2：S1 下不得出现可加购/外流入口）。
                 订阅框旁 = PDP 收藏按钮（批次 5 任务 3：S1 款挂点） */}
