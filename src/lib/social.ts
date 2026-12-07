@@ -104,10 +104,11 @@ export async function replayPendingLikes(): Promise<number> {
   const remaining: string[] = [];
   for (const imageId of pending) {
     try {
+      // mode=replay：服务端已赞时幂等成功出队（不 toggle 取消——跨设备防误取消，2026-12-07 P2 修复）
       const res = await fetch(`${SOCIAL_API}/like`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageId }),
+        body: JSON.stringify({ imageId, mode: 'replay' }),
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean };
       if (json.ok === true) continue; // 补记成功（已赞过也算成功幂等，跳过）
