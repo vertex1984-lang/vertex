@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import V2CarouselRow from './V2CarouselRow';
 import V2ImageHotspots from './V2ImageHotspots';
 import V2LikeHeart, { toggleLike, useLikeCounts } from './V2LikeHeart';
+import { addPendingLike, getPendingLikes, replayPendingLikes, removePendingLike, socialMe } from '@/lib/social';
 import { v2url } from '@/lib/v2paths';
 import type { BeforeAfterHotspot } from './hotspots';
 
@@ -32,16 +33,57 @@ export default function V2InspirationRoomRow({
   /** 首个分区：与 Inspiration 主标题的间距收紧（2026-11-28 用户定），分区间距不变 */
   tight?: boolean;
 }) {
-  // 点赞（第二期块 2）：imageId = 场景图路径；行级批量拉计数，卡片右下角心形
+  // 点赞（2026-12-07 完整版定稿：登录才计数）：imageId = 场景图路径；行级批量拉计数，卡片右下角心形。
+  // 未登录 → 本地预点（localStorage，登录后 replayPendingLikes 自动补记）
   const imageIds = cards.map((c) => c.image);
   const hookCounts = useLikeCounts(imageIds);
   const [local, setLocal] = useState<{ counts: Record<string, number>; liked: Record<string, boolean> }>({ counts: {}, liked: {} });
+  const [preLiked, setPreLiked] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(getPendingLikes().map((id) => [id, true]))
+  );
+  const [loggedIn, setLoggedIn] = useState(false);
   // 批量拉取为基线，本地 toggle 结果优先（覆盖）
   const merged = { ...hookCounts.counts, ...local.counts };
-  const mergedLiked = { ...hookCounts.liked, ...local.liked };
+  const mergedLiked = { ...hookCounts.liked, ...local.liked, ...preLiked };
   const [hint, setHint] = useState('');
+  const [hintLink, setHintLink] = useState(false);
+
+  // 登录态检测 + 登录后补记待预点赞
+  useEffect(() => {
+    let alive = true;
+    socialMe().then(async (me) => {
+      if (!alive) return;
+      if (me.loggedIn) {
+        setLoggedIn(true);
+        const remaining = await replayPendingLikes();
+        if (remaining < getPendingLikes().length || remaining === 0) {
+          // 有补记发生：批量计数会滞后一次刷新（下次进页自动对齐），本地立即把预点转正
+          setPreLiked((prev) => {
+            const next: Record<string, boolean> = {};
+            for (const id of getPendingLikes()) next[id] = true;
+            return next;
+          });
+        }
+      }
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleToggle(imageId: string) {
+    // 未登录：本地预点/取消（登录后自动补记），不请求服务端
+    if (!loggedIn) {
+      const nowLiked = !preLiked[imageId];
+      setPreLiked((s) => ({ ...s, [imageId]: nowLiked }));
+      if (nowLiked) addPendingLike(imageId);
+      else removePendingLike(imageId);
+      setHint(nowLiked ? '已预点，登录后自动计入' : '已取消预点');
+      setHintLink(nowLiked);
+      setTimeout(() => setHint(''), 2600);
+      return;
+    }
     const r = await toggleLike(imageId);
     if (r.ok) {
       setLocal((s) => ({
@@ -50,6 +92,7 @@ export default function V2InspirationRoomRow({
       }));
     } else {
       setHint(r.error);
+      setHintLink(r.needLogin === true);
       setTimeout(() => setHint(''), 2600);
     }
   }
@@ -85,7 +128,7 @@ export default function V2InspirationRoomRow({
       {hint && (
         <div className="sticky top-2 z-30 mx-auto w-fit rounded-lg bg-charcoal/90 px-4 py-1.5 text-xs text-white shadow-lg">
           {hint}
-          {hint.includes('登录') && (
+          {hintLink && (
             <a href="/account" className="ml-2 font-semibold text-brand underline underline-offset-2">
               去登录
             </a>
@@ -107,7 +150,7 @@ export default function V2InspirationRoomRow({
               />
               <V2LikeHeart
                 imageId={c.image}
-                count={merged[c.image] || 0}
+                count={(merged[c.image] || 0) + (preLiked[c.image] && !mergedLiked[c.image] ? 1 : 0)}
                 liked={mergedLiked[c.image] === true}
                 onToggle={handleToggle}
               />

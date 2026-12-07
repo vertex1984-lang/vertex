@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Inspiration 图卡点赞（第二期块 2，方案 §3.1）。
- * imageId 口径 = 场景图路径（静态稳定）；登录点赞/取消 = POST /api/social/like（toggle）；
- * 未登录点击 → 401 → 行级轻提示「登录后有效」+ /account 登录引导（复用收藏漏斗转化口径）；
+ * Inspiration 图卡点赞（2026-12-07 完整版定稿：登录才计数）。
+ * 未登录点击 → 本地预点（localStorage mk-social-pending-likes，心形即亮 +1 预览）
+ * + 行级轻提示「登录后计入」（/account 登录引导）；登录后 replayPendingLikes() 自动补记。
  * 服务端降级（SOCIAL_KV 缺失）时提示「功能配置中」，心形照常渲染不阻塞页面。
  */
 
