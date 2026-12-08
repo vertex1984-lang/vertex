@@ -4,14 +4,24 @@ import { formatPrice } from '@/lib/currency';
 import { v2url } from '@/lib/v2paths';
 import { useCustomer } from '@/lib/use-customer';
 import { OrderRow, fulfillmentLabel, orderDate, financialBadge } from '@/components/v2/AccountOrderBits';
+import AccountGuard from '@/components/v2/AccountGuard';
 
 /**
  * /account/orders（批次 2）：无 ?id= → 列表（近 10 单）；?id= → 详情
  * （静态导出无法做 [id] 动态路由——订单 id 运行时才存在、无法 generateStaticParams，
  * 故用 query 传参，与任务书七"冲突时以本文件为准"精神一致，已记录）。
  * 详情页含追踪入口：Track this order → /orders/track/?order=<订单号>（预填，B1）。
+ * 守卫 2026-12-08 从 account/layout 下沉：本子页需 Shopify 顾客态，游客 → /login。
  */
 export default function AccountOrdersPage() {
+  return (
+    <AccountGuard>
+      <AccountOrdersInner />
+    </AccountGuard>
+  );
+}
+
+function AccountOrdersInner() {
   const { profile, loading } = useCustomer();
 
   const orderId = typeof window !== 'undefined'

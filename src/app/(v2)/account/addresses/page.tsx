@@ -11,10 +11,12 @@ import {
   type AddressInput,
 } from '@/lib/customer';
 import { useCustomer } from '@/lib/use-customer';
+import AccountGuard from '@/components/v2/AccountGuard';
 
 /**
  * /account/addresses（批次 2 B2）：列表 + 新增/编辑 + 删除 + 设默认。
  * 表单字段按 Shopify MailingAddress 模型；国家演示版默认 US 可改。
+ * 守卫 2026-12-08 从 account/layout 下沉：本子页需 Shopify 顾客态，游客 → /login。
  */
 const EMPTY: AddressInput = {
   firstName: '', lastName: '', company: '', address1: '', address2: '',
@@ -25,6 +27,14 @@ const input = 'w-full h-10 px-3 rounded-lg border border-warm-gray bg-white text
 const label = 'mb-1 block text-[11px] font-semibold uppercase tracking-wide text-charcoal-light';
 
 export default function AccountAddressesPage() {
+  return (
+    <AccountGuard>
+      <AccountAddressesInner />
+    </AccountGuard>
+  );
+}
+
+function AccountAddressesInner() {
   const { profile, loading, refresh } = useCustomer();
   const [editing, setEditing] = useState<CustomerAddress | 'new' | null>(null);
   const [form, setForm] = useState<AddressInput>(EMPTY);

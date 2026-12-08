@@ -14,7 +14,8 @@ import { OrderRow } from '@/components/v2/AccountOrderBits';
  * order-status.json 的订单才渲染，无命中零噪音）+ 最近订单卡 + 闸门 A 待接入占位。
  */
 export default function AccountOverviewPage() {
-  const { profile, loading, error } = useCustomer();
+  // 游客不踢 /login（2026-12-08）：无 Shopify 顾客态也留在本页用轻账号区（第二期块 5 口径）
+  const { profile, loading, error } = useCustomer({ redirectOnFail: false });
   // 预售进度（任务 4）：null = 匹配中（不渲染区块）
   const [preorders, setPreorders] = useState<TrackedOrder[] | null>(null);
   // My Rewards 摘要（2026-11-21 登录激励批次 T2）：null = 加载中（不渲染）

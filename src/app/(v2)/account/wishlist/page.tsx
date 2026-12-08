@@ -6,13 +6,23 @@ import { v2url } from '@/lib/v2paths';
 import { pruneFavorites, syncFavoritesWithCloud } from '@/lib/favorites';
 import { PRODUCTS_DATA, enrichProductsWithShopifyData, MakimooProduct } from '@/data/products';
 import { useCustomer } from '@/lib/use-customer';
+import AccountGuard from '@/components/v2/AccountGuard';
 
 /**
  * /account/wishlist（批次 2 B4）：登录态心愿单 = 本地 localStorage 与云端（admin
  * /api/wishlist，按 customerId）「拉取合并 → 本地 → 覆盖回写」后的并集视图。
  * 渲染口径与游客 /favorites/ 页一致（ProductCard 网格，爱心点击即移除并双向同步）。
+ * 守卫 2026-12-08 从 account/layout 下沉：本子页需 Shopify 顾客态，游客 → /login。
  */
 export default function AccountWishlistPage() {
+  return (
+    <AccountGuard>
+      <AccountWishlistInner />
+    </AccountGuard>
+  );
+}
+
+function AccountWishlistInner() {
   const { profile, loading } = useCustomer();
   const [products, setProducts] = useState<MakimooProduct[] | null>(null);
   const [syncMsg, setSyncMsg] = useState('');
