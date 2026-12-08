@@ -122,6 +122,25 @@ const COLOR_LABELS: Record<string, string> = {
   USKETCH4: 'Umber Sketch',
   ISTRIPE4: 'Indigo Stripe',
   SATFL4: 'Satin Floral',
+  // 2026-12-06：布料图2 批次 18 组新品（mk- 前缀，family key 第二段 = 组 id；LILAC 裸码撞 bedset4-lilac，改 SLILAC）
+  MIDGY4: 'Mid Grey',
+  KHAKI4: 'Khaki',
+  LILAC4: 'Soft Lilac',
+  LGREEN4: 'Light Green',
+  BLUSHP4: 'Blush Pink',
+  PINGH4: 'Pink Gingham',
+  CPLAID4: 'Camel Plaid',
+  YNPLAID4: 'Yellow Navy Plaid',
+  JGREY4: 'Mid Grey',
+  JOLIV4: 'Olive Gold',
+  JGRN4: 'Light Green',
+  JYEL4: 'Pale Yellow',
+  JVIO4: 'Violet',
+  JROSE4: 'Rose Red',
+  JPINK4: 'Pink',
+  JBLUG4: 'Blue Grey',
+  JAPRI4: 'Apricot',
+  JCAMEL4: 'Camel',
 };
 
 export interface SetFamily {
@@ -234,6 +253,25 @@ export function classifySet(asin: string): SetKind | null {
   if (a.startsWith('mk-usketch4-')) return 'four'; // Umber Sketch
   if (a.startsWith('mk-istripe4-')) return 'four'; // Indigo Stripe
   if (a.startsWith('mk-satfl4-')) return 'four'; // Satin Floral
+  // 2026-12-06 用户定：布料图2 批次 18 组新品四件套（各 Queen/King），归 four
+  if (a.startsWith('mk-midgy4-')) return 'four'; // Mid Grey
+  if (a.startsWith('mk-khaki4-')) return 'four'; // Khaki
+  if (a.startsWith('mk-lilac4-')) return 'four'; // Soft Lilac
+  if (a.startsWith('mk-lgreen4-')) return 'four'; // Light Green
+  if (a.startsWith('mk-blushp4-')) return 'four'; // Blush Pink
+  if (a.startsWith('mk-pingh4-')) return 'four'; // Pink Gingham
+  if (a.startsWith('mk-cplaid4-')) return 'four'; // Camel Plaid
+  if (a.startsWith('mk-ynplaid4-')) return 'four'; // Yellow Navy Plaid
+  if (a.startsWith('mk-jgrey4-')) return 'four'; // Mid Grey
+  if (a.startsWith('mk-joliv4-')) return 'four'; // Olive Gold
+  if (a.startsWith('mk-jgrn4-')) return 'four'; // Light Green
+  if (a.startsWith('mk-jyel4-')) return 'four'; // Pale Yellow
+  if (a.startsWith('mk-jvio4-')) return 'four'; // Violet
+  if (a.startsWith('mk-jrose4-')) return 'four'; // Rose Red
+  if (a.startsWith('mk-jpink4-')) return 'four'; // Pink
+  if (a.startsWith('mk-jblug4-')) return 'four'; // Blue Grey
+  if (a.startsWith('mk-japri4-')) return 'four'; // Apricot
+  if (a.startsWith('mk-jcamel4-')) return 'four'; // Camel
   // 2026-10-26 用户定：三个预留类型前缀（暂无产品；与 duvset- 等既有前缀互不前缀冲突）
   if (a.startsWith('sheetset-')) return 'sheetset';
   if (a.startsWith('duvetset-')) return 'duvetset';

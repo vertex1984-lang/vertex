@@ -80,6 +80,16 @@ export const BEDDING_FABRICS: BeddingFabric[] = [
     heroImage: '/images/fabric-guide/fabric-cotton-blend.webp',
   },
   // /bedding/satin/ 2026-10-23 随 Satin 床品全站移除下线（用户定：24 款 ice silk 缎面床品 PDP 404）
+  {
+    // 2026-12-06 用户定：100% Cotton（纯棉）新面料线（布料图2 格纹 3 组 × Queen/King，Coming Soon）
+    // hero 图裁自 2驼棕白大格纹主图格纹区域（scripts/add-buliaotu2-newproducts.js 生成）
+    slug: 'cotton',
+    material: '100% Cotton',
+    desc: 'Natural. Breathable. Kind to skin.',
+    story:
+      'Pure cotton, nothing else — naturally breathable and gentle against the skin. It wicks away night moisture, stays comfortable in every season, and softens with every wash.',
+    heroImage: '/images/fabric-guide/fabric-cotton.webp',
+  },
 ];
 
 export function fabricBySlug(slug: string): BeddingFabric | undefined {

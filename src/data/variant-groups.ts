@@ -3454,6 +3454,169 @@ export const VARIANT_GROUPS: VariantGroup[] = [
     { asin: 'MK-SATFL4-SATIN-KING', handle: 'makimoo-king-bedding-set-4-piece-satin-floral-king-mk-satfl4-satin-king', color: 'Satin Floral', size: '260 x 220 cm' },
     ],
   },
+
+  {
+    id: 'MIDGY4',
+    optionName: 'Size',
+    // 2026-12-06：Mid Grey 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-MIDGY4-MIDGY-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-mid-grey-queen-mk-midgy4-midgy-queen', color: 'Mid Grey', size: '220 x 220 cm' },
+    { asin: 'MK-MIDGY4-MIDGY-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-mid-grey-king-mk-midgy4-midgy-king', color: 'Mid Grey', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'KHAKI4',
+    optionName: 'Size',
+    // 2026-12-06：Khaki 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-KHAKI4-KHAKI-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-khaki-queen-mk-khaki4-khaki-queen', color: 'Khaki', size: '220 x 220 cm' },
+    { asin: 'MK-KHAKI4-KHAKI-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-khaki-king-mk-khaki4-khaki-king', color: 'Khaki', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'LILAC4',
+    optionName: 'Size',
+    // 2026-12-06：Soft Lilac 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-LILAC4-SLILAC-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-soft-lilac-queen-mk-lilac4-slilac-queen', color: 'Soft Lilac', size: '220 x 220 cm' },
+    { asin: 'MK-LILAC4-SLILAC-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-soft-lilac-king-mk-lilac4-slilac-king', color: 'Soft Lilac', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'LGREEN4',
+    optionName: 'Size',
+    // 2026-12-06：Light Green 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-LGREEN4-LGREEN-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-light-green-queen-mk-lgreen4-lgreen-queen', color: 'Light Green', size: '220 x 220 cm' },
+    { asin: 'MK-LGREEN4-LGREEN-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-light-green-king-mk-lgreen4-lgreen-king', color: 'Light Green', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'BLUSHP4',
+    optionName: 'Size',
+    // 2026-12-06：Blush Pink 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-BLUSHP4-BLUSHP-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-blush-pink-queen-mk-blushp4-blushp-queen', color: 'Blush Pink', size: '220 x 220 cm' },
+    { asin: 'MK-BLUSHP4-BLUSHP-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-blush-pink-king-mk-blushp4-blushp-king', color: 'Blush Pink', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'PINGH4',
+    optionName: 'Size',
+    // 2026-12-06：Pink Gingham 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-PINGH4-PINGH-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-pink-gingham-queen-mk-pingh4-pingh-queen', color: 'Pink Gingham', size: '220 x 220 cm' },
+    { asin: 'MK-PINGH4-PINGH-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-pink-gingham-king-mk-pingh4-pingh-king', color: 'Pink Gingham', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'CPLAID4',
+    optionName: 'Size',
+    // 2026-12-06：Camel Plaid 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-CPLAID4-CPLAID-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-camel-plaid-queen-mk-cplaid4-cplaid-queen', color: 'Camel Plaid', size: '220 x 220 cm' },
+    { asin: 'MK-CPLAID4-CPLAID-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-camel-plaid-king-mk-cplaid4-cplaid-king', color: 'Camel Plaid', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'YNPLAID4',
+    optionName: 'Size',
+    // 2026-12-06：Yellow Navy Plaid 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-YNPLAID4-YNPLAID-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-yellow-navy-plaid-queen-mk-ynplaid4-ynplaid-queen', color: 'Yellow Navy Plaid', size: '220 x 220 cm' },
+    { asin: 'MK-YNPLAID4-YNPLAID-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-yellow-navy-plaid-king-mk-ynplaid4-ynplaid-king', color: 'Yellow Navy Plaid', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'JGREY4',
+    optionName: 'Size',
+    // 2026-12-06：Mid Grey 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-JGREY4-JGREY-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-mid-grey-queen-mk-jgrey4-jgrey-queen', color: 'Mid Grey', size: '220 x 220 cm' },
+    { asin: 'MK-JGREY4-JGREY-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-jacquard-mid-grey-king-mk-jgrey4-jgrey-king', color: 'Mid Grey', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'JOLIV4',
+    optionName: 'Size',
+    // 2026-12-06：Olive Gold 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-JOLIV4-JOLIV-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-olive-gold-queen-mk-joliv4-joliv-queen', color: 'Olive Gold', size: '220 x 220 cm' },
+    { asin: 'MK-JOLIV4-JOLIV-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-jacquard-olive-gold-king-mk-joliv4-joliv-king', color: 'Olive Gold', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'JGRN4',
+    optionName: 'Size',
+    // 2026-12-06：Light Green 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-JGRN4-JGRN-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-light-green-queen-mk-jgrn4-jgrn-queen', color: 'Light Green', size: '220 x 220 cm' },
+    { asin: 'MK-JGRN4-JGRN-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-jacquard-light-green-king-mk-jgrn4-jgrn-king', color: 'Light Green', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'JYEL4',
+    optionName: 'Size',
+    // 2026-12-06：Pale Yellow 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-JYEL4-JYEL-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-pale-yellow-queen-mk-jyel4-jyel-queen', color: 'Pale Yellow', size: '220 x 220 cm' },
+    { asin: 'MK-JYEL4-JYEL-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-jacquard-pale-yellow-king-mk-jyel4-jyel-king', color: 'Pale Yellow', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'JVIO4',
+    optionName: 'Size',
+    // 2026-12-06：Violet 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-JVIO4-JVIO-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-violet-queen-mk-jvio4-jvio-queen', color: 'Violet', size: '220 x 220 cm' },
+    { asin: 'MK-JVIO4-JVIO-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-jacquard-violet-king-mk-jvio4-jvio-king', color: 'Violet', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'JROSE4',
+    optionName: 'Size',
+    // 2026-12-06：Rose Red 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-JROSE4-JROSE-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-rose-red-queen-mk-jrose4-jrose-queen', color: 'Rose Red', size: '220 x 220 cm' },
+    { asin: 'MK-JROSE4-JROSE-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-jacquard-rose-red-king-mk-jrose4-jrose-king', color: 'Rose Red', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'JPINK4',
+    optionName: 'Size',
+    // 2026-12-06：Pink 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-JPINK4-JPINK-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-pink-queen-mk-jpink4-jpink-queen', color: 'Pink', size: '220 x 220 cm' },
+    { asin: 'MK-JPINK4-JPINK-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-jacquard-pink-king-mk-jpink4-jpink-king', color: 'Pink', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'JBLUG4',
+    optionName: 'Size',
+    // 2026-12-06：Blue Grey 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-JBLUG4-JBLUG-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-blue-grey-queen-mk-jblug4-jblug-queen', color: 'Blue Grey', size: '220 x 220 cm' },
+    { asin: 'MK-JBLUG4-JBLUG-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-jacquard-blue-grey-king-mk-jblug4-jblug-king', color: 'Blue Grey', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'JAPRI4',
+    optionName: 'Size',
+    // 2026-12-06：Apricot 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-JAPRI4-JAPRI-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-apricot-queen-mk-japri4-japri-queen', color: 'Apricot', size: '220 x 220 cm' },
+    { asin: 'MK-JAPRI4-JAPRI-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-jacquard-apricot-king-mk-japri4-japri-king', color: 'Apricot', size: '260 x 220 cm' },
+    ],
+  },
+  {
+    id: 'JCAMEL4',
+    optionName: 'Size',
+    // 2026-12-06：Camel 四件套（单色 × Queen/King，G:\布料图2 源，Coming Soon）
+    members: [
+    { asin: 'MK-JCAMEL4-JCAMEL-QUEEN', handle: 'makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-camel-queen-mk-jcamel4-jcamel-queen', color: 'Camel', size: '220 x 220 cm' },
+    { asin: 'MK-JCAMEL4-JCAMEL-KING', handle: 'makimoo-king-bedding-set-4-piece-cotton-feel-jacquard-camel-king-mk-jcamel4-jcamel-king', color: 'Camel', size: '260 x 220 cm' },
+    ],
+  },
 ];
 
 const groupsByAsin = new Map<string, VariantGroup>();
