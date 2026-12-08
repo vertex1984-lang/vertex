@@ -1,0 +1,101 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+/**
+ * Inspiration 图卡点赞（第二期块 2，方案 §3.1）。
+ * imageId 口径 = 场景图路径（静态稳定）；登录点赞/取消 = POST /api/social/like（toggle）；
+ * 未登录点击 → 401 → 行级轻提示「登录后有效」+ /account 登录引导（复用收藏漏斗转化口径）；
+ * 服务端降级（SOCIAL_KV 缺失）时提示「功能配置中」，心形照常渲染不阻塞页面。
+ */
+
+const SOCIAL_API = process.env.NEXT_PUBLIC_SOCIAL_API || '/api/social';
+
+export interface LikeState {
+  counts: Record<string, number>;
+  liked: Record<string, boolean>;
+}
+
+/** 行级批量拉计数（一次 GET 带全部 imageId，避免逐卡请求） */
+export function useLikeCounts(ids: string[]): LikeState {
+  const [state, setState] = useState<LikeState>({ counts: {}, liked: {} });
+  const key = ids.join('|');
+  useEffect(() => {
+    if (!key) return;
+    let alive = true;
+    fetch(`${SOCIAL_API}/like?ids=${encodeURIComponent(key)}`)
+      .then((r) => r.json())
+      .then((j) => {
+        if (alive && j?.ok && j.counts) setState({ counts: j.counts, liked: j.liked || {} });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [key]);
+  return state;
+}
+
+export type LikeToggleResult = { ok: true; liked: boolean; count: number } | { ok: false; error: string; needLogin?: boolean };
+
+export async function toggleLike(imageId: string): Promise<LikeToggleResult> {
+  try {
+    const res = await fetch(`${SOCIAL_API}/like`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageId }),
+    });
+    const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; liked?: boolean; count?: number; needLogin?: boolean };
+    if (!res.ok || json.ok !== true) {
+      return { ok: false, error: String(json.error || '操作失败，请稍后再试'), needLogin: json.needLogin === true };
+    }
+    return { ok: true, liked: json.liked === true, count: Number(json.count || 0) };
+  } catch {
+    return { ok: false, error: '网络异常，请稍后再试' };
+  }
+}
+
+/** 图卡右下角心形（纯展示，点击回调由父行统一处理提示/状态） */
+export default function V2LikeHeart({
+  imageId,
+  count,
+  liked,
+  onToggle,
+}: {
+  imageId: string;
+  count: number;
+  liked: boolean;
+  onToggle: (imageId: string) => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={liked ? '取消点赞' : '点赞'}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onToggle(imageId);
+      }}
+      className={`absolute bottom-3 right-3 z-20 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold backdrop-blur transition ${
+        liked
+          ? 'border-brand bg-white/90 text-brand'
+          : 'border-white/70 bg-white/70 text-charcoal hover:border-brand/60 hover:text-brand'
+      }`}
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill={liked ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 1 0-7.78z" />
+      </svg>
+      {count > 0 ? count : ''}
+    </button>
+  );
+}

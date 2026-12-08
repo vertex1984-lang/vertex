@@ -6,6 +6,7 @@ import { useCustomer } from '@/lib/use-customer';
 import { orderEmailHash, type TrackedOrder } from '@/lib/track';
 import { fetchMyCoupons, type MyCoupon } from '@/lib/rewards';
 import AccountPreorderCard from '@/components/v2/AccountPreorderCard';
+import AccountSocialModules from '@/components/v2/AccountSocialModules';
 import { OrderRow } from '@/components/v2/AccountOrderBits';
 
 /**
@@ -46,12 +47,29 @@ export default function AccountOverviewPage() {
     return () => { cancelled = true; };
   }, [profile]);
 
-  if (loading || !profile) {
+  if (loading) {
     return (
       <div className="animate-pulse space-y-4">
         <div className="h-6 bg-warm-gray rounded w-1/2" />
         <div className="h-28 bg-warm-gray rounded-2xl" />
         <div className="h-28 bg-warm-gray rounded-2xl" />
+      </div>
+    );
+  }
+
+  // 未登录 Shopify 顾客（2026-11-30 第二期块 5）：不再空转骨架——轻账号区照常可用（magic link 登录/心愿/券包入口）
+  if (!profile) {
+    return (
+      <div className="space-y-8">
+        <AccountSocialModules />
+        <section>
+          <div className="rounded-2xl border border-dashed border-warm-gray bg-cream/60 p-4 opacity-80">
+            <p className="text-sm font-semibold text-charcoal-light">Shopify customer area</p>
+            <p className="mt-0.5 text-xs text-charcoal-light">
+              Sign in with your shop account to see pre-orders and recent orders here.
+            </p>
+          </div>
+        </section>
       </div>
     );
   }
@@ -62,6 +80,9 @@ export default function AccountOverviewPage() {
   return (
     <div className="space-y-8">
       {error && <p className="text-sm text-red-600">{error}</p>}
+
+      {/* 轻账号区 + 四模块（第二期块 5）：未登录 Shopify 顾客也可用 magic link 登录 */}
+      <AccountSocialModules />
 
       <section>
         <h2 className="text-lg lg:text-2xl font-extrabold text-charcoal">
