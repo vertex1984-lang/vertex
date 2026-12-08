@@ -12,6 +12,9 @@ import { v2url } from '@/lib/v2paths';
  * 降级口径：SOCIAL_KV 等未配置时接口返回「功能配置中」，展示友好文案，不报错。
  */
 
+/** Google OAuth 按钮开关（2026-12-08 用户定）：OAuth 目标域名未就绪，暂时隐藏；协作者确认正式域名后改 true 放开 */
+const SHOW_GOOGLE_OAUTH = false;
+
 export default function AccountSocialModules() {
   const [me, setMe] = useState<SocialMe | null>(null); // null = 检测中
   // 登录表单状态
@@ -156,24 +159,30 @@ export default function AccountSocialModules() {
           )}
           {/* Google 一键登录（2026-12-02 OAuth 批次）：按钮恒渲染；服务端凭证未配置时
               点击落到友好提示页「登录功能配置中」（留空降级铁律，绝不 500）。
-              OAuth 服务 = makimoo-admin（NEXT_PUBLIC_OAUTH_BASE 可覆写；本地默认 localhost:3000）。 */}
-          <div className="mt-3 flex items-center gap-3">
-            <div className="h-px flex-1 bg-warm-gray" />
-            <span className="text-[11px] uppercase tracking-wide text-charcoal-light">or</span>
-            <div className="h-px flex-1 bg-warm-gray" />
-          </div>
-          <a
-            href={`${oauthBase()}/api/auth/oauth/google/start?returnTo=${encodeURIComponent(location.pathname)}`}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-warm-gray bg-white px-4 py-2 text-sm font-semibold text-charcoal transition hover:border-brand/50 hover:text-brand"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
-              <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.7-.2-2.5H12v4.7h6.4c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8z" />
-              <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.8-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z" />
-              <path fill="#FBBC05" d="M5.2 14.3c-.3-.8-.4-1.5-.4-2.3s.2-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z" />
-              <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z" />
-            </svg>
-            Continue with Google
-          </a>
+              OAuth 服务 = makimoo-admin（NEXT_PUBLIC_OAUTH_BASE 可覆写；本地默认 localhost:3000）。
+              2026-12-08 用户定（合并 test/social-phase2 时）：OAuth 目标域名尚未就绪（按钮点击会跳到
+              不存在的域名），按钮暂时隐藏（SHOW_GOOGLE_OAUTH=false），待协作者确认正式域名后放开。 */}
+          {SHOW_GOOGLE_OAUTH && (
+            <>
+              <div className="mt-3 flex items-center gap-3">
+                <div className="h-px flex-1 bg-warm-gray" />
+                <span className="text-[11px] uppercase tracking-wide text-charcoal-light">or</span>
+                <div className="h-px flex-1 bg-warm-gray" />
+              </div>
+              <a
+                href={`${oauthBase()}/api/auth/oauth/google/start?returnTo=${encodeURIComponent(location.pathname)}`}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-warm-gray bg-white px-4 py-2 text-sm font-semibold text-charcoal transition hover:border-brand/50 hover:text-brand"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
+                  <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.7-.2-2.5H12v4.7h6.4c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8z" />
+                  <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.8-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z" />
+                  <path fill="#FBBC05" d="M5.2 14.3c-.3-.8-.4-1.5-.4-2.3s.2-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z" />
+                  <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z" />
+                </svg>
+                Continue with Google
+              </a>
+            </>
+          )}
         </>
       )}
     </section>
