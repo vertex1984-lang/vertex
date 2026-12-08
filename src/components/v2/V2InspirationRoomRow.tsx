@@ -85,9 +85,9 @@ export default function V2InspirationRoomRow({
       {hint && (
         <div className="sticky top-2 z-30 mx-auto w-fit rounded-lg bg-charcoal/90 px-4 py-1.5 text-xs text-white shadow-lg">
           {hint}
-          {hint.includes('登录') && (
+          {hint.includes('Sign in') && (
             <a href="/account" className="ml-2 font-semibold text-brand underline underline-offset-2">
-              去登录
+              Sign in
             </a>
           )}
         </div>

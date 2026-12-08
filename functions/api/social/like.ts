@@ -6,7 +6,7 @@
  *   anonlike:{imageId}   = 游客匿名点击计数（复用收藏漏斗模式，只记数量供转化分析）
  *
  * GET  ?ids=a,b,c          → { ok, counts:{id:n}, liked:{id:true}, degraded? }（liked 仅登录会话返回）
- * POST { imageId }         → 登录：重复点赞=取消（计数-1）；未登录 → 401 { error:'登录后有效' }
+ * POST { imageId }         → 登录：重复点赞=取消（计数-1）；未登录 → 401 { error:'Sign in to like' }
  *                            （401 前顺带记游客匿名点击；SOCIAL_KV 缺失 → 友好降级，绝不 500）
  */
 import { corsJson, corsPreflight } from '../_cors';
@@ -46,8 +46,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const body = (await request.json().catch(() => null)) as { imageId?: unknown } | null;
   const imageId = String(body?.imageId || '').trim().slice(0, 200);
-  if (!imageId) return corsJson({ ok: false, error: '缺少 imageId' }, { status: 400 });
-  if (!env.SOCIAL_KV) return corsJson({ ok: false, error: '功能配置中，敬请期待' }, { status: 200 });
+  if (!imageId) return corsJson({ ok: false, error: 'Missing imageId' }, { status: 400 });
+  if (!env.SOCIAL_KV) return corsJson({ ok: false, error: 'Coming soon — this feature is being set up' }, { status: 200 });
 
   const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET);
   if (!session) {
@@ -59,7 +59,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     } catch {
       // 计数失败不影响主流程
     }
-    return corsJson({ ok: false, error: '登录后有效', needLogin: true }, { status: 401 });
+    return corsJson({ ok: false, error: 'Sign in to like', needLogin: true }, { status: 401 });
   }
 
   const likeKey = `like:${imageId}:${session.uid}`;

@@ -40,9 +40,9 @@ export default function AccountSocialModules() {
     }
     if (r.devMode && r.devCode) {
       setDevCode(r.devCode);
-      setMsg(`邮件服务未配置（本地测试模式）：验证码 ${r.devCode}`);
+      setMsg(`Email service not configured (local test mode) — your code: ${r.devCode}`);
     } else {
-      setMsg('验证码已发送至你的邮箱（10 分钟内有效）');
+      setMsg('Code sent to your email — valid for 10 minutes');
     }
     setStep('code');
   }

@@ -26,7 +26,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const body = (await request.json().catch(() => null)) as { email?: unknown } | null;
   const email = normalizeEmail(String(body?.email || ''));
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return corsJson({ ok: false, error: '请输入有效邮箱地址' }, { status: 400 });
+    return corsJson({ ok: false, error: 'Please enter a valid email address' }, { status: 400 });
   }
   if (!env.SOCIAL_KV) return configMissing('SOCIAL_KV');
   if (!env.SOCIAL_JWT_SECRET) return configMissing('SOCIAL_JWT_SECRET');
@@ -34,7 +34,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const ip = requestIp(request);
   const limit = await checkIpRateLimit(env.SOCIAL_KV, ip);
   if (!limit.allowed) {
-    return corsJson({ ok: false, error: '发送过于频繁，请明天再试（每日 5 封上限）' }, { status: 429 });
+    return corsJson({ ok: false, error: 'Too many emails requested — please try again tomorrow (max 5 per day)' }, { status: 429 });
   }
 
   const uid = await emailToUid(email);
@@ -48,7 +48,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!mail.sent) {
     // 留空降级口径：OTP 打日志 + devCode 回传（仅 RESEND_API_KEY 留空时）
     console.log(`[social] OTP（本地测试模式，未发信）email=${email} code=${code}`);
-    return corsJson({ ok: true, sent: false, devCode: code, note: '邮件服务未配置，验证码仅用于本地测试' });
+    return corsJson({ ok: true, sent: false, devCode: code, note: 'Email service not configured — code returned for local testing only' });
   }
   return corsJson({ ok: true, sent: true });
 };

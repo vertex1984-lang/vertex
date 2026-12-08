@@ -22,7 +22,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const email = normalizeEmail(String(body?.email || ''));
   const code = String(body?.code || '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(code)) {
-    return corsJson({ ok: false, error: '请输入有效邮箱与 6 位验证码' }, { status: 400 });
+    return corsJson({ ok: false, error: 'Please enter a valid email and 6-digit code' }, { status: 400 });
   }
   if (!env.SOCIAL_KV) return configMissing('SOCIAL_KV');
   if (!env.SOCIAL_JWT_SECRET) return configMissing('SOCIAL_JWT_SECRET');
@@ -30,13 +30,13 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const uid = await emailToUid(email);
   const raw = await env.SOCIAL_KV.get<{ code: string; exp: number; used: boolean }>(`otp:${uid}`, 'json');
   if (!raw || raw.used) {
-    return corsJson({ ok: false, error: '验证码无效或已使用，请重新获取' }, { status: 400 });
+    return corsJson({ ok: false, error: 'Code is invalid or already used — request a new one' }, { status: 400 });
   }
   if (Date.now() > raw.exp) {
-    return corsJson({ ok: false, error: '验证码已过期（10 分钟有效），请重新获取' }, { status: 400 });
+    return corsJson({ ok: false, error: 'Code expired (valid for 10 minutes) — request a new one' }, { status: 400 });
   }
   if (raw.code !== code) {
-    return corsJson({ ok: false, error: '验证码不正确' }, { status: 400 });
+    return corsJson({ ok: false, error: 'Incorrect code' }, { status: 400 });
   }
   // 单次消费
   await env.SOCIAL_KV.put(`otp:${uid}`, JSON.stringify({ ...raw, used: true }), { expirationTtl: 600 });

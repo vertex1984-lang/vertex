@@ -30,7 +30,7 @@ const OTP_DAILY_IP_LIMIT = 5;
 
 /** KV 未绑定 / 密钥未配置的统一降级响应（友好提示，非 5xx） */
 export function configMissing(what: string): Response {
-  return corsJson({ ok: false, error: '功能配置中，敬请期待', missing: what }, { status: 200 });
+  return corsJson({ ok: false, error: 'Coming soon — this feature is being set up', missing: what }, { status: 200 });
 }
 
 export function normalizeEmail(email: string): string {

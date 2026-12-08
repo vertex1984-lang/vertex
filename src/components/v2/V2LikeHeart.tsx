@@ -47,11 +47,11 @@ export async function toggleLike(imageId: string): Promise<LikeToggleResult> {
     });
     const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; liked?: boolean; count?: number; needLogin?: boolean };
     if (!res.ok || json.ok !== true) {
-      return { ok: false, error: String(json.error || '操作失败，请稍后再试'), needLogin: json.needLogin === true };
+      return { ok: false, error: String(json.error || 'Something went wrong — please try again'), needLogin: json.needLogin === true };
     }
     return { ok: true, liked: json.liked === true, count: Number(json.count || 0) };
   } catch {
-    return { ok: false, error: '网络异常，请稍后再试' };
+    return { ok: false, error: 'Network error — please try again' };
   }
 }
 
