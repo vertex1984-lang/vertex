@@ -64,11 +64,20 @@ export default function AccountOverviewPage() {
       <div className="space-y-8">
         <AccountSocialModules />
         <section>
+          {/* 购买账号入口（2026-12-08 用户定）：游客也可见，简短介绍 + 登录/注册链接 */}
           <div className="rounded-2xl border border-dashed border-warm-gray bg-cream/60 p-4 opacity-80">
-            <p className="text-sm font-semibold text-charcoal-light">Shopify customer area</p>
+            <p className="text-sm font-semibold text-charcoal-light">Store account</p>
             <p className="mt-0.5 text-xs text-charcoal-light">
-              Sign in with your shop account to see pre-orders and recent orders here.
+              Holds your orders, addresses and pre-order tracking — separate from the Makimoo sign-in above.
             </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <a href={v2url('/login/?next=/account/')} className="rounded-full border-2 border-brand px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand hover:text-cream">
+                Sign in
+              </a>
+              <a href={v2url('/register/')} className="rounded-full border border-warm-gray px-4 py-1.5 text-xs font-semibold text-charcoal-light transition hover:border-brand/50 hover:text-brand">
+                Create account
+              </a>
+            </div>
           </div>
         </section>
       </div>

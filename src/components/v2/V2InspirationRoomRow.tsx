@@ -48,9 +48,12 @@ export default function V2InspirationRoomRow({
         counts: { ...s.counts, [imageId]: r.count },
         liked: { ...s.liked, [imageId]: r.liked },
       }));
+      setHint(''); // 成功点赞后清掉常驻提示
     } else {
       setHint(r.error);
-      setTimeout(() => setHint(''), 2600);
+      // 登录引导类提示常驻（2026-12-08 用户定：给用户时间点击转跳登录/注册）；
+      // 其他错误（网络/服务异常）2.6s 自动消失
+      if (!r.error.includes('Sign in')) setTimeout(() => setHint(''), 2600);
     }
   }
   return (
@@ -83,15 +86,21 @@ export default function V2InspirationRoomRow({
         </a>
       </div>
       {hint && (
-        // 悬浮 toast（2026-12-08 用户报）：原为 sticky 钉在行标题区，行标题滚出屏幕即看不到；
-        // 改 fixed 钉视口底部，点赞反馈任何滚动位置可见
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 w-fit max-w-[92vw] rounded-lg bg-charcoal/90 px-4 py-1.5 text-xs text-white shadow-lg">
+        // 悬浮 toast：fixed 钉视口底部，任何滚动位置可见；常驻提示带 × 可手动关闭
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 flex w-fit max-w-[92vw] items-center rounded-lg bg-charcoal/90 px-4 py-1.5 text-xs text-white shadow-lg">
           {hint}
           {hint.includes('Sign in') && (
-            <a href="/account" className="ml-2 font-semibold text-brand underline underline-offset-2">
+            <a href={v2url('/account/')} className="ml-2 font-semibold text-brand underline underline-offset-2">
               Sign in
             </a>
           )}
+          <button
+            onClick={() => setHint('')}
+            aria-label="Dismiss"
+            className="ml-2 text-white/60 transition hover:text-white"
+          >
+            ×
+          </button>
         </div>
       )}
       <V2CarouselRow className="mt-3 lg:mt-4 flex gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory scroll-px-6 lg:scroll-px-10 px-6 lg:px-10 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">

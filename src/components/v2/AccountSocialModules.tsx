@@ -157,6 +157,14 @@ export default function AccountSocialModules() {
               )}
             </p>
           )}
+          {/* 账号区分说明（2026-12-08 用户定）：社交账号 ≠ 购买账号，给购买账号入口 */}
+          <p className="mt-2 text-[11px] leading-relaxed text-charcoal-light/80">
+            This sign-in is for likes and wishlist sync only. Orders and addresses live in your{' '}
+            <a href={v2url('/login/?next=/account/')} className="font-semibold text-brand underline underline-offset-2">store account</a>
+            {' '}—{' '}
+            <a href={v2url('/register/')} className="text-brand underline underline-offset-2">create one</a>
+            {' '}if you don&apos;t have it yet.
+          </p>
           {/* Google 一键登录（2026-12-02 OAuth 批次）：按钮恒渲染；服务端凭证未配置时
               点击落到友好提示页「登录功能配置中」（留空降级铁律，绝不 500）。
               OAuth 服务 = makimoo-admin（NEXT_PUBLIC_OAUTH_BASE 可覆写；本地默认 localhost:3000）。
