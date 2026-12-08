@@ -25,6 +25,7 @@ import type { GroupCard } from '@/lib/group-cards';
  * - Pre-Order 卡（命中预售配置）不变；现货卡（任一色 inStock）不变；
  * - Concept 卡（非预售且组内无一色可售）：左上 Concept 徽章、价格行换心愿进度行
  *   （admin-wishlist 入池款）或心愿引导小字、右上 Want it 心形（favorites 设施）。
+ *   2026-12-08 用户定：心愿行整条升级为可点 CTA（点击 = 加入心愿，与右上心形同口径）。
  */
 
 /** 2026-10-08 用户定：全站产品卡标签（badge）暂不展示（同 BeddingSetCard 开关，保留口径） */
@@ -264,22 +265,46 @@ export default function GroupProductCard({
           <div className="mt-1.5 h-6 lg:h-7" aria-hidden="true" />
         ) : null}
         {/* Concept 卡：价格行替换为心愿行（2026-11-28 用户定）——入池款显示 wanted/goal + 品牌色细进度条；
-            未入池款一行小字引导心愿解锁 */}
+            未入池款一行小字引导心愿解锁。
+            2026-12-08 用户定：心愿行整条升级为 CTA（点击 = 加入心愿，与右上心形同一 toggleFavorite 口径，
+            解决"只有右上角心形可点、不够明显"）；fav 态文案变 ♥ Saved */}
         {isConcept ? (
           cardWish ? (
-            <div className="mt-1.5">
+            <button
+              type="button"
+              aria-pressed={fav}
+              aria-label={fav ? 'Saved to wishlist' : 'Want it'}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleFavorite(card.rep.id);
+              }}
+              className="mt-1.5 block w-full text-left cursor-pointer"
+            >
               <div className="h-[3px] w-full rounded-full bg-warm-gray overflow-hidden">
                 <div
                   className="h-full rounded-full bg-brand transition-all"
                   style={{ width: `${Math.min(100, (cardWish.wanted / cardWish.goal) * 100)}%` }}
                 />
               </div>
-              <p className="mt-1 text-[11px] text-charcoal-light">
-                {cardWish.wanted} wanted · unlocks at {cardWish.goal}
+              <p className={`mt-1 text-[11px] transition ${fav ? 'font-semibold text-brand' : 'text-charcoal-light hover:text-brand'}`}>
+                {fav ? '♥ Saved' : '♡ Want it'} — {cardWish.wanted} wanted · unlocks at {cardWish.goal}
               </p>
-            </div>
+            </button>
           ) : (
-            <p className="mt-1.5 text-[11px] text-charcoal-light">Wishlist to unlock its batch</p>
+            <button
+              type="button"
+              aria-pressed={fav}
+              aria-label={fav ? 'Saved to wishlist' : 'Want it'}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleFavorite(card.rep.id);
+              }}
+              className={`mt-1.5 text-[11px] transition cursor-pointer ${fav ? 'font-semibold text-brand' : 'text-charcoal-light hover:text-brand'}`}
+            >
+              {fav ? '♥ Saved' : '♡ Want it'} — unlock its batch
+            </button>
           )
         ) : (
           price && (

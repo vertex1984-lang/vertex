@@ -1,42 +1,306 @@
 {
-  "_note": "演示数据，后续由 ops-admin 发布写入；wanted 为种子演示值。2026-11-29 用户定（纯 Drop + 心愿池改版）：心愿池收拢为首发 30 款——Bedding/Pillows/Cushions/Towels/Blankets 每类目各 6 款，只放自主设计/定制款；Mats/Decor 类目砍掉，入池款一并移除。Cushions 入池 = makimoo-* 自主设计坐垫（在售款，心愿池语义 = 定制批次候选）；Towels 入池 = mk-towel-lsc 定制长绒棉浴巾 6 色（站点无 bathrobe 产品，浴袍款暂缺位，到货后可替换 1-2 条）",
+  "_note": "演示数据，后续由 ops-admin 发布写入；wanted 为种子演示值。2026-11-29 用户定（纯 Drop + 心愿池改版）：心愿池收拢为首发 30 款——Bedding/Pillows/Cushions/Towels/Blankets 每类目各 6 款，只放自主设计/定制款；Mats/Decor 类目砍掉，入池款一并移除。Cushions 入池 = makimoo-* 自主设计坐垫（在售款，心愿池语义 = 定制批次候选）；Towels 入池 = mk-towel-lsc 定制长绒棉浴巾 6 色（站点无 bathrobe 产品，浴袍款暂缺位，到货后可替换 1-2 条）。2026-12-08 用户定：bedding Featured 网格改「wanted 倒序前 30 款」，候选池 45 家族全部补种子值——池内既有 6 条（465-248）保持原值不动（Top Wished 前 6 不变），其余 39 家族按家族代码字母序补 245 递减至 169（步长 2，均低于既有最低 248；不保证新 18 组位次，按数值自然排）。Featured 排序/Top 30 截取逻辑在 V2BeddingShop.tsx。",
   "defaultGoal": 500,
   "items": [
-    { "handle": "makimoo-queen-bedding-set-4-piece-striped-velvet-mocha-queen", "wanted": 462 },
-    { "handle": "makimoo-queen-bedding-set-4-piece-jacquard-velvet-ivory-queen", "wanted": 415 },
-    { "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-heart-tan-queen-mk-heart4-tan-queen", "wanted": 368 },
-    { "handle": "makimoo-queen-bedding-set-4-piece-cotton-percale-jacquard-haze-queen", "wanted": 321 },
-    { "handle": "makimoo-queen-bedding-set-4-piece-cotton-percale-check-jacquard-sand-queen", "wanted": 274 },
-    { "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-butterfly-mocha-queen-mk-btfly4-mocha-queen", "wanted": 236 },
-    { "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-coconut-milk-queen-mk-cmilk4-cmilk-queen", "wanted": 465 },
-    { "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-sepia-toile-queen-mk-stoile4-sepia-queen", "wanted": 418 },
-    { "handle": "makimoo-queen-bedding-set-4-piece-cotton-seersucker-flax-queen-mk-flax4-flax-queen", "wanted": 372 },
-    { "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-olive-toile-queen-mk-otoile4-olive-queen", "wanted": 331 },
-    { "handle": "makimoo-queen-bedding-set-4-piece-cotton-seersucker-mocha-queen-mk-mocha4-mocha-queen", "wanted": 285 },
-    { "handle": "makimoo-queen-bedding-set-4-piece-cotton-seersucker-rose-stripe-queen-mk-rstripe4-rose-queen", "wanted": 248 },
-    { "handle": "makimoo-down-bed-pillows-set-of-2-queen", "wanted": 447 },
-    { "handle": "makimoo-down-feather-bed-pillows-set-of-2-queen", "wanted": 402 },
-    { "handle": "makimoo-microfiber-bed-pillows-set-of-2-queen", "wanted": 355 },
-    { "handle": "makimoo-down-bed-pillows-set-of-2-standard", "wanted": 308 },
-    { "handle": "makimoo-down-feather-bed-pillows-set-of-2-standard", "wanted": 263 },
-    { "handle": "makimoo-microfiber-bed-pillows-set-of-2-standard", "wanted": 219 },
-    { "handle": "makimoo-outdoor-chair-cushions-set-of-4-thick-padded-all-b0bcjw18sp", "wanted": 438 },
-    { "handle": "makimoo-outdoor-chair-cushions-set-of-4-water-resistant-b0bcjrtf3x", "wanted": 391 },
-    { "handle": "makimoo-outdoor-chair-cushions-set-of-2-tropical-palm-leaf-b0bcjv24jr", "wanted": 344 },
-    { "handle": "makimoo-outdoor-chair-cushions-set-of-2-patio-high-back-b0bcjt2gfw", "wanted": 297 },
-    { "handle": "makimoo-2-pack-patio-chair-cushions-with-ties-one-piece-b0dsgfxldv", "wanted": 251 },
-    { "handle": "makimoo-2-pack-outdoor-chair-cushions-with-ties-watercolor-b0dsgclbvw", "wanted": 208 },
-    { "handle": "long-staple-cotton-towel-cream-40x70-mk-towel-lsc-cream-40x70", "wanted": 455 },
-    { "handle": "long-staple-cotton-towel-oatmeal-40x70-mk-towel-lsc-oatmeal-40x70", "wanted": 409 },
-    { "handle": "long-staple-cotton-towel-sage-40x70-mk-towel-lsc-sage-40x70", "wanted": 361 },
-    { "handle": "long-staple-cotton-towel-dustyrose-40x70-mk-towel-lsc-dustyrose-40x70", "wanted": 314 },
-    { "handle": "long-staple-cotton-towel-lightgrey-40x70-mk-towel-lsc-lightgrey-40x70", "wanted": 267 },
-    { "handle": "long-staple-cotton-towel-dustyblue-40x70-mk-towel-lsc-dustyblue-40x70", "wanted": 225 },
-    { "handle": "makimoo-openwork-knit-throw-blanket-with-tassels-50-x-71-in-cream", "wanted": 470 },
-    { "handle": "makimoo-bohemian-chevron-knit-throw-blanket-with-tassels-50-x-71-in-sunset", "wanted": 423 },
-    { "handle": "makimoo-chunky-knit-throw-blanket-with-tassels-50-x-68-in-cream", "wanted": 377 },
-    { "handle": "makimoo-faux-rabbit-fur-throw-blanket-white-130x160", "wanted": 332 },
-    { "handle": "makimoo-jacquard-knit-throw-blanket-lightweight-nordic-130-x-180-cm-hb-black", "wanted": 286 },
-    { "handle": "makimoo-bohemian-chevron-knit-throw-blanket-with-tassels-50-x-71-in-olive", "wanted": 243 }
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-striped-velvet-mocha-queen",
+      "wanted": 462
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-jacquard-velvet-ivory-queen",
+      "wanted": 415
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-heart-tan-queen-mk-heart4-tan-queen",
+      "wanted": 368
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-percale-jacquard-haze-queen",
+      "wanted": 321
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-percale-check-jacquard-sand-queen",
+      "wanted": 274
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-butterfly-mocha-queen-mk-btfly4-mocha-queen",
+      "wanted": 236
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-coconut-milk-queen-mk-cmilk4-cmilk-queen",
+      "wanted": 465
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-sepia-toile-queen-mk-stoile4-sepia-queen",
+      "wanted": 418
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-seersucker-flax-queen-mk-flax4-flax-queen",
+      "wanted": 372
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-olive-toile-queen-mk-otoile4-olive-queen",
+      "wanted": 331
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-seersucker-mocha-queen-mk-mocha4-mocha-queen",
+      "wanted": 285
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-seersucker-rose-stripe-queen-mk-rstripe4-rose-queen",
+      "wanted": 248
+    },
+    {
+      "handle": "makimoo-down-bed-pillows-set-of-2-queen",
+      "wanted": 447
+    },
+    {
+      "handle": "makimoo-down-feather-bed-pillows-set-of-2-queen",
+      "wanted": 402
+    },
+    {
+      "handle": "makimoo-microfiber-bed-pillows-set-of-2-queen",
+      "wanted": 355
+    },
+    {
+      "handle": "makimoo-down-bed-pillows-set-of-2-standard",
+      "wanted": 308
+    },
+    {
+      "handle": "makimoo-down-feather-bed-pillows-set-of-2-standard",
+      "wanted": 263
+    },
+    {
+      "handle": "makimoo-microfiber-bed-pillows-set-of-2-standard",
+      "wanted": 219
+    },
+    {
+      "handle": "makimoo-outdoor-chair-cushions-set-of-4-thick-padded-all-b0bcjw18sp",
+      "wanted": 438
+    },
+    {
+      "handle": "makimoo-outdoor-chair-cushions-set-of-4-water-resistant-b0bcjrtf3x",
+      "wanted": 391
+    },
+    {
+      "handle": "makimoo-outdoor-chair-cushions-set-of-2-tropical-palm-leaf-b0bcjv24jr",
+      "wanted": 344
+    },
+    {
+      "handle": "makimoo-outdoor-chair-cushions-set-of-2-patio-high-back-b0bcjt2gfw",
+      "wanted": 297
+    },
+    {
+      "handle": "makimoo-2-pack-patio-chair-cushions-with-ties-one-piece-b0dsgfxldv",
+      "wanted": 251
+    },
+    {
+      "handle": "makimoo-2-pack-outdoor-chair-cushions-with-ties-watercolor-b0dsgclbvw",
+      "wanted": 208
+    },
+    {
+      "handle": "long-staple-cotton-towel-cream-40x70-mk-towel-lsc-cream-40x70",
+      "wanted": 455
+    },
+    {
+      "handle": "long-staple-cotton-towel-oatmeal-40x70-mk-towel-lsc-oatmeal-40x70",
+      "wanted": 409
+    },
+    {
+      "handle": "long-staple-cotton-towel-sage-40x70-mk-towel-lsc-sage-40x70",
+      "wanted": 361
+    },
+    {
+      "handle": "long-staple-cotton-towel-dustyrose-40x70-mk-towel-lsc-dustyrose-40x70",
+      "wanted": 314
+    },
+    {
+      "handle": "long-staple-cotton-towel-lightgrey-40x70-mk-towel-lsc-lightgrey-40x70",
+      "wanted": 267
+    },
+    {
+      "handle": "long-staple-cotton-towel-dustyblue-40x70-mk-towel-lsc-dustyblue-40x70",
+      "wanted": 225
+    },
+    {
+      "handle": "makimoo-openwork-knit-throw-blanket-with-tassels-50-x-71-in-cream",
+      "wanted": 470
+    },
+    {
+      "handle": "makimoo-bohemian-chevron-knit-throw-blanket-with-tassels-50-x-71-in-sunset",
+      "wanted": 423
+    },
+    {
+      "handle": "makimoo-chunky-knit-throw-blanket-with-tassels-50-x-68-in-cream",
+      "wanted": 377
+    },
+    {
+      "handle": "makimoo-faux-rabbit-fur-throw-blanket-white-130x160",
+      "wanted": 332
+    },
+    {
+      "handle": "makimoo-jacquard-knit-throw-blanket-lightweight-nordic-130-x-180-cm-hb-black",
+      "wanted": 286
+    },
+    {
+      "handle": "makimoo-bohemian-chevron-knit-throw-blanket-with-tassels-50-x-71-in-olive",
+      "wanted": 243
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-blush-pink-queen-mk-blushp4-blushp-queen",
+      "wanted": 245
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-seersucker-camel-queen-mk-camel4-camel-queen",
+      "wanted": 243
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-champagne-cream-queen-mk-champ4-cream-queen",
+      "wanted": 241
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-percale-cherry-bloom-queen-mk-cherry4-bloom-queen",
+      "wanted": 239
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-camel-plaid-queen-mk-cplaid4-cplaid-queen",
+      "wanted": 237
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-eucalyptus-queen-mk-eucal4-eucal-queen",
+      "wanted": 235
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-seersucker-indigo-stripe-queen-mk-istripe4-indigo-queen",
+      "wanted": 233
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-apricot-queen-mk-japri4-japri-queen",
+      "wanted": 231
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-blue-grey-queen-mk-jblug4-jblug-queen",
+      "wanted": 229
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-camel-queen-mk-jcamel4-jcamel-queen",
+      "wanted": 227
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-mid-grey-queen-mk-jgrey4-jgrey-queen",
+      "wanted": 225
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-light-green-queen-mk-jgrn4-jgrn-queen",
+      "wanted": 223
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-olive-gold-queen-mk-joliv4-joliv-queen",
+      "wanted": 221
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-pink-queen-mk-jpink4-jpink-queen",
+      "wanted": 219
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-rose-red-queen-mk-jrose4-jrose-queen",
+      "wanted": 217
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-violet-queen-mk-jvio4-jvio-queen",
+      "wanted": 215
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-jacquard-pale-yellow-queen-mk-jyel4-jyel-queen",
+      "wanted": 213
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-khaki-queen-mk-khaki4-khaki-queen",
+      "wanted": 211
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-lavender-fog-queen-mk-lavfg4-lavfg-queen",
+      "wanted": 209
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-light-green-queen-mk-lgreen4-lgreen-queen",
+      "wanted": 207
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-soft-lilac-queen-mk-lilac4-slilac-queen",
+      "wanted": 205
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-mid-grey-queen-mk-midgy4-midgy-queen",
+      "wanted": 203
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-mist-grey-queen-mk-mistg4-mistg-queen",
+      "wanted": 201
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-nude-pink-queen-mk-nudep4-nudep-queen",
+      "wanted": 199
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-pink-gingham-queen-mk-pingh4-pingh-queen",
+      "wanted": 197
+    },
+    {
+      "handle": "makimoo-twin-bedding-set-4-piece-cotton-sateen-cream-twin",
+      "wanted": 195
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-sateen-beige-queen",
+      "wanted": 193
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-sateen-mustard-queen",
+      "wanted": 191
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-sateen-taupe-queen",
+      "wanted": 189
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-sateen-terracotta-queen",
+      "wanted": 187
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-sateen-olive-queen",
+      "wanted": 185
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-satin-floral-queen-mk-satfl4-satin-queen",
+      "wanted": 183
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-sepia-floral-queen-mk-sfloral4-sepiaf-queen",
+      "wanted": 181
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-sketch-rose-ivory-queen-mk-skrose4-ivory-queen",
+      "wanted": 179
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-feel-sky-blue-queen-mk-skybl4-skybl-queen",
+      "wanted": 177
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-taupe-bloom-queen-mk-tbloom4-taupe-queen",
+      "wanted": 175
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-scarlet-toile-queen-mk-toile4-scarlet-queen",
+      "wanted": 173
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-linen-feel-umber-sketch-queen-mk-usketch4-umber-queen",
+      "wanted": 171
+    },
+    {
+      "handle": "makimoo-queen-bedding-set-4-piece-cotton-yellow-navy-plaid-queen-mk-ynplaid4-ynplaid-queen",
+      "wanted": 169
+    }
   ]
 }

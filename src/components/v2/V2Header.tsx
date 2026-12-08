@@ -207,6 +207,8 @@ function menuColumns(cat: string, styles: { key: string; label: string }[]): Men
       'Linen-Like',
       'Embossed Velvet',
       'Cotton Sateen',
+      // 2026-12-08 用户定：布料图2 批次新增 100% Cotton 面料线（B 组 3 个格纹组），加入 FABRIC 菜单
+      '100% Cotton',
     ];
     const styleKeys = new Set(styles.map((s) => s.key));
     const fabricLinks = FABRIC_MENU_ORDER.flatMap((key): MenuLink[] => {

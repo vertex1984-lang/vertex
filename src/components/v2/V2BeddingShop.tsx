@@ -13,7 +13,7 @@ import { sortByWeight } from '@/lib/weights';
 import { dedupeFamilyColors } from '@/lib/listing-dedupe';
 import { BEDDING_MATERIAL_ORDER } from '@/data/subcategories';
 import {
-  sortDropCards,
+  wishOfCard,
   buildWishlistPicks,
   hasDropPreorderZone,
 } from '@/lib/drop-cards';
@@ -24,7 +24,6 @@ import type { EditorialTile } from '@/data/editorial-tiles';
  * 2026-11-01 用户定：
  * - 取消按类型分区（原 Sheets & Duvet Sets / Sheet Sets / Duvet Covers 分区标题、
  *   面料位次排序、FOUR/DUVET 分区卡位对调全部废除），全部家族融合为单一网格；
- * - 排序 = 种子随机打乱（LCG，种子定死 → 每次构建顺序稳定；想换顺序改 SHUFFLE_SEED）；
  * - 种草图插卡已于 2026-11-26 用户定移除（原 4/8/4/8 节奏；数据保留 editorial-tiles.ts，
  *   其他类目网格仍在用）；
  * - 卡片标题 = 布料+产品类型单数（beddingCardTitle，2026-11-01 用户定）。
@@ -35,22 +34,23 @@ import type { EditorialTile } from '@/data/editorial-tiles';
  *   2026-12-04 用户定：卡片改用 V2ProductCard overlayInfo 压图卡
  *   （与预售区同款：图上标题 + 心愿进度条 + CONCEPT 角标 + No.1-6 榜单序号，V2WishCard 在本组件停用，
  *   /next-drops、其他类目 Shop 组件仍在用，组件文件保留），展示全部 6 条入池款（wanted 倒序）；
- * - 主网格三态排序：可售卡（现货/预售）保持现有权重/洗牌序在前，Concept 卡（无映射 0 价规划款）沉底，
- *   其中心愿入池款按 wanted 倒序排 Concept 区最前（只动本组件的卡片序列组装，不动 lib/weights）；
+ *   2026-12-08 用户定：心愿池候选扩为 45 家族后，心愿区固定展示 wanted 前 6（数值口径保持原 6 条最高）。
  * - 预售专区的发丝线 + 主网格小标题移到本组件（夹在推广区与主网格之间；原名 "All Bedding"，
  *   2026-12-04 改名 "Featured Products" 且网格收缩为 FEATURED_ASIN_PREFIXES 集合），
  *   无推广区时维持原状不渲染。
+ * 2026-12-08 用户定：Featured 网格排序改「心愿数 wanted 倒序前 30 款」（候选池 45 家族，
+ * 种子值补全见 scripts/feature-30-wishlist-seeds.js + admin-wishlist.json），
+ * 取代 2026-11-01 洗牌序与 2026-11-28 三态排序在本组件的用法（sortDropCards 仍供其他类目）。
  * 旧分区版组件逻辑（含位次对调）已随本重写移除；如需回退看 git 历史。
  */
-
-/** 洗牌种子（2026-11-01 首版） */
-const SHUFFLE_SEED = 20261101;
 
 /**
  * Featured 区产品范围（2026-12-04 用户定）：12-03 隐藏批次全量恢复后，本页主网格
  * 改名 "Featured Products" 且只展示当前这批产品（Drop 01 四款 + SATEEN4 六组 +
  * 2026-12-03 G 盘 17 个新品组），恢复展示的老 bedding 产品不进本网格（去各自类型/面料 PLP）。
  * 预售区 4 款与心愿区 6 条全部在此集合内，过滤不影响两个推广区。
+ * 2026-12-08 用户定：候选池扩为 45 家族（+布料图2 批次 18 组），网格展示改为
+ * 心愿数 wanted 倒序前 30 款（种子值见 admin-wishlist.json，排序逻辑见下方 sortedCards）。
  */
 const FEATURED_ASIN_PREFIXES = [
   'MK-SKROSE4-', 'MK-TOILE4-', 'MK-CHAMP4-', 'MK-CHERRY4-',
@@ -59,22 +59,12 @@ const FEATURED_ASIN_PREFIXES = [
   'MK-CAMEL4-', 'MK-MOCHA4-', 'MK-FLAX4-',
   'MK-STOILE4-', 'MK-OTOILE4-',
   'MK-RSTRIPE4-', 'MK-TBLOOM4-', 'MK-SFLORAL4-', 'MK-USKETCH4-', 'MK-ISTRIPE4-', 'MK-SATFL4-',
+  // 2026-12-06 布料图2 批次 18 组（2026-12-08 并入 Featured 候选池）
+  'MK-MIDGY4-', 'MK-KHAKI4-', 'MK-LILAC4-', 'MK-LGREEN4-', 'MK-BLUSHP4-',
+  'MK-PINGH4-', 'MK-CPLAID4-', 'MK-YNPLAID4-',
+  'MK-JGREY4-', 'MK-JOLIV4-', 'MK-JGRN4-', 'MK-JYEL4-', 'MK-JVIO4-', 'MK-JROSE4-',
+  'MK-JPINK4-', 'MK-JBLUG4-', 'MK-JAPRI4-', 'MK-JCAMEL4-',
 ];
-
-/** 种子随机洗牌（LCG；同种子同序，构建期稳定） */
-function seededShuffle<T>(list: T[], seed: number): T[] {
-  const a = [...list];
-  let s = seed >>> 0;
-  const rand = () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 export default function V2BeddingShop({
   products: allProducts,
@@ -98,9 +88,9 @@ export default function V2BeddingShop({
     [products]
   );
 
-  // 2026-11-01 用户定：全家族融合 + 种子随机打乱。
-  // 注意（同日修复）：先按面料位次+权重排序、聚卡后再洗【卡片位置】——
-  // 卡面代表色保持 Featured 口径（洗家族会让组卡代表色随机漂移，两张相似卡面相邻易被误认为变体拆卡）
+  // 家族聚卡底序 = 面料位次 + 权重（原 2026-11-01 洗牌已于 2026-12-08 随 wanted 排序废除，
+  // 底序只用于无种子值卡片的兜底次序）。卡面代表色保持 Featured 口径（不洗家族，
+  // 避免两张相似卡面相邻被误认为变体拆卡）
   const cards = useMemo(() => {
     const rankOf = (f: SetFamily) => {
       const i = BEDDING_MATERIAL_ORDER.indexOf(f.materials[0] || '');
@@ -110,16 +100,22 @@ export default function V2BeddingShop({
     const byRep = new Map(families.map((f) => [f.rep.id, f]));
     const ordered = reps.map((r) => byRep.get(r.id)!).filter(Boolean);
     ordered.sort((a, b) => rankOf(a) - rankOf(b));
-    return seededShuffle(buildGroupCards(clusterSetFamilies(ordered)), SHUFFLE_SEED);
+    return buildGroupCards(clusterSetFamilies(ordered));
   }, [families]);
 
-  // 2026-11-28 用户定：主网格三态排序——可售卡（现货或预售）保持洗牌序在前；
-  // Concept 卡沉底，心愿入池款按 wanted 倒序排最前，未入池款保持洗牌序垫底。
-  // 逻辑抽 src/lib/drop-cards.ts（同日推广全类目共用），行为不变
-  const sortedCards = useMemo(() => sortDropCards(cards), [cards]);
+  // 2026-12-08 用户定：Featured 网格 = 心愿数 wanted 倒序前 30 款（取代 2026-11-28
+  // 三态排序在本组件的用法；sortDropCards 仍供其他类目共用）。45 家族种子值全部在
+  // admin-wishlist.json（scripts/feature-30-wishlist-seeds.js 补全），无条目兜底 -1 沉底
+  // （如 SATEEN4-SAGE-SHEET 独立床笠，自然掉出前 30）
+  const sortedCards = useMemo(() => {
+    const wantedOf = (c: (typeof cards)[number]) => wishOfCard(c)?.wanted ?? -1;
+    return [...cards].sort((a, b) => wantedOf(b) - wantedOf(a)).slice(0, 30);
+  }, [cards]);
 
   // "Top Wished" 心愿区（2026-11-28 用户定，原名 "Unlocking next"，2026-12-04 改名）：选品/排序逻辑在 src/lib/drop-cards.ts；
-  // name/fabric 沿用家族口径推导（色系名 Bedding Set + 布料展示名），由 resolveMeta 传入
+  // name/fabric 沿用家族口径推导（色系名 Bedding Set + 布料展示名），由 resolveMeta 传入。
+  // 2026-12-08 用户定：心愿池候选随 Featured 扩为 45 家族后，本区固定取 wanted 前 6
+  // （既有 6 条种子 465-248 高于后续补的 245-169，位次与数值不变）
   const wishlistPicks = useMemo(() => {
     const famByRepHandle = new Map(families.map((f) => [f.rep.handle, f] as const));
     return buildWishlistPicks(products, (product) => {
@@ -128,7 +124,7 @@ export default function V2BeddingShop({
         name: fam?.color ? `${fam.color} Bedding Set` : product.title,
         fabric: fam?.materials[0] ? fabricDisplayName(fam.materials[0]) : '',
       };
-    });
+    }).slice(0, 6);
   }, [products, families]);
 
   // 预售专区是否有卡（口径与 V2PreOrderZone 选品一致，见 src/lib/drop-cards.ts）——
@@ -142,7 +138,7 @@ export default function V2BeddingShop({
       {/* "Top Wished" 心愿区（2026-11-28 用户定，Drop 模式试点；2026-12-04 改名，原 "Unlocking next"）：
           预售区之后、主网格之前；标题风格同 V2NextDrops；卡片规格与预售区一致
           （68vw 移动端 → lg:flex-1 lg:min-w-[440px]，同日用户定）。
-          2026-12-04 用户定（方案 A）：标题改 "Top Wished."，按 wanted 倒序展示全部 6 条入池款（同日由前 4 改回全展示），
+          2026-12-04 用户定（方案 A）：标题改 "Top Wished."，wanted 倒序取前 6（2026-12-08 候选池扩为 45 家族后由"全部 6 条入池款"改为固定前 6，原 6 条数值/位次不变），
           卡片改用 V2ProductCard overlayInfo 压图卡（同预售卡属性：sizesLabel + 心愿进度条 scarcity，
           scarcity 带 rank（No.1-6 榜单序号）与 noun='wanted'；concept 款由 V2ProductCard 自动叠 CONCEPT 角标） */}
       {wishlistPicks.length > 0 && (
@@ -180,7 +176,7 @@ export default function V2BeddingShop({
           卡片按色系家族聚合（buildGroupCards 一组一卡 + 色卡）；
           Duvet Covers（kind=duvet）卡图 1:1 折叠图不偏移，其余 3:4 图 cropBiasRight（沿用原分区版口径）。
           2026-11-26 用户定：网格内不再插 "Shop this look" 种草图卡（原 4/8/4/8 节奏废除）。
-          2026-11-28 用户定：sortedCards = 可售卡在前（原洗牌序）、Concept 卡沉底（入池款按 wanted 倒序） */}
+          2026-12-08 用户定：sortedCards = 心愿数 wanted 倒序前 30 款（取代 2026-11-28 三态排序在本组件的用法） */}
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 lg:gap-6">
         {sortedCards.map((c) => {
           const kind = classifySet(c.rep.asin);
