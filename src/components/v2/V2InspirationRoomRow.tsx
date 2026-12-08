@@ -83,7 +83,9 @@ export default function V2InspirationRoomRow({
         </a>
       </div>
       {hint && (
-        <div className="sticky top-2 z-30 mx-auto w-fit rounded-lg bg-charcoal/90 px-4 py-1.5 text-xs text-white shadow-lg">
+        // 悬浮 toast（2026-12-08 用户报）：原为 sticky 钉在行标题区，行标题滚出屏幕即看不到；
+        // 改 fixed 钉视口底部，点赞反馈任何滚动位置可见
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 w-fit max-w-[92vw] rounded-lg bg-charcoal/90 px-4 py-1.5 text-xs text-white shadow-lg">
           {hint}
           {hint.includes('Sign in') && (
             <a href="/account" className="ml-2 font-semibold text-brand underline underline-offset-2">
