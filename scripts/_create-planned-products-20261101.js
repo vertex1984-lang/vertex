@@ -218,13 +218,13 @@ function colorTokenOf(fam) {
 }
 
 /* ================= 规格 ================= */
-const DUV_IN = { Twin: '71 x 87', Full: '79 x 91', Queen: '87 x 94', King: '104 x 90' };
+const DUV_IN = { Twin: '71 x 87', Full: '79 x 91', Queen: '90 x 90', King: '104 x 90' };
 const FIT_IN = { Twin: '39 x 75', Full: '54 x 75', Queen: '60 x 80', King: '76 x 80' };
 const FLAT_IN = { Twin: '66 x 96', Full: '80 x 96', Queen: '90 x 102', King: '108 x 102' };
 const DIMS_CM = {
   sheetset: { Twin: [168, 244], Full: [203, 244], Queen: [229, 259], King: [274, 259] },
-  duvetset: { Twin: [180, 220], Full: [200, 230], Queen: [220, 240], King: [264, 229] },
-  duvet: { Twin: [180, 220], Full: [200, 230], Queen: [220, 240], King: [264, 229] },
+  duvetset: { Twin: [180, 220], Full: [200, 230], Queen: [229, 229], King: [264, 229] },
+  duvet: { Twin: [180, 220], Full: [200, 230], Queen: [229, 229], King: [264, 229] },
   pillowcase: { Twin: [51, 76], Full: [51, 76], Queen: [51, 76], King: [51, 76] },
 };
 const CM_SIZE = { Twin: '170 x 220 cm', Full: '200 x 220 cm', Queen: '220 x 220 cm', King: '260 x 220 cm' };

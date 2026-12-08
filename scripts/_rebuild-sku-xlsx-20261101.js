@@ -176,7 +176,7 @@ const KIND_ORDER = ['four','sheetset','duvetset','duvet','sheet','pillowcase','c
 const hasPdp = (p) => fs.existsSync(path.join(ROOT, 'out/products', p.handle, 'index.html'));
 
 /* ================= 双单位规格 ================= */
-const DUV = { Twin: '71×87″（180×220 cm）', Full: '79×91″（200×230 cm）', Queen: '87×94″（220×240 cm）', King: '104×90″（264×229 cm）' };
+const DUV = { Twin: '71×87″（180×220 cm）', Full: '79×91″（200×230 cm）', Queen: '90×90″（229×229 cm）', King: '104×90″（264×229 cm）' };
 const FIT = { Twin: '39×75+15″（99×191+38 cm）', Full: '54×75+15″（137×191+38 cm）', Queen: '60×80+15″（152×203+38 cm）', King: '76×80+15″（193×203+38 cm）' };
 const FLAT = { Twin: '66×96″（168×244 cm）', Full: '80×96″（203×244 cm）', Queen: '90×102″（229×259 cm）', King: '108×102″（274×259 cm）' };
 const PC = '20×30″（51×76 cm）';

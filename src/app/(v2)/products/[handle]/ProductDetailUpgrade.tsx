@@ -1026,12 +1026,13 @@ export default function ProductDetailUpgrade({ handle, colorVariants = [], sizeV
               <tbody>
                 {[
                   // [档位, 被套 in, 被套 cm, 被芯 in, 被芯 cm, 床笠 in, 床笠 cm, 床单 in, 床单 cm]
-                  // 2026-11-01 用户定规格：被套 180×220/200×230/220×240/264×229 cm；
-                  // 被芯 86×68/86×80/86×86/86×98 in；床笠 39×75/54×75/60×80/76×80 +15″口袋；
+                  // 2026-11-01 用户定规格：被套 180×220/200×230/229×229/264×229 cm
+                  // （2026-12-08 用户定：Queen 被套改 90×90 in 对齐美规主流被芯，推荐被芯同改）；
+                  // 被芯 86×68/86×80/90×90/86×98 in；床笠 39×75/54×75/60×80/76×80 +15″口袋；
                   // 床单 66×96/80×96/90×102/108×102 in；枕套统一 20×30 in（51×76 cm）
                   ['Twin', '71 x 87 in', '180 x 220 cm', '86 x 68 in', '218 x 173 cm', '39 x 75 in', '99 x 191 cm', '66 x 96 in', '168 x 244 cm'],
                   ['Full', '79 x 91 in', '200 x 230 cm', '86 x 80 in', '218 x 203 cm', '54 x 75 in', '137 x 191 cm', '80 x 96 in', '203 x 244 cm'],
-                  ['Queen', '87 x 94 in', '220 x 240 cm', '86 x 86 in', '218 x 218 cm', '60 x 80 in', '152 x 203 cm', '90 x 102 in', '229 x 259 cm'],
+                  ['Queen', '90 x 90 in', '229 x 229 cm', '90 x 90 in', '229 x 229 cm', '60 x 80 in', '152 x 203 cm', '90 x 102 in', '229 x 259 cm'],
                   ['King', '104 x 90 in', '264 x 229 cm', '86 x 98 in', '218 x 249 cm', '76 x 80 in', '193 x 203 cm', '108 x 102 in', '274 x 259 cm'],
                 ].map(([size, duvIn, duvCm, insIn, insCm, fitIn, fitCm, flatIn, flatCm]) => (
                   <tr key={size} className="border-b border-warm-gray/60 last:border-0">

@@ -7060,10 +7060,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-BEDSET4-BLUE-QUEEN-DUVET",
     "asin": "BEDSET4-BLUE-QUEEN-DUVET",
-    "title": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blue, Queen)",
+    "title": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blue, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-soft-microfiber-blue-queen",
-    "description": "Soft Microfiber Duvet Cover Only in Blue: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Blue: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber Duvet Cover Only in Blue: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Blue: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -7072,31 +7072,31 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/BEDSET4-BLUE-QUEEN/1.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blue, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blue, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-BLUE-QUEEN/2.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blue, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blue, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-BLUE-QUEEN/3.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blue, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blue, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-BLUE-QUEEN/4.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blue, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blue, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-BLUE-QUEEN/5.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blue, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blue, Queen)",
             "width": 1024,
             "height": 1024
         }
@@ -7316,10 +7316,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-BEDSET4-COFFEE-QUEEN-DUVET",
     "asin": "BEDSET4-COFFEE-QUEEN-DUVET",
-    "title": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Coffee, Queen)",
+    "title": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Coffee, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-soft-microfiber-coffee-queen",
-    "description": "Soft Microfiber Duvet Cover Only in Coffee: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Coffee Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Coffee: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Coffee Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber Duvet Cover Only in Coffee: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Coffee Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Coffee: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Coffee Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -7328,31 +7328,31 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/BEDSET4-COFFEE-QUEEN/1.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Coffee, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Coffee, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-COFFEE-QUEEN/2.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Coffee, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Coffee, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-COFFEE-QUEEN/3.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Coffee, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Coffee, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-COFFEE-QUEEN/4.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Coffee, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Coffee, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-COFFEE-QUEEN/5.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Coffee, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Coffee, Queen)",
             "width": 1254,
             "height": 1254
         }
@@ -7572,10 +7572,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-BEDSET4-LILAC-QUEEN-DUVET",
     "asin": "BEDSET4-LILAC-QUEEN-DUVET",
-    "title": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Lilac, Queen)",
+    "title": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Lilac, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-soft-microfiber-lilac-queen",
-    "description": "Soft Microfiber Duvet Cover Only in Lilac: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Lilac Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Lilac: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Lilac Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber Duvet Cover Only in Lilac: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Lilac Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Lilac: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Lilac Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -7584,31 +7584,31 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/BEDSET4-LILAC-QUEEN/1.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Lilac, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Lilac, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-LILAC-QUEEN/2.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Lilac, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Lilac, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-LILAC-QUEEN/3.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Lilac, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Lilac, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-LILAC-QUEEN/4.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Lilac, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Lilac, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-LILAC-QUEEN/5.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Lilac, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Lilac, Queen)",
             "width": 1024,
             "height": 1024
         }
@@ -7828,10 +7828,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-BEDSET4-MAUVE-QUEEN-DUVET",
     "asin": "BEDSET4-MAUVE-QUEEN-DUVET",
-    "title": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Mauve, Queen)",
+    "title": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Mauve, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-soft-microfiber-mauve-queen",
-    "description": "Soft Microfiber Duvet Cover Only in Mauve: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Mauve Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Mauve: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Mauve Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber Duvet Cover Only in Mauve: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Mauve Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Mauve: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Mauve Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -7840,31 +7840,31 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/BEDSET4-MAUVE-QUEEN/1.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Mauve, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Mauve, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-MAUVE-QUEEN/2.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Mauve, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Mauve, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-MAUVE-QUEEN/3.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Mauve, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Mauve, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-MAUVE-QUEEN/4.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Mauve, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Mauve, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-MAUVE-QUEEN/5.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Mauve, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Mauve, Queen)",
             "width": 1024,
             "height": 1024
         }
@@ -8084,10 +8084,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-BEDSET4-MOSS-QUEEN-DUVET",
     "asin": "BEDSET4-MOSS-QUEEN-DUVET",
-    "title": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Moss, Queen)",
+    "title": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Moss, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-soft-microfiber-moss-queen",
-    "description": "Soft Microfiber Duvet Cover Only in Moss: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Moss Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Moss: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Moss Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber Duvet Cover Only in Moss: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Moss Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Moss: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Moss Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -8096,31 +8096,31 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/BEDSET4-MOSS-QUEEN/1.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Moss, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Moss, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-MOSS-QUEEN/2.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Moss, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Moss, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-MOSS-QUEEN/3.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Moss, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Moss, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-MOSS-QUEEN/4.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Moss, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Moss, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-MOSS-QUEEN/5.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Moss, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Moss, Queen)",
             "width": 1254,
             "height": 1254
         }
@@ -8340,10 +8340,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-BEDSET4-PLAID-QUEEN-DUVET",
     "asin": "BEDSET4-PLAID-QUEEN-DUVET",
-    "title": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Plaid, Queen)",
+    "title": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Plaid, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-soft-microfiber-plaid-queen",
-    "description": "Soft Microfiber Duvet Cover Only in Plaid: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Plaid Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Plaid: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Plaid Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber Duvet Cover Only in Plaid: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Plaid Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Plaid: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Plaid Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -8352,31 +8352,31 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/BEDSET4-PLAID-QUEEN/1.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Plaid, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Plaid, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-PLAID-QUEEN/2.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Plaid, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Plaid, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-PLAID-QUEEN/3.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Plaid, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Plaid, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-PLAID-QUEEN/4.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Plaid, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Plaid, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-PLAID-QUEEN/5.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Plaid, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Plaid, Queen)",
             "width": 1024,
             "height": 1024
         }
@@ -8596,10 +8596,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-BEDSET4-SAGE-QUEEN-DUVET",
     "asin": "BEDSET4-SAGE-QUEEN-DUVET",
-    "title": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sage, Queen)",
+    "title": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sage, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-soft-microfiber-sage-queen",
-    "description": "Soft Microfiber Duvet Cover Only in Sage: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Sage Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Sage: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Sage Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber Duvet Cover Only in Sage: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Sage Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Sage: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Sage Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -8608,31 +8608,31 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/BEDSET4-SAGE-QUEEN/1.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sage, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sage, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-SAGE-QUEEN/2.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sage, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sage, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-SAGE-QUEEN/3.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sage, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sage, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-SAGE-QUEEN/4.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sage, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sage, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-SAGE-QUEEN/5.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sage, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sage, Queen)",
             "width": 1024,
             "height": 1024
         }
@@ -8854,10 +8854,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-BEDSET4-SLATE-QUEEN-DUVET",
     "asin": "BEDSET4-SLATE-QUEEN-DUVET",
-    "title": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Slate, Queen)",
+    "title": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Slate, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-soft-microfiber-slate-queen",
-    "description": "Soft Microfiber Duvet Cover Only in Slate: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Slate Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Slate: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Slate Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber Duvet Cover Only in Slate: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Slate Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Slate: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Slate Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -8867,31 +8867,31 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/BEDSET4-SLATE-QUEEN/1.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Slate, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Slate, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-SLATE-QUEEN/2.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Slate, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Slate, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-SLATE-QUEEN/3.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Slate, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Slate, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-SLATE-QUEEN/4.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Slate, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Slate, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-SLATE-QUEEN/5.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Slate, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Slate, Queen)",
             "width": 1024,
             "height": 1024
         }
@@ -9112,10 +9112,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-BEDSET4-TAN-QUEEN-DUVET",
     "asin": "BEDSET4-TAN-QUEEN-DUVET",
-    "title": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Tan, Queen)",
+    "title": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Tan, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-soft-microfiber-tan-queen",
-    "description": "Soft Microfiber Duvet Cover Only in Tan: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Tan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Tan: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Tan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber Duvet Cover Only in Tan: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Tan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber Duvet Cover Only in Tan: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Tan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -9124,31 +9124,31 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/BEDSET4-TAN-QUEEN/1.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Tan, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Tan, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/BEDSET4-TAN-QUEEN/2.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Tan, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Tan, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-TAN-QUEEN/3.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Tan, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Tan, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-TAN-QUEEN/4.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Tan, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Tan, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/BEDSET4-TAN-QUEEN/5.webp",
-            "altText": "Makimoo Soft Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Tan, Queen)",
+            "altText": "Makimoo Soft Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Tan, Queen)",
             "width": 1254,
             "height": 1254
         }
@@ -9320,10 +9320,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-DUVSET-BEANRED-QUEEN-DUVET",
     "asin": "DUVSET-BEANRED-QUEEN-DUVET",
-    "title": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Bean Red, Queen)",
+    "title": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Bean Red, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-soft-brushed-microfiber-beanred-queen",
-    "description": "Soft Brushed Microfiber Duvet Cover Only in Bean Red: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Bean Red Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Brushed Microfiber Duvet Cover Only in Bean Red: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Bean Red Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Brushed Microfiber Duvet Cover Only in Bean Red: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Bean Red Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Brushed Microfiber Duvet Cover Only in Bean Red: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Bean Red Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -9332,7 +9332,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/DUVSET-BEANRED-QUEEN/1.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Bean Red, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Bean Red, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -9528,10 +9528,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-DUVSET-BEIGE-QUEEN-DUVET",
     "asin": "DUVSET-BEIGE-QUEEN-DUVET",
-    "title": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
+    "title": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-soft-brushed-microfiber-beige-queen",
-    "description": "Soft Brushed Microfiber Duvet Cover Only in Soft Beige: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Brushed Microfiber Duvet Cover Only in Soft Beige: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Brushed Microfiber Duvet Cover Only in Soft Beige: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Brushed Microfiber Duvet Cover Only in Soft Beige: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -9540,31 +9540,31 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/DUVSET-BEIGE-QUEEN/1.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/DUVSET-BEIGE-QUEEN/2.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/DUVSET-BEIGE-QUEEN/3.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/DUVSET-BEIGE-QUEEN/4.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
             "width": 1024,
             "height": 1024
         },
         {
             "url": "/images/products/DUVSET-BEIGE-QUEEN/5.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
             "width": 1024,
             "height": 1024
         }
@@ -9997,10 +9997,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-DUVSET-PINK-QUEEN-DUVET",
     "asin": "DUVSET-PINK-QUEEN-DUVET",
-    "title": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Pink, Queen)",
+    "title": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Pink, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-soft-brushed-microfiber-pink-queen",
-    "description": "Soft Brushed Microfiber Duvet Cover Only in Pink: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Brushed Microfiber Duvet Cover Only in Pink: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Brushed Microfiber Duvet Cover Only in Pink: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Brushed Microfiber Duvet Cover Only in Pink: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -10009,31 +10009,31 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/DUVSET-PINK-QUEEN/1.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Pink, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Pink, Queen)",
             "width": 1200,
             "height": 1200
         },
         {
             "url": "/images/products/DUVSET-PINK-QUEEN/2.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Pink, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Pink, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/DUVSET-PINK-QUEEN/3.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Pink, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Pink, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/DUVSET-PINK-QUEEN/4.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Pink, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Pink, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/DUVSET-PINK-QUEEN/5.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Pink, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Pink, Queen)",
             "width": 1024,
             "height": 1024
         }
@@ -10253,10 +10253,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-DUVSET-WHITE-QUEEN-DUVET",
     "asin": "DUVSET-WHITE-QUEEN-DUVET",
-    "title": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (White, Queen)",
+    "title": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (White, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-soft-brushed-microfiber-white-queen",
-    "description": "Soft Brushed Microfiber Duvet Cover Only in White: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Brushed Microfiber Duvet Cover Only in White: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Brushed Microfiber Duvet Cover Only in White: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Brushed Microfiber Duvet Cover Only in White: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -10265,31 +10265,31 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/DUVSET-WHITE-QUEEN/1.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (White, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (White, Queen)",
             "width": 1200,
             "height": 1200
         },
         {
             "url": "/images/products/DUVSET-WHITE-QUEEN/2.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (White, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (White, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/DUVSET-WHITE-QUEEN/3.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (White, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (White, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/DUVSET-WHITE-QUEEN/4.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (White, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (White, Queen)",
             "width": 1254,
             "height": 1254
         },
         {
             "url": "/images/products/DUVSET-WHITE-QUEEN/5.webp",
-            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (White, Queen)",
+            "altText": "Makimoo Soft Brushed Microfiber Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (White, Queen)",
             "width": 1024,
             "height": 1024
         }
@@ -11583,10 +11583,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-PERCALE-EUCA-QUEEN-DUVET",
     "asin": "PERCALE-EUCA-QUEEN-DUVET",
-    "title": "Makimoo Cotton Percale Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Eucalyptus, Queen)",
+    "title": "Makimoo Cotton Percale Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Eucalyptus, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-percale-euca-queen",
-    "description": "Cotton Percale Duvet Cover Only in Eucalyptus: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Eucalyptus Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Percale Duvet Cover Only in Eucalyptus: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Eucalyptus Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Percale Duvet Cover Only in Eucalyptus: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Eucalyptus Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Percale Duvet Cover Only in Eucalyptus: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Eucalyptus Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -11595,7 +11595,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/PERCALE-EUCA-QUEEN/1.webp",
-            "altText": "Makimoo Cotton Percale Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Eucalyptus, Queen)",
+            "altText": "Makimoo Cotton Percale Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Eucalyptus, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -11743,10 +11743,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-PERCALE-LAVENDER-QUEEN-DUVET",
     "asin": "PERCALE-LAVENDER-QUEEN-DUVET",
-    "title": "Makimoo Cotton Percale Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Lavender Fog, Queen)",
+    "title": "Makimoo Cotton Percale Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Lavender Fog, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-percale-lavender-queen",
-    "description": "Cotton Percale Duvet Cover Only in Lavender Fog: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Lavender Fog Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Percale Duvet Cover Only in Lavender Fog: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Lavender Fog Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Percale Duvet Cover Only in Lavender Fog: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Lavender Fog Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Percale Duvet Cover Only in Lavender Fog: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Lavender Fog Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -11755,7 +11755,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/PERCALE-LAVENDER-QUEEN/1.webp",
-            "altText": "Makimoo Cotton Percale Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Lavender Fog, Queen)",
+            "altText": "Makimoo Cotton Percale Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Lavender Fog, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -12143,10 +12143,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-SATEEN4-BEIGE-QUEEN-DUVET",
     "asin": "SATEEN4-BEIGE-QUEEN-DUVET",
-    "title": "Makimoo Cotton Sateen Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
+    "title": "Makimoo Cotton Sateen Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-sateen-beige-queen",
-    "description": "Cotton Sateen Duvet Cover Only in Soft Beige: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Sateen Duvet Cover Only in Soft Beige: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Sateen Duvet Cover Only in Soft Beige: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Sateen Duvet Cover Only in Soft Beige: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -12155,7 +12155,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/SATEEN4-BEIGE-QUEEN/1.webp",
-            "altText": "Makimoo Cotton Sateen Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
+            "altText": "Makimoo Cotton Sateen Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Soft Beige, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -12305,10 +12305,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-SATEEN4-CREAM-TWIN-QUEEN-DUVET",
     "asin": "SATEEN4-CREAM-TWIN-QUEEN-DUVET",
-    "title": "Makimoo Cotton Sateen Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Cream White, Queen)",
+    "title": "Makimoo Cotton Sateen Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Cream White, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-sateen-cream-queen",
-    "description": "Cotton Sateen Duvet Cover Only in Cream White: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Cream White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Sateen Duvet Cover Only in Cream White: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Cream White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Sateen Duvet Cover Only in Cream White: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Cream White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Sateen Duvet Cover Only in Cream White: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Cream White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -12318,7 +12318,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/SATEEN4-CREAM-TWIN/1.webp",
-            "altText": "Makimoo Cotton Sateen Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Cream White, Queen)",
+            "altText": "Makimoo Cotton Sateen Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Cream White, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -12467,10 +12467,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-SATEEN4-MUSTARD-QUEEN-DUVET",
     "asin": "SATEEN4-MUSTARD-QUEEN-DUVET",
-    "title": "Makimoo Cotton Sateen Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Mustard Yellow, Queen)",
+    "title": "Makimoo Cotton Sateen Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Mustard Yellow, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-sateen-mustard-queen",
-    "description": "Cotton Sateen Duvet Cover Only in Mustard Yellow: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Mustard Yellow Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Sateen Duvet Cover Only in Mustard Yellow: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Mustard Yellow Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Sateen Duvet Cover Only in Mustard Yellow: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Mustard Yellow Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Sateen Duvet Cover Only in Mustard Yellow: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Mustard Yellow Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -12479,7 +12479,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/SATEEN4-MUSTARD-QUEEN/1.webp",
-            "altText": "Makimoo Cotton Sateen Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Mustard Yellow, Queen)",
+            "altText": "Makimoo Cotton Sateen Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Mustard Yellow, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -12627,10 +12627,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-SATEEN4-OLIVE-QUEEN-DUVET",
     "asin": "SATEEN4-OLIVE-QUEEN-DUVET",
-    "title": "Makimoo Cotton Sateen Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Olive Green, Queen)",
+    "title": "Makimoo Cotton Sateen Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Olive Green, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-sateen-olive-queen",
-    "description": "Cotton Sateen Duvet Cover Only in Olive Green: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Olive Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Sateen Duvet Cover Only in Olive Green: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Olive Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Sateen Duvet Cover Only in Olive Green: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Olive Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Sateen Duvet Cover Only in Olive Green: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Olive Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -12639,7 +12639,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/SATEEN4-OLIVE-QUEEN/1.webp",
-            "altText": "Makimoo Cotton Sateen Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Olive Green, Queen)",
+            "altText": "Makimoo Cotton Sateen Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Olive Green, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -12787,10 +12787,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-SATEEN4-TAUPE-QUEEN-DUVET",
     "asin": "SATEEN4-TAUPE-QUEEN-DUVET",
-    "title": "Makimoo Cotton Sateen Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Taupe, Queen)",
+    "title": "Makimoo Cotton Sateen Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Taupe, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-sateen-taupe-queen",
-    "description": "Cotton Sateen Duvet Cover Only in Taupe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Taupe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Sateen Duvet Cover Only in Taupe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Taupe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Sateen Duvet Cover Only in Taupe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Taupe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Sateen Duvet Cover Only in Taupe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Taupe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -12799,7 +12799,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/SATEEN4-TAUPE-QUEEN/1.webp",
-            "altText": "Makimoo Cotton Sateen Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Taupe, Queen)",
+            "altText": "Makimoo Cotton Sateen Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Taupe, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -12947,10 +12947,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-SATEEN4-TERRACOTTA-QUEEN-DUVET",
     "asin": "SATEEN4-TERRACOTTA-QUEEN-DUVET",
-    "title": "Makimoo Cotton Sateen Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Terracotta, Queen)",
+    "title": "Makimoo Cotton Sateen Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Terracotta, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-sateen-terracotta-queen",
-    "description": "Cotton Sateen Duvet Cover Only in Terracotta: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Terracotta Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Sateen Duvet Cover Only in Terracotta: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Terracotta Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Sateen Duvet Cover Only in Terracotta: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Terracotta Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Sateen Duvet Cover Only in Terracotta: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Terracotta Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -12959,7 +12959,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/SATEEN4-TERRACOTTA-QUEEN/1.webp",
-            "altText": "Makimoo Cotton Sateen Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Terracotta, Queen)",
+            "altText": "Makimoo Cotton Sateen Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Terracotta, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -13121,10 +13121,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-WASHSTRIPE-SAGEGREEN-QUEEN-DUVET",
     "asin": "WASHSTRIPE-SAGEGREEN-QUEEN-DUVET",
-    "title": "Makimoo Washed Cotton Stripe Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sage Green, Queen)",
+    "title": "Makimoo Washed Cotton Stripe Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sage Green, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-washed-cotton-stripe-sagegreen-queen",
-    "description": "Washed Cotton Stripe Duvet Cover Only in Sage Green: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Sage Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Washed Cotton Stripe Duvet Cover Only in Sage Green: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Sage Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Washed Cotton Stripe Duvet Cover Only in Sage Green: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Sage Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Washed Cotton Stripe Duvet Cover Only in Sage Green: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Sage Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -13134,13 +13134,13 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/WASHSTRIPE-SAGEGREEN-QUEEN/1.webp",
-            "altText": "Makimoo Washed Cotton Stripe Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sage Green, Queen)",
+            "altText": "Makimoo Washed Cotton Stripe Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sage Green, Queen)",
             "width": 1440,
             "height": 1920
         },
         {
             "url": "/images/products/WASHSTRIPE-SAGEGREEN-QUEEN/2.webp",
-            "altText": "Makimoo Washed Cotton Stripe Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sage Green, Queen)",
+            "altText": "Makimoo Washed Cotton Stripe Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sage Green, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -13345,8 +13345,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-BEDSET4-BLUE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Microfiber Duvet Cover 2 Pillowcases (Blue)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-microfiber-blue-queen",
-    "description": "Soft Microfiber in Blue: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber in Blue: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber in Blue: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber in Blue: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -13601,8 +13601,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-BEDSET4-COFFEE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Microfiber Duvet Cover 2 Pillowcases (Coffee)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-microfiber-coffee-queen",
-    "description": "Soft Microfiber in Coffee: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Coffee Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber in Coffee: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Coffee Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber in Coffee: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Coffee Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber in Coffee: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Coffee Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -13857,8 +13857,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-BEDSET4-LILAC-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Microfiber Duvet Cover 2 Pillowcases (Lilac)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-microfiber-lilac-queen",
-    "description": "Soft Microfiber in Lilac: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Lilac Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber in Lilac: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Lilac Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber in Lilac: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Lilac Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber in Lilac: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Lilac Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -14113,8 +14113,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-BEDSET4-MAUVE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Microfiber Duvet Cover 2 Pillowcases (Mauve)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-microfiber-mauve-queen",
-    "description": "Soft Microfiber in Mauve: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Mauve Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber in Mauve: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Mauve Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber in Mauve: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Mauve Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber in Mauve: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Mauve Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -14369,8 +14369,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-BEDSET4-MOSS-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Microfiber Duvet Cover 2 Pillowcases (Moss)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-microfiber-moss-queen",
-    "description": "Soft Microfiber in Moss: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Moss Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber in Moss: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Moss Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber in Moss: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Moss Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber in Moss: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Moss Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -14625,8 +14625,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-BEDSET4-PLAID-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Microfiber Duvet Cover 2 Pillowcases (Plaid)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-microfiber-plaid-queen",
-    "description": "Soft Microfiber in Plaid: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Plaid Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber in Plaid: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Plaid Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber in Plaid: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Plaid Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber in Plaid: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Plaid Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -14881,8 +14881,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-BEDSET4-SAGE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Microfiber Duvet Cover 2 Pillowcases (Sage)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-microfiber-sage-queen",
-    "description": "Soft Microfiber in Sage: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Sage Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber in Sage: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Sage Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber in Sage: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Sage Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber in Sage: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Sage Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -15139,8 +15139,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-BEDSET4-SLATE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Microfiber Duvet Cover 2 Pillowcases (Slate)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-microfiber-slate-queen",
-    "description": "Soft Microfiber in Slate: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Slate Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber in Slate: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Slate Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber in Slate: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Slate Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber in Slate: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Slate Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -15397,8 +15397,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-BEDSET4-TAN-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Microfiber Duvet Cover 2 Pillowcases (Tan)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-microfiber-tan-queen",
-    "description": "Soft Microfiber in Tan: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Tan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Microfiber in Tan: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Tan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Microfiber in Tan: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Tan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Microfiber in Tan: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Tan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -15605,8 +15605,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-DUVSET-BEANRED-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Brushed Microfiber Duvet Cover 2 Pillowcases (Bean Red)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-brushed-microfiber-beanred-queen",
-    "description": "Soft Brushed Microfiber in Bean Red: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Bean Red Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Brushed Microfiber in Bean Red: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Bean Red Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Brushed Microfiber in Bean Red: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Bean Red Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Brushed Microfiber in Bean Red: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Bean Red Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -15813,8 +15813,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-DUVSET-BEIGE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Brushed Microfiber Duvet Cover 2 Pillowcases (Soft Beige)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-brushed-microfiber-beige-queen",
-    "description": "Soft Brushed Microfiber in Soft Beige: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Brushed Microfiber in Soft Beige: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Brushed Microfiber in Soft Beige: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Brushed Microfiber in Soft Beige: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -16083,8 +16083,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-DUVSET-GRAY-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Brushed Microfiber Duvet Cover 2 Pillowcases (Gray)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-brushed-microfiber-gray-queen",
-    "description": "Soft Brushed Microfiber in Gray: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Gray Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Brushed Microfiber in Gray: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Gray Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Brushed Microfiber in Gray: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Gray Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Brushed Microfiber in Gray: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Gray Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -16353,8 +16353,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-DUVSET-PINK-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Brushed Microfiber Duvet Cover 2 Pillowcases (Pink)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-brushed-microfiber-pink-queen",
-    "description": "Soft Brushed Microfiber in Pink: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Brushed Microfiber in Pink: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Brushed Microfiber in Pink: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Brushed Microfiber in Pink: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -16609,8 +16609,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-DUVSET-WHITE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Brushed Microfiber Duvet Cover 2 Pillowcases (White)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-soft-brushed-microfiber-white-queen",
-    "description": "Soft Brushed Microfiber in White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Brushed Microfiber in White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Brushed Microfiber in White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Brushed Microfiber in White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -16865,8 +16865,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-LINEN3-CHARCOAL-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece 100% Linen Duvet Cover 2 Pillowcases (Charcoal Stripe)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-100-linen-charcoal-queen",
-    "description": "100% Linen in Charcoal Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Charcoal Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>100% Linen in Charcoal Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Charcoal Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "100% Linen in Charcoal Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Charcoal Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>100% Linen in Charcoal Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Charcoal Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -17121,8 +17121,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-LINEN3-DUSTYBLUE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece 100% Linen Duvet Cover 2 Pillowcases (Dusty Blue)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-100-linen-dustyblue-queen",
-    "description": "100% Linen in Dusty Blue: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Dusty Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>100% Linen in Dusty Blue: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Dusty Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "100% Linen in Dusty Blue: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Dusty Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>100% Linen in Dusty Blue: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Dusty Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -17389,8 +17389,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-LINEN3-IVORY-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece 100% Linen Duvet Cover 2 Pillowcases (Ivory White)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-100-linen-ivory-queen",
-    "description": "100% Linen in Ivory White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Ivory White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>100% Linen in Ivory White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Ivory White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "100% Linen in Ivory White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Ivory White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>100% Linen in Ivory White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Ivory White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -17657,8 +17657,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-LINEN3-OATMEAL-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece 100% Linen Duvet Cover 2 Pillowcases (Oatmeal)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-100-linen-oatmeal-queen",
-    "description": "100% Linen in Oatmeal: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Oatmeal Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>100% Linen in Oatmeal: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Oatmeal Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "100% Linen in Oatmeal: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Oatmeal Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>100% Linen in Oatmeal: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Oatmeal Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -17915,8 +17915,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-LINEN3-SAGE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece 100% Linen Duvet Cover 2 Pillowcases (Sage)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-100-linen-sage-queen",
-    "description": "100% Linen in Sage: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Sage Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>100% Linen in Sage: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Sage Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "100% Linen in Sage: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Sage Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>100% Linen in Sage: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Sage Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -18125,8 +18125,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-SATEEN4-BEIGE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Sateen Duvet Cover 2 Pillowcases (Soft Beige)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-sateen-beige-queen",
-    "description": "Cotton Sateen in Soft Beige: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Sateen in Soft Beige: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Sateen in Soft Beige: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Sateen in Soft Beige: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Soft Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -18287,8 +18287,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-SATEEN4-CREAM-TWIN-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Sateen Duvet Cover 2 Pillowcases (Cream White)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-sateen-cream-queen",
-    "description": "Cotton Sateen in Cream White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Cream White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Sateen in Cream White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Cream White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Sateen in Cream White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Cream White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Sateen in Cream White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Cream White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -18449,8 +18449,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-SATEEN4-MUSTARD-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Sateen Duvet Cover 2 Pillowcases (Mustard Yellow)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-sateen-mustard-queen",
-    "description": "Cotton Sateen in Mustard Yellow: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Mustard Yellow Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Sateen in Mustard Yellow: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Mustard Yellow Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Sateen in Mustard Yellow: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Mustard Yellow Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Sateen in Mustard Yellow: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Mustard Yellow Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -18609,8 +18609,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-SATEEN4-OLIVE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Sateen Duvet Cover 2 Pillowcases (Olive Green)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-sateen-olive-queen",
-    "description": "Cotton Sateen in Olive Green: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Olive Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Sateen in Olive Green: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Olive Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Sateen in Olive Green: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Olive Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Sateen in Olive Green: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Olive Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -18769,8 +18769,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-SATEEN4-TAUPE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Sateen Duvet Cover 2 Pillowcases (Taupe)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-sateen-taupe-queen",
-    "description": "Cotton Sateen in Taupe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Taupe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Sateen in Taupe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Taupe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Sateen in Taupe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Taupe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Sateen in Taupe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Taupe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -18929,8 +18929,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-SATEEN4-TERRACOTTA-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Sateen Duvet Cover 2 Pillowcases (Terracotta)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-sateen-terracotta-queen",
-    "description": "Cotton Sateen in Terracotta: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Terracotta Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Sateen in Terracotta: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Terracotta Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Sateen in Terracotta: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Terracotta Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Sateen in Terracotta: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Terracotta Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -19103,8 +19103,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-WASHSTRIPE-SAGEGREEN-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Washed Cotton Stripe Duvet Cover 2 Pillowcases (Sage Green)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-washed-cotton-stripe-sagegreen-queen",
-    "description": "Washed Cotton Stripe in Sage Green: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Sage Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Washed Cotton Stripe in Sage Green: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Sage Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Washed Cotton Stripe in Sage Green: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Sage Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Washed Cotton Stripe in Sage Green: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Sage Green Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -31577,10 +31577,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1025015219200-C1-QUEEN-DUVET",
     "asin": "1025015219200-C1-QUEEN-DUVET",
-    "title": "Makimoo Cotton Blend Muslin Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Grey, Queen)",
+    "title": "Makimoo Cotton Blend Muslin Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Grey, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-blend-muslin-grey-queen-1025015219200-c1-duvet",
-    "description": "Cotton Blend Muslin Duvet Cover Only in Grey: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Grey Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Blend Muslin Duvet Cover Only in Grey: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Grey Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Blend Muslin Duvet Cover Only in Grey: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Grey Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Blend Muslin Duvet Cover Only in Grey: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Grey Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -31590,7 +31590,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1025015219200-C1/1.webp",
-            "altText": "Makimoo Cotton Blend Muslin Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Grey, Queen)",
+            "altText": "Makimoo Cotton Blend Muslin Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Grey, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -31741,10 +31741,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1025015219200-C2-QUEEN-DUVET",
     "asin": "1025015219200-C2-QUEEN-DUVET",
-    "title": "Makimoo Cotton Blend Muslin Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Navy, Queen)",
+    "title": "Makimoo Cotton Blend Muslin Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Navy, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-blend-muslin-navy-queen-1025015219200-c2-duvet",
-    "description": "Cotton Blend Muslin Duvet Cover Only in Navy: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Navy Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Blend Muslin Duvet Cover Only in Navy: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Navy Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Blend Muslin Duvet Cover Only in Navy: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Navy Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Blend Muslin Duvet Cover Only in Navy: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Navy Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -31754,7 +31754,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1025015219200-C2/1.webp",
-            "altText": "Makimoo Cotton Blend Muslin Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Navy, Queen)",
+            "altText": "Makimoo Cotton Blend Muslin Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Navy, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -31905,10 +31905,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1025015219200-C3-QUEEN-DUVET",
     "asin": "1025015219200-C3-QUEEN-DUVET",
-    "title": "Makimoo Cotton Blend Muslin Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Brown, Queen)",
+    "title": "Makimoo Cotton Blend Muslin Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Brown, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-blend-muslin-brown-queen-1025015219200-c3-duvet",
-    "description": "Cotton Blend Muslin Duvet Cover Only in Brown: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Brown Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Blend Muslin Duvet Cover Only in Brown: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Brown Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Blend Muslin Duvet Cover Only in Brown: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Brown Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Blend Muslin Duvet Cover Only in Brown: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Brown Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -31918,7 +31918,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1025015219200-C3/1.webp",
-            "altText": "Makimoo Cotton Blend Muslin Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Brown, Queen)",
+            "altText": "Makimoo Cotton Blend Muslin Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Brown, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -32067,10 +32067,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1071466105053-C1-QUEEN-DUVET",
     "asin": "1071466105053-C1-QUEEN-DUVET",
-    "title": "Makimoo Cotton Feel Gingham Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Black Gingham, Queen)",
+    "title": "Makimoo Cotton Feel Gingham Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Black Gingham, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-feel-gingham-black-queen-1071466105053-c1-duvet",
-    "description": "Cotton Feel Gingham Duvet Cover Only in Black Gingham: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Black Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Gingham Duvet Cover Only in Black Gingham: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Black Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Gingham Duvet Cover Only in Black Gingham: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Black Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Gingham Duvet Cover Only in Black Gingham: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Black Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -32079,7 +32079,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1071466105053-C1/1.webp",
-            "altText": "Makimoo Cotton Feel Gingham Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Black Gingham, Queen)",
+            "altText": "Makimoo Cotton Feel Gingham Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Black Gingham, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -32227,10 +32227,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1071466105053-C10-QUEEN-DUVET",
     "asin": "1071466105053-C10-QUEEN-DUVET",
-    "title": "Makimoo Cotton Feel Polka Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blue Polka, Queen)",
+    "title": "Makimoo Cotton Feel Polka Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blue Polka, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-feel-polka-blue-queen-1071466105053-c10-duvet",
-    "description": "Cotton Feel Polka Duvet Cover Only in Blue Polka: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Blue Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Polka Duvet Cover Only in Blue Polka: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Blue Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Polka Duvet Cover Only in Blue Polka: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Blue Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Polka Duvet Cover Only in Blue Polka: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Blue Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -32239,7 +32239,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1071466105053-C10/1.webp",
-            "altText": "Makimoo Cotton Feel Polka Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blue Polka, Queen)",
+            "altText": "Makimoo Cotton Feel Polka Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blue Polka, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -32389,10 +32389,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1071466105053-C11-QUEEN-DUVET",
     "asin": "1071466105053-C11-QUEEN-DUVET",
-    "title": "Makimoo Cotton Feel Checker Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Black Checker, Queen)",
+    "title": "Makimoo Cotton Feel Checker Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Black Checker, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-feel-checker-black-queen-1071466105053-c11-duvet",
-    "description": "Cotton Feel Checker Duvet Cover Only in Black Checker: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Black Checker Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Checker Duvet Cover Only in Black Checker: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Black Checker Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Checker Duvet Cover Only in Black Checker: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Black Checker Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Checker Duvet Cover Only in Black Checker: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Black Checker Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -32402,7 +32402,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1071466105053-C11/1.webp",
-            "altText": "Makimoo Cotton Feel Checker Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Black Checker, Queen)",
+            "altText": "Makimoo Cotton Feel Checker Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Black Checker, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -32551,10 +32551,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1071466105053-C2-QUEEN-DUVET",
     "asin": "1071466105053-C2-QUEEN-DUVET",
-    "title": "Makimoo Cotton Feel Gingham Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blue Gingham, Queen)",
+    "title": "Makimoo Cotton Feel Gingham Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blue Gingham, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-feel-gingham-blue-queen-1071466105053-c2-duvet",
-    "description": "Cotton Feel Gingham Duvet Cover Only in Blue Gingham: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Blue Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Gingham Duvet Cover Only in Blue Gingham: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Blue Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Gingham Duvet Cover Only in Blue Gingham: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Blue Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Gingham Duvet Cover Only in Blue Gingham: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Blue Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -32563,7 +32563,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1071466105053-C2/1.webp",
-            "altText": "Makimoo Cotton Feel Gingham Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blue Gingham, Queen)",
+            "altText": "Makimoo Cotton Feel Gingham Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blue Gingham, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -32711,10 +32711,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1071466105053-C3-QUEEN-DUVET",
     "asin": "1071466105053-C3-QUEEN-DUVET",
-    "title": "Makimoo Cotton Feel Gingham Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Grey Gingham, Queen)",
+    "title": "Makimoo Cotton Feel Gingham Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Grey Gingham, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-feel-gingham-grey-queen-1071466105053-c3-duvet",
-    "description": "Cotton Feel Gingham Duvet Cover Only in Grey Gingham: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Grey Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Gingham Duvet Cover Only in Grey Gingham: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Grey Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Gingham Duvet Cover Only in Grey Gingham: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Grey Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Gingham Duvet Cover Only in Grey Gingham: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Grey Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -32723,7 +32723,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1071466105053-C3/1.webp",
-            "altText": "Makimoo Cotton Feel Gingham Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Grey Gingham, Queen)",
+            "altText": "Makimoo Cotton Feel Gingham Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Grey Gingham, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -32871,10 +32871,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1071466105053-C4-QUEEN-DUVET",
     "asin": "1071466105053-C4-QUEEN-DUVET",
-    "title": "Makimoo Cotton Feel Check Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Yellow Check, Queen)",
+    "title": "Makimoo Cotton Feel Check Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Yellow Check, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-feel-check-yellow-queen-1071466105053-c4-duvet",
-    "description": "Cotton Feel Check Duvet Cover Only in Yellow Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Yellow Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Check Duvet Cover Only in Yellow Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Yellow Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Check Duvet Cover Only in Yellow Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Yellow Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Check Duvet Cover Only in Yellow Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Yellow Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -32883,7 +32883,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1071466105053-C4/1.webp",
-            "altText": "Makimoo Cotton Feel Check Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Yellow Check, Queen)",
+            "altText": "Makimoo Cotton Feel Check Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Yellow Check, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -33033,10 +33033,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1071466105053-C5-QUEEN-DUVET",
     "asin": "1071466105053-C5-QUEEN-DUVET",
-    "title": "Makimoo Cotton Feel Check Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sage Pink Check, Queen)",
+    "title": "Makimoo Cotton Feel Check Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sage Pink Check, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-feel-check-sage-pink-queen-1071466105053-c5-duvet",
-    "description": "Cotton Feel Check Duvet Cover Only in Sage Pink Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Sage Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Check Duvet Cover Only in Sage Pink Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Sage Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Check Duvet Cover Only in Sage Pink Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Sage Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Check Duvet Cover Only in Sage Pink Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Sage Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -33046,7 +33046,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1071466105053-C5/1.webp",
-            "altText": "Makimoo Cotton Feel Check Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sage Pink Check, Queen)",
+            "altText": "Makimoo Cotton Feel Check Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sage Pink Check, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -33195,10 +33195,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1071466105053-C6-QUEEN-DUVET",
     "asin": "1071466105053-C6-QUEEN-DUVET",
-    "title": "Makimoo Cotton Feel Check Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Turquoise Check, Queen)",
+    "title": "Makimoo Cotton Feel Check Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Turquoise Check, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-feel-check-turquoise-queen-1071466105053-c6-duvet",
-    "description": "Cotton Feel Check Duvet Cover Only in Turquoise Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Turquoise Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Check Duvet Cover Only in Turquoise Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Turquoise Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Check Duvet Cover Only in Turquoise Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Turquoise Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Check Duvet Cover Only in Turquoise Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Turquoise Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -33207,7 +33207,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1071466105053-C6/1.webp",
-            "altText": "Makimoo Cotton Feel Check Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Turquoise Check, Queen)",
+            "altText": "Makimoo Cotton Feel Check Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Turquoise Check, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -33355,10 +33355,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1071466105053-C7-QUEEN-DUVET",
     "asin": "1071466105053-C7-QUEEN-DUVET",
-    "title": "Makimoo Cotton Feel Check Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Pink Check, Queen)",
+    "title": "Makimoo Cotton Feel Check Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Pink Check, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-feel-check-pink-queen-1071466105053-c7-duvet",
-    "description": "Cotton Feel Check Duvet Cover Only in Pink Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Check Duvet Cover Only in Pink Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Check Duvet Cover Only in Pink Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Check Duvet Cover Only in Pink Check: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -33367,7 +33367,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1071466105053-C7/1.webp",
-            "altText": "Makimoo Cotton Feel Check Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Pink Check, Queen)",
+            "altText": "Makimoo Cotton Feel Check Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Pink Check, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -33515,10 +33515,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1071466105053-C8-QUEEN-DUVET",
     "asin": "1071466105053-C8-QUEEN-DUVET",
-    "title": "Makimoo Cotton Feel Tartan Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Green Tartan, Queen)",
+    "title": "Makimoo Cotton Feel Tartan Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Green Tartan, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-feel-tartan-green-queen-1071466105053-c8-duvet",
-    "description": "Cotton Feel Tartan Duvet Cover Only in Green Tartan: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Green Tartan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Tartan Duvet Cover Only in Green Tartan: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Green Tartan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Tartan Duvet Cover Only in Green Tartan: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Green Tartan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Tartan Duvet Cover Only in Green Tartan: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Green Tartan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -33527,7 +33527,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1071466105053-C8/1.webp",
-            "altText": "Makimoo Cotton Feel Tartan Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Green Tartan, Queen)",
+            "altText": "Makimoo Cotton Feel Tartan Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Green Tartan, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -33677,10 +33677,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-1071466105053-C9-QUEEN-DUVET",
     "asin": "1071466105053-C9-QUEEN-DUVET",
-    "title": "Makimoo Cotton Feel Polka Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Cream Polka, Queen)",
+    "title": "Makimoo Cotton Feel Polka Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Cream Polka, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-feel-polka-cream-queen-1071466105053-c9-duvet",
-    "description": "Cotton Feel Polka Duvet Cover Only in Cream Polka: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Cream Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Polka Duvet Cover Only in Cream Polka: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Cream Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Polka Duvet Cover Only in Cream Polka: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Cream Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Polka Duvet Cover Only in Cream Polka: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Cream Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -33690,7 +33690,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/1071466105053-C9/1.webp",
-            "altText": "Makimoo Cotton Feel Polka Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Cream Polka, Queen)",
+            "altText": "Makimoo Cotton Feel Polka Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Cream Polka, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -33841,10 +33841,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-MK-BTFLY4-MOCHA-QUEEN-DUVET",
     "asin": "MK-BTFLY4-MOCHA-QUEEN-DUVET",
-    "title": "Makimoo Linen Feel Butterfly Print Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Mocha Butterfly, Queen)",
+    "title": "Makimoo Linen Feel Butterfly Print Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Mocha Butterfly, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-linen-feel-butterfly-mocha-queen-mk-btfly4-mocha-duvet",
-    "description": "Linen Feel Butterfly Print Duvet Cover Only in Mocha Butterfly: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Mocha Butterfly Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Linen Feel Butterfly Print Duvet Cover Only in Mocha Butterfly: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Mocha Butterfly Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Linen Feel Butterfly Print Duvet Cover Only in Mocha Butterfly: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Mocha Butterfly Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Linen Feel Butterfly Print Duvet Cover Only in Mocha Butterfly: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Mocha Butterfly Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -33854,7 +33854,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/MK-BTFLY4-MOCHA-QUEEN/1.webp",
-            "altText": "Makimoo Linen Feel Butterfly Print Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Mocha Butterfly, Queen)",
+            "altText": "Makimoo Linen Feel Butterfly Print Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Mocha Butterfly, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -34005,10 +34005,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-MK-FLORAL4-GREY-QUEEN-DUVET",
     "asin": "MK-FLORAL4-GREY-QUEEN-DUVET",
-    "title": "Makimoo Linen Feel Floral Print Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Grey Floral, Queen)",
+    "title": "Makimoo Linen Feel Floral Print Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Grey Floral, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-linen-feel-floral-grey-queen-mk-floral4-grey-duvet",
-    "description": "Linen Feel Floral Print Duvet Cover Only in Grey Floral: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Grey Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Linen Feel Floral Print Duvet Cover Only in Grey Floral: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Grey Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Linen Feel Floral Print Duvet Cover Only in Grey Floral: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Grey Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Linen Feel Floral Print Duvet Cover Only in Grey Floral: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Grey Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -34018,7 +34018,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/MK-FLORAL4-GREY-QUEEN/1.webp",
-            "altText": "Makimoo Linen Feel Floral Print Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Grey Floral, Queen)",
+            "altText": "Makimoo Linen Feel Floral Print Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Grey Floral, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -34169,10 +34169,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-MK-HEART4-TAN-QUEEN-DUVET",
     "asin": "MK-HEART4-TAN-QUEEN-DUVET",
-    "title": "Makimoo Linen Feel Heart Print Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Tan Heart, Queen)",
+    "title": "Makimoo Linen Feel Heart Print Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Tan Heart, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-linen-feel-heart-tan-queen-mk-heart4-tan-duvet",
-    "description": "Linen Feel Heart Print Duvet Cover Only in Tan Heart: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Tan Heart Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Linen Feel Heart Print Duvet Cover Only in Tan Heart: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Tan Heart Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Linen Feel Heart Print Duvet Cover Only in Tan Heart: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Tan Heart Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Linen Feel Heart Print Duvet Cover Only in Tan Heart: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Tan Heart Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -34182,7 +34182,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/MK-HEART4-TAN-QUEEN/1.webp",
-            "altText": "Makimoo Linen Feel Heart Print Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Tan Heart, Queen)",
+            "altText": "Makimoo Linen Feel Heart Print Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Tan Heart, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -34333,10 +34333,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-MK-PRINT4-BLUE-QUEEN-DUVET",
     "asin": "MK-PRINT4-BLUE-QUEEN-DUVET",
-    "title": "Makimoo Linen Feel Print Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blue Print, Queen)",
+    "title": "Makimoo Linen Feel Print Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blue Print, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-linen-feel-print-blue-queen-mk-print4-blue-duvet",
-    "description": "Linen Feel Print Duvet Cover Only in Blue Print: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Blue Print Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Linen Feel Print Duvet Cover Only in Blue Print: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Blue Print Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Linen Feel Print Duvet Cover Only in Blue Print: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Blue Print Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Linen Feel Print Duvet Cover Only in Blue Print: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Blue Print Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -34346,7 +34346,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/MK-PRINT4-BLUE-QUEEN/1.webp",
-            "altText": "Makimoo Linen Feel Print Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blue Print, Queen)",
+            "altText": "Makimoo Linen Feel Print Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blue Print, Queen)",
             "width": 1440,
             "height": 1920
         }
@@ -34497,10 +34497,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-PERCALECHECK-SAND-QUEEN-DUVET",
     "asin": "PERCALECHECK-SAND-QUEEN-DUVET",
-    "title": "Makimoo Soft Washed Cotton Feel Check Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sand Beige, Queen)",
+    "title": "Makimoo Soft Washed Cotton Feel Check Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sand Beige, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-percale-check-jacquard-sand-queen",
-    "description": "Soft Washed Cotton Feel Check Duvet Cover Only in Sand Beige: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Sand Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Washed Cotton Feel Check Duvet Cover Only in Sand Beige: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Sand Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Washed Cotton Feel Check Duvet Cover Only in Sand Beige: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Sand Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Washed Cotton Feel Check Duvet Cover Only in Sand Beige: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Sand Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -34510,7 +34510,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/PERCALECHECK-SAND-QUEEN/1.webp",
-            "altText": "Makimoo Soft Washed Cotton Feel Check Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sand Beige, Queen)",
+            "altText": "Makimoo Soft Washed Cotton Feel Check Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sand Beige, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -34830,10 +34830,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-PERCALEJAC-ROSE-QUEEN-DUVET",
     "asin": "PERCALEJAC-ROSE-QUEEN-DUVET",
-    "title": "Makimoo Cotton Percale Jacquard Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Dusty Pink, Queen)",
+    "title": "Makimoo Cotton Percale Jacquard Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Dusty Pink, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-cotton-percale-jacquard-rose-queen",
-    "description": "Cotton Percale Jacquard Duvet Cover Only in Dusty Pink: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Dusty Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Percale Jacquard Duvet Cover Only in Dusty Pink: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Dusty Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Percale Jacquard Duvet Cover Only in Dusty Pink: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Dusty Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Percale Jacquard Duvet Cover Only in Dusty Pink: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Dusty Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -34842,13 +34842,13 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/PERCALEJAC-ROSE-QUEEN/1.webp",
-            "altText": "Makimoo Cotton Percale Jacquard Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Dusty Pink, Queen)",
+            "altText": "Makimoo Cotton Percale Jacquard Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Dusty Pink, Queen)",
             "width": 1200,
             "height": 1200
         },
         {
             "url": "/images/products/PERCALEJAC-ROSE-QUEEN/2.webp",
-            "altText": "Makimoo Cotton Percale Jacquard Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Dusty Pink, Queen)",
+            "altText": "Makimoo Cotton Percale Jacquard Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Dusty Pink, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -35266,10 +35266,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-POMPOM4-BLOOM-QUEEN-DUVET",
     "asin": "POMPOM4-BLOOM-QUEEN-DUVET",
-    "title": "Makimoo Embossed Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Lilac Bloom, Queen)",
+    "title": "Makimoo Embossed Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Lilac Bloom, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-embossed-velvet-pom-pom-bloom-queen",
-    "description": "Embossed Velvet Duvet Cover Only in Lilac Bloom: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Lilac Bloom Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Embossed Velvet Duvet Cover Only in Lilac Bloom: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Lilac Bloom Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Embossed Velvet Duvet Cover Only in Lilac Bloom: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Lilac Bloom Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Embossed Velvet Duvet Cover Only in Lilac Bloom: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Lilac Bloom Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -35278,7 +35278,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/POMPOM4-BLOOM-QUEEN/1.webp",
-            "altText": "Makimoo Embossed Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Lilac Bloom, Queen)",
+            "altText": "Makimoo Embossed Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Lilac Bloom, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -35426,10 +35426,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-POMPOM4-BLUSH-QUEEN-DUVET",
     "asin": "POMPOM4-BLUSH-QUEEN-DUVET",
-    "title": "Makimoo Embossed Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blush Floral, Queen)",
+    "title": "Makimoo Embossed Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blush Floral, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-embossed-velvet-pom-pom-blush-queen",
-    "description": "Embossed Velvet Duvet Cover Only in Blush Floral: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Blush Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Embossed Velvet Duvet Cover Only in Blush Floral: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Blush Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Embossed Velvet Duvet Cover Only in Blush Floral: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Blush Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Embossed Velvet Duvet Cover Only in Blush Floral: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Blush Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -35438,7 +35438,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/POMPOM4-BLUSH-QUEEN/1.webp",
-            "altText": "Makimoo Embossed Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Blush Floral, Queen)",
+            "altText": "Makimoo Embossed Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Blush Floral, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -35586,10 +35586,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-POMPOM4-DAMASK-QUEEN-DUVET",
     "asin": "POMPOM4-DAMASK-QUEEN-DUVET",
-    "title": "Makimoo Embossed Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Gold Damask, Queen)",
+    "title": "Makimoo Embossed Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Gold Damask, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-embossed-velvet-pom-pom-damask-queen",
-    "description": "Embossed Velvet Duvet Cover Only in Gold Damask: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Gold Damask Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Embossed Velvet Duvet Cover Only in Gold Damask: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Gold Damask Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Embossed Velvet Duvet Cover Only in Gold Damask: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Gold Damask Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Embossed Velvet Duvet Cover Only in Gold Damask: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Gold Damask Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -35598,7 +35598,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/POMPOM4-DAMASK-QUEEN/1.webp",
-            "altText": "Makimoo Embossed Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Gold Damask, Queen)",
+            "altText": "Makimoo Embossed Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Gold Damask, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -35746,10 +35746,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-POMPOM4-INK-QUEEN-DUVET",
     "asin": "POMPOM4-INK-QUEEN-DUVET",
-    "title": "Makimoo Embossed Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Ink Floral, Queen)",
+    "title": "Makimoo Embossed Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Ink Floral, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-embossed-velvet-pom-pom-ink-queen",
-    "description": "Embossed Velvet Duvet Cover Only in Ink Floral: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Ink Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Embossed Velvet Duvet Cover Only in Ink Floral: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Ink Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Embossed Velvet Duvet Cover Only in Ink Floral: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Ink Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Embossed Velvet Duvet Cover Only in Ink Floral: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Ink Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -35758,7 +35758,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/POMPOM4-INK-QUEEN/1.webp",
-            "altText": "Makimoo Embossed Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Ink Floral, Queen)",
+            "altText": "Makimoo Embossed Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Ink Floral, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -35906,10 +35906,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-POMPOM4-LEAF-QUEEN-DUVET",
     "asin": "POMPOM4-LEAF-QUEEN-DUVET",
-    "title": "Makimoo Embossed Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Dusty Leaf, Queen)",
+    "title": "Makimoo Embossed Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Dusty Leaf, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-embossed-velvet-pom-pom-leaf-queen",
-    "description": "Embossed Velvet Duvet Cover Only in Dusty Leaf: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Dusty Leaf Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Embossed Velvet Duvet Cover Only in Dusty Leaf: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Dusty Leaf Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Embossed Velvet Duvet Cover Only in Dusty Leaf: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Dusty Leaf Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Embossed Velvet Duvet Cover Only in Dusty Leaf: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Dusty Leaf Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -35918,7 +35918,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/POMPOM4-LEAF-QUEEN/1.webp",
-            "altText": "Makimoo Embossed Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Dusty Leaf, Queen)",
+            "altText": "Makimoo Embossed Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Dusty Leaf, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -36066,10 +36066,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-POMPOM4-SWIRL-QUEEN-DUVET",
     "asin": "POMPOM4-SWIRL-QUEEN-DUVET",
-    "title": "Makimoo Embossed Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Caramel Swirl, Queen)",
+    "title": "Makimoo Embossed Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Caramel Swirl, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-embossed-velvet-pom-pom-swirl-queen",
-    "description": "Embossed Velvet Duvet Cover Only in Caramel Swirl: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Caramel Swirl Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Embossed Velvet Duvet Cover Only in Caramel Swirl: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Caramel Swirl Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Embossed Velvet Duvet Cover Only in Caramel Swirl: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Caramel Swirl Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Embossed Velvet Duvet Cover Only in Caramel Swirl: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Caramel Swirl Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -36078,7 +36078,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/POMPOM4-SWIRL-QUEEN/1.webp",
-            "altText": "Makimoo Embossed Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Caramel Swirl, Queen)",
+            "altText": "Makimoo Embossed Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Caramel Swirl, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -36369,10 +36369,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-VELSTRIPE-CHARCOAL-QUEEN-DUVET",
     "asin": "VELSTRIPE-CHARCOAL-QUEEN-DUVET",
-    "title": "Makimoo Striped Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Charcoal Stripe, Queen)",
+    "title": "Makimoo Striped Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Charcoal Stripe, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-striped-velvet-charcoal-queen",
-    "description": "Striped Velvet Duvet Cover Only in Charcoal Stripe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Charcoal Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Striped Velvet Duvet Cover Only in Charcoal Stripe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Charcoal Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Striped Velvet Duvet Cover Only in Charcoal Stripe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Charcoal Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Striped Velvet Duvet Cover Only in Charcoal Stripe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Charcoal Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -36382,7 +36382,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/VELSTRIPE-CHARCOAL-QUEEN/1.webp",
-            "altText": "Makimoo Striped Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Charcoal Stripe, Queen)",
+            "altText": "Makimoo Striped Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Charcoal Stripe, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -36531,10 +36531,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-VELSTRIPE-DENIM-QUEEN-DUVET",
     "asin": "VELSTRIPE-DENIM-QUEEN-DUVET",
-    "title": "Makimoo Striped Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Denim Stripe, Queen)",
+    "title": "Makimoo Striped Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Denim Stripe, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-striped-velvet-denim-queen",
-    "description": "Striped Velvet Duvet Cover Only in Denim Stripe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Denim Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Striped Velvet Duvet Cover Only in Denim Stripe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Denim Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Striped Velvet Duvet Cover Only in Denim Stripe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Denim Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Striped Velvet Duvet Cover Only in Denim Stripe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Denim Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -36543,7 +36543,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/VELSTRIPE-DENIM-QUEEN/1.webp",
-            "altText": "Makimoo Striped Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Denim Stripe, Queen)",
+            "altText": "Makimoo Striped Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Denim Stripe, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -36691,10 +36691,10 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
 {
     "id": "makimoo-VELSTRIPE-MOCHA-QUEEN-DUVET",
     "asin": "VELSTRIPE-MOCHA-QUEEN-DUVET",
-    "title": "Makimoo Striped Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sage Stripe, Queen)",
+    "title": "Makimoo Striped Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sage Stripe, Queen)",
     "handle": "makimoo-queen-duvet-cover-only-striped-velvet-mocha-queen",
-    "description": "Striped Velvet Duvet Cover Only in Sage Stripe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Sage Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Striped Velvet Duvet Cover Only in Sage Stripe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 87 x 94 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Sage Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Striped Velvet Duvet Cover Only in Sage Stripe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set. Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included. Easy Care: Machine washable and gets even softer with every wash. Sage Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Striped Velvet Duvet Cover Only in Sage Stripe: A standalone queen duvet cover—soft, breathable and gentle against the skin, an easy way to refresh your bed without replacing the whole set.</p><p>Queen Size & Secure Fit: Measures 90 x 90 in, with a hidden zipper closure and interior corner ties that keep your comforter neatly in place. Comforter insert not included.</p><p>Easy Care: Machine washable and gets even softer with every wash.</p><p>Sage Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -36703,7 +36703,7 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "images": [
         {
             "url": "/images/products/VELSTRIPE-MOCHA-QUEEN/1.webp",
-            "altText": "Makimoo Striped Velvet Duvet Cover Only 87 x 94 in with Zipper Closure Corner Ties (Sage Stripe, Queen)",
+            "altText": "Makimoo Striped Velvet Duvet Cover Only 90 x 90 in with Zipper Closure Corner Ties (Sage Stripe, Queen)",
             "width": 1200,
             "height": 1200
         }
@@ -36978,8 +36978,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1025015219200-C1-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Blend Muslin Duvet Cover 2 Pillowcases (Grey)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-blend-muslin-grey-queen-1025015219200-c1-duvetset",
-    "description": "Cotton Blend Muslin in Grey: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Grey Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Blend Muslin in Grey: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Grey Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Blend Muslin in Grey: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Grey Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Blend Muslin in Grey: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Grey Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -37142,8 +37142,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1025015219200-C2-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Blend Muslin Duvet Cover 2 Pillowcases (Navy)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-blend-muslin-navy-queen-1025015219200-c2-duvetset",
-    "description": "Cotton Blend Muslin in Navy: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Navy Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Blend Muslin in Navy: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Navy Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Blend Muslin in Navy: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Navy Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Blend Muslin in Navy: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Navy Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -37306,8 +37306,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1025015219200-C3-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Blend Muslin Duvet Cover 2 Pillowcases (Brown)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-blend-muslin-brown-queen-1025015219200-c3-duvetset",
-    "description": "Cotton Blend Muslin in Brown: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Brown Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Blend Muslin in Brown: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Brown Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Blend Muslin in Brown: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Brown Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Blend Muslin in Brown: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Brown Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -37468,8 +37468,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1071466105053-C1-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Feel Gingham Duvet Cover 2 Pillowcases (Black Gingham)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-feel-gingham-black-queen-1071466105053-c1-duvetset",
-    "description": "Cotton Feel Gingham in Black Gingham: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Black Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Gingham in Black Gingham: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Black Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Gingham in Black Gingham: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Black Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Gingham in Black Gingham: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Black Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -37628,8 +37628,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1071466105053-C10-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Feel Polka Duvet Cover 2 Pillowcases (Blue Polka)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-feel-polka-blue-queen-1071466105053-c10-duvetset",
-    "description": "Cotton Feel Polka in Blue Polka: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Blue Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Polka in Blue Polka: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Blue Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Polka in Blue Polka: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Blue Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Polka in Blue Polka: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Blue Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -37790,8 +37790,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1071466105053-C11-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Feel Checker Duvet Cover 2 Pillowcases (Black Checker)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-feel-checker-black-queen-1071466105053-c11-duvetset",
-    "description": "Cotton Feel Checker in Black Checker: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Black Checker Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Checker in Black Checker: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Black Checker Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Checker in Black Checker: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Black Checker Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Checker in Black Checker: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Black Checker Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -37952,8 +37952,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1071466105053-C2-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Feel Gingham Duvet Cover 2 Pillowcases (Blue Gingham)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-feel-gingham-blue-queen-1071466105053-c2-duvetset",
-    "description": "Cotton Feel Gingham in Blue Gingham: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Blue Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Gingham in Blue Gingham: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Blue Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Gingham in Blue Gingham: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Blue Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Gingham in Blue Gingham: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Blue Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -38112,8 +38112,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1071466105053-C3-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Feel Gingham Duvet Cover 2 Pillowcases (Grey Gingham)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-feel-gingham-grey-queen-1071466105053-c3-duvetset",
-    "description": "Cotton Feel Gingham in Grey Gingham: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Grey Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Gingham in Grey Gingham: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Grey Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Gingham in Grey Gingham: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Grey Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Gingham in Grey Gingham: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Grey Gingham Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -38272,8 +38272,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1071466105053-C4-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Feel Check Duvet Cover 2 Pillowcases (Yellow Check)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-feel-check-yellow-queen-1071466105053-c4-duvetset",
-    "description": "Cotton Feel Check in Yellow Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Yellow Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Check in Yellow Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Yellow Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Check in Yellow Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Yellow Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Check in Yellow Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Yellow Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -38434,8 +38434,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1071466105053-C5-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Feel Check Duvet Cover 2 Pillowcases (Sage Pink Check)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-feel-check-sage-pink-queen-1071466105053-c5-duvetset",
-    "description": "Cotton Feel Check in Sage Pink Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Sage Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Check in Sage Pink Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Sage Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Check in Sage Pink Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Sage Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Check in Sage Pink Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Sage Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -38596,8 +38596,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1071466105053-C6-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Feel Check Duvet Cover 2 Pillowcases (Turquoise Check)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-feel-check-turquoise-queen-1071466105053-c6-duvetset",
-    "description": "Cotton Feel Check in Turquoise Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Turquoise Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Check in Turquoise Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Turquoise Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Check in Turquoise Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Turquoise Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Check in Turquoise Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Turquoise Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -38756,8 +38756,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1071466105053-C7-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Feel Check Duvet Cover 2 Pillowcases (Pink Check)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-feel-check-pink-queen-1071466105053-c7-duvetset",
-    "description": "Cotton Feel Check in Pink Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Check in Pink Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Check in Pink Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Check in Pink Check: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Pink Check Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -38916,8 +38916,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1071466105053-C8-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Feel Tartan Duvet Cover 2 Pillowcases (Green Tartan)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-feel-tartan-green-queen-1071466105053-c8-duvetset",
-    "description": "Cotton Feel Tartan in Green Tartan: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Green Tartan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Tartan in Green Tartan: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Green Tartan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Tartan in Green Tartan: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Green Tartan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Tartan in Green Tartan: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Green Tartan Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -39078,8 +39078,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-1071466105053-C9-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Feel Polka Duvet Cover 2 Pillowcases (Cream Polka)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-feel-polka-cream-queen-1071466105053-c9-duvetset",
-    "description": "Cotton Feel Polka in Cream Polka: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Cream Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Feel Polka in Cream Polka: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Cream Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Feel Polka in Cream Polka: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Cream Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Feel Polka in Cream Polka: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Cream Polka Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -39242,8 +39242,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-MK-BTFLY4-MOCHA-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Linen Feel Butterfly Print Duvet Cover 2 Pillowcases (Mocha Butterfly)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-linen-feel-butterfly-mocha-queen-mk-btfly4-mocha-duvetset",
-    "description": "Linen Feel Butterfly Print in Mocha Butterfly: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Mocha Butterfly Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Linen Feel Butterfly Print in Mocha Butterfly: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Mocha Butterfly Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Linen Feel Butterfly Print in Mocha Butterfly: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Mocha Butterfly Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Linen Feel Butterfly Print in Mocha Butterfly: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Mocha Butterfly Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -39406,8 +39406,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-MK-FLORAL4-GREY-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Linen Feel Floral Print Duvet Cover 2 Pillowcases (Grey Floral)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-linen-feel-floral-grey-queen-mk-floral4-grey-duvetset",
-    "description": "Linen Feel Floral Print in Grey Floral: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Grey Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Linen Feel Floral Print in Grey Floral: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Grey Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Linen Feel Floral Print in Grey Floral: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Grey Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Linen Feel Floral Print in Grey Floral: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Grey Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -39570,8 +39570,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-MK-HEART4-TAN-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Linen Feel Heart Print Duvet Cover 2 Pillowcases (Tan Heart)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-linen-feel-heart-tan-queen-mk-heart4-tan-duvetset",
-    "description": "Linen Feel Heart Print in Tan Heart: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Tan Heart Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Linen Feel Heart Print in Tan Heart: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Tan Heart Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Linen Feel Heart Print in Tan Heart: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Tan Heart Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Linen Feel Heart Print in Tan Heart: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Tan Heart Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -39734,8 +39734,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-MK-PRINT4-BLUE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Linen Feel Print Duvet Cover 2 Pillowcases (Blue Print)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-linen-feel-print-blue-queen-mk-print4-blue-duvetset",
-    "description": "Linen Feel Print in Blue Print: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Blue Print Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Linen Feel Print in Blue Print: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Blue Print Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Linen Feel Print in Blue Print: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Blue Print Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Linen Feel Print in Blue Print: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Blue Print Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -39898,8 +39898,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-PERCALECHECK-SAND-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Washed Cotton Feel Check Duvet Cover 2 Pillowcases (Sand Beige)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-percale-check-jacquard-sand-queen",
-    "description": "Soft Washed Cotton Feel Check in Sand Beige: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Sand Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Washed Cotton Feel Check in Sand Beige: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Sand Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Washed Cotton Feel Check in Sand Beige: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Sand Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Washed Cotton Feel Check in Sand Beige: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Sand Beige Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -40086,8 +40086,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-PERCALEJAC-HAZE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Percale Jacquard Duvet Cover 2 Pillowcases (Dusty Blue)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-percale-jacquard-haze-queen",
-    "description": "Cotton Percale Jacquard in Dusty Blue: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Dusty Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Percale Jacquard in Dusty Blue: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Dusty Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Percale Jacquard in Dusty Blue: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Dusty Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Percale Jacquard in Dusty Blue: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Dusty Blue Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -40284,8 +40284,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-PERCALEJAC-ROSE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Percale Jacquard Duvet Cover 2 Pillowcases (Dusty Pink)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-percale-jacquard-rose-queen",
-    "description": "Cotton Percale Jacquard in Dusty Pink: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Dusty Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Percale Jacquard in Dusty Pink: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Dusty Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Percale Jacquard in Dusty Pink: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Dusty Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Percale Jacquard in Dusty Pink: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Dusty Pink Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -40458,8 +40458,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-PERCALEPATCH-STONE-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Percale Jacquard Patchwork Duvet Cover 2 Pillowcases (Stone Grey Patchwork)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-percale-jacquard-patchwork-stone-queen",
-    "description": "Cotton Percale Jacquard Patchwork in Stone Grey Patchwork: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Stone Grey Patchwork Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Percale Jacquard Patchwork in Stone Grey Patchwork: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Stone Grey Patchwork Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Percale Jacquard Patchwork in Stone Grey Patchwork: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Stone Grey Patchwork Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Percale Jacquard Patchwork in Stone Grey Patchwork: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Stone Grey Patchwork Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -40634,8 +40634,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-PERCALESTRIPE-PETAL-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Cotton Percale Jacquard Stripe Duvet Cover 2 Pillowcases (Blush Pink Stripe)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-cotton-percale-jacquard-stripe-petal-queen",
-    "description": "Cotton Percale Jacquard Stripe in Blush Pink Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Blush Pink Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Cotton Percale Jacquard Stripe in Blush Pink Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Blush Pink Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Cotton Percale Jacquard Stripe in Blush Pink Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Blush Pink Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Cotton Percale Jacquard Stripe in Blush Pink Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Blush Pink Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -40808,8 +40808,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-POMPOM4-BLOOM-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Embossed Velvet Duvet Cover 2 Pillowcases (Lilac Bloom)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-embossed-velvet-pom-pom-bloom-queen",
-    "description": "Embossed Velvet in Lilac Bloom: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Lilac Bloom Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Embossed Velvet in Lilac Bloom: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Lilac Bloom Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Embossed Velvet in Lilac Bloom: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Lilac Bloom Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Embossed Velvet in Lilac Bloom: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Lilac Bloom Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -40968,8 +40968,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-POMPOM4-BLUSH-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Embossed Velvet Duvet Cover 2 Pillowcases (Blush Floral)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-embossed-velvet-pom-pom-blush-queen",
-    "description": "Embossed Velvet in Blush Floral: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Blush Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Embossed Velvet in Blush Floral: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Blush Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Embossed Velvet in Blush Floral: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Blush Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Embossed Velvet in Blush Floral: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Blush Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -41128,8 +41128,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-POMPOM4-DAMASK-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Embossed Velvet Duvet Cover 2 Pillowcases (Gold Damask)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-embossed-velvet-pom-pom-damask-queen",
-    "description": "Embossed Velvet in Gold Damask: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Gold Damask Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Embossed Velvet in Gold Damask: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Gold Damask Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Embossed Velvet in Gold Damask: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Gold Damask Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Embossed Velvet in Gold Damask: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Gold Damask Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -41288,8 +41288,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-POMPOM4-INK-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Embossed Velvet Duvet Cover 2 Pillowcases (Ink Floral)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-embossed-velvet-pom-pom-ink-queen",
-    "description": "Embossed Velvet in Ink Floral: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Ink Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Embossed Velvet in Ink Floral: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Ink Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Embossed Velvet in Ink Floral: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Ink Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Embossed Velvet in Ink Floral: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Ink Floral Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -41448,8 +41448,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-POMPOM4-LEAF-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Embossed Velvet Duvet Cover 2 Pillowcases (Dusty Leaf)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-embossed-velvet-pom-pom-leaf-queen",
-    "description": "Embossed Velvet in Dusty Leaf: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Dusty Leaf Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Embossed Velvet in Dusty Leaf: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Dusty Leaf Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Embossed Velvet in Dusty Leaf: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Dusty Leaf Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Embossed Velvet in Dusty Leaf: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Dusty Leaf Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -41608,8 +41608,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-POMPOM4-SWIRL-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Embossed Velvet Duvet Cover 2 Pillowcases (Caramel Swirl)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-embossed-velvet-pom-pom-swirl-queen",
-    "description": "Embossed Velvet in Caramel Swirl: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Caramel Swirl Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Embossed Velvet in Caramel Swirl: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Caramel Swirl Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Embossed Velvet in Caramel Swirl: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Caramel Swirl Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Embossed Velvet in Caramel Swirl: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Caramel Swirl Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -41782,8 +41782,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-VELJAC-IVORY-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Jacquard Velvet Duvet Cover 2 Pillowcases (Ivory White)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-jacquard-velvet-ivory-queen",
-    "description": "Jacquard Velvet in Ivory White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Ivory White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Jacquard Velvet in Ivory White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Ivory White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Jacquard Velvet in Ivory White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Ivory White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Jacquard Velvet in Ivory White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Ivory White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -41958,8 +41958,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-VELSTRIPE-CHARCOAL-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Striped Velvet Duvet Cover 2 Pillowcases (Charcoal Stripe)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-striped-velvet-charcoal-queen",
-    "description": "Striped Velvet in Charcoal Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Charcoal Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Striped Velvet in Charcoal Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Charcoal Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Striped Velvet in Charcoal Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Charcoal Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Striped Velvet in Charcoal Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Charcoal Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -42120,8 +42120,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-VELSTRIPE-DENIM-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Striped Velvet Duvet Cover 2 Pillowcases (Denim Stripe)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-striped-velvet-denim-queen",
-    "description": "Striped Velvet in Denim Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Denim Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Striped Velvet in Denim Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Denim Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Striped Velvet in Denim Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Denim Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Striped Velvet in Denim Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Denim Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -42280,8 +42280,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-VELSTRIPE-MOCHA-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Striped Velvet Duvet Cover 2 Pillowcases (Sage Stripe)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-striped-velvet-mocha-queen",
-    "description": "Striped Velvet in Sage Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Sage Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Striped Velvet in Sage Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Sage Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Striped Velvet in Sage Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Sage Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Striped Velvet in Sage Stripe: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Sage Stripe Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"
@@ -42442,8 +42442,8 @@ export const PLANNED_PRODUCTS: MakimooProduct[] = [
     "asin": "DUVETSET-WASHJAC-CREAM-QUEEN",
     "title": "Makimoo Queen Duvet Cover Set 3 Piece Soft Washed Cotton Jacquard Duvet Cover 2 Pillowcases (Cream White)",
     "handle": "makimoo-queen-duvet-cover-set-3-piece-washed-cotton-jacquard-cream-queen",
-    "description": "Soft Washed Cotton Jacquard in Cream White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Cream White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
-    "descriptionHtml": "<p>Soft Washed Cotton Jacquard in Cream White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (87 x 94 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Cream White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
+    "description": "Soft Washed Cotton Jacquard in Cream White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season. Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included. Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look. Cream White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.",
+    "descriptionHtml": "<p>Soft Washed Cotton Jacquard in Cream White: A coordinated queen duvet cover set with a soft, breathable hand—gentle against the skin and easy to layer through every season.</p><p>Complete Queen 3-Piece Duvet Cover Set: Includes 1 duvet cover (90 x 90 in) with a hidden zipper closure and interior corner ties to keep your insert neatly in place, and 2 pillowcases (20 x 30 in). Comforter insert not included.</p><p>Easy Care: Machine washable and softens with every wash; the hidden zipper keeps a clean, finished look.</p><p>Cream White Colorway: A calm, versatile palette that brings a quiet, effortless order to the bedroom, pairing easily with modern, classic, or cozy décor.</p>",
     "productType": "Bedding",
     "tags": [
         "Bedding"

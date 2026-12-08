@@ -3,7 +3,7 @@
  * 1) Sheet「按变体组（全部SKU）」第 6 列（新sku）中标记「改为随机数字+字母sku」的行 → 写入已生成的随机 SKU
  * 2) 第 16–23 列（床单/床笠/被套/枕套 尺寸+数量）按产品类型与尺寸档位回填
  *    规格（2026-11-01 用户定）：
- *    被套 180×220 / 200×230 / 220×240 / 264×229 cm（Twin/Full/Queen/King）
+ *    被套 180×220 / 200×230 / 229×229 / 264×229 cm（Twin/Full/Queen/King，2026-12-08 Queen 改 90×90）
  *    床笠 39×75+15″ / 54×75+15″ / 60×80+15″ / 76×80+15″
  *    床单 66×96″ / 80×96″ / 90×102″ / 108×102″
  *    枕套统一 20×30″；Twin 配 1 个、其余尺寸配 2 个
@@ -19,7 +19,7 @@ const randomMap = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'scripts/_shots/random-skus-20261101.json'), 'utf-8')
 );
 
-const DUV = { Twin: '180×220 cm', Full: '200×230 cm', Queen: '220×240 cm', King: '264×229 cm' };
+const DUV = { Twin: '180×220 cm', Full: '200×230 cm', Queen: '229×229 cm', King: '264×229 cm' };
 const FIT = { Twin: '39×75+15″', Full: '54×75+15″', Queen: '60×80+15″', King: '76×80+15″' };
 const FLAT = { Twin: '66×96″', Full: '80×96″', Queen: '90×102″', King: '108×102″' };
 const PC_SIZE = '20×30″';
