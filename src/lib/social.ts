@@ -97,6 +97,49 @@ export function removePendingLike(imageId: string): void {
   localStorage.setItem(PENDING_LIKES_KEY, JSON.stringify(getPendingLikes().filter((i) => i !== imageId)));
 }
 
+/* ============================================================================
+ * 场景评价（社交三期 2026-12-08 需求2）。GET 列表（倒序分页）/ POST 发表（登录态）。
+ * 降级口径：degraded / KV 缺失 → ok:false + error，调用方展示友好提示不抛异常。
+ * ========================================================================== */
+
+export interface SceneComment {
+  id: string;
+  email: string;
+  text: string;
+  createdAt: string;
+}
+
+export async function fetchComments(
+  scene: string,
+  page: number
+): Promise<{ ok: true; comments: SceneComment[]; total: number; hasMore: boolean; degraded?: boolean } | { ok: false; error: string }> {
+  try {
+    const res = await fetch(`${SOCIAL_API}/comments?scene=${encodeURIComponent(scene)}&page=${page}`);
+    const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (res.ok && json.ok === true) {
+      return {
+        ok: true,
+        comments: Array.isArray(json.comments) ? (json.comments as SceneComment[]) : [],
+        total: Number(json.total || 0),
+        hasMore: json.hasMore === true,
+        degraded: json.degraded === true,
+      };
+    }
+    return { ok: false, error: String(json.error || `请求失败（${res.status}）`) };
+  } catch {
+    return { ok: false, error: '网络异常，请稍后再试' };
+  }
+}
+
+export async function postComment(
+  scene: string,
+  text: string
+): Promise<{ ok: true; comment: SceneComment } | { ok: false; error: string; needLogin?: boolean }> {
+  const r = await post<{ comment: SceneComment }>('/comments', { scene, text });
+  if (!r.ok) return r;
+  return { ok: true, comment: r.comment };
+}
+
 /** 登录后补记：逐条 POST 待补点赞，成功的从队列移除；返回仍待补数量 */
 export async function replayPendingLikes(): Promise<number> {
   const pending = getPendingLikes();
