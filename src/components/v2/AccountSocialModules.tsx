@@ -10,11 +10,10 @@ import { resolveUrl } from '@/lib/paths';
  * - 轻账号（magic link）：邮箱 → OTP → 登录；RESEND_API_KEY 留空时 devCode 内联显示（本地测试）
  * - 心愿单（链接 /favorites 本地心愿 + 云同步）/ 积分余额（第三期占位）/
  *   我的推荐链接（第三期占位）/ 券包（链 My Rewards）
+ * - Google 登录（2026-12-07 方案变更）：Shopify 原生社交登录链接恒渲染（rebase 合并时
+ *   取代上游 SHOW_GOOGLE_OAUTH 隐藏逻辑），社交方式由领导在 Shopify 后台连接
  * 降级口径：SOCIAL_KV 等未配置时接口返回「功能配置中」，展示友好文案，不报错。
  */
-
-/** Google OAuth 按钮开关（2026-12-08 用户定）：OAuth 目标域名未就绪，暂时隐藏；协作者确认正式域名后改 true 放开 */
-const SHOW_GOOGLE_OAUTH = false;
 
 export default function AccountSocialModules() {
   const [me, setMe] = useState<SocialMe | null>(null); // null = 检测中
