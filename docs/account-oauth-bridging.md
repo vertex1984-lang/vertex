@@ -35,5 +35,7 @@
 
 ## 本批次交付物（已完成）
 
-- /login 页 Apple / Google 按钮位：disabled + "Coming soon" tooltip；
-- 登录注册页文案与回跳逻辑已就绪，桥接上线后只需在这两个按钮位接跳转，不改页面骨架。
+- ~~/login 页 Apple / Google 按钮位：disabled + "Coming soon" tooltip~~
+  **2026-12-09 用户定：占位按钮已移除**——店铺账号确定不做第三方登录（Shopify Payments
+  需香港实体办公地址/宽带/年维护数万元，Shop Pay 路线排除；自建桥接成本高）；
+- 登录注册页文案与回跳逻辑已就绪。

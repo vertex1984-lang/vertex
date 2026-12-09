@@ -10,8 +10,8 @@ import { trackLogin } from '@/lib/gtag';
  * - ?next= 登录成功回跳来源页（仅允许站内相对路径，防开放重定向）
  * - ?expired=1 会话过期提示（AccountGuard 踢回时带）
  * - ?signedOut=1 已退出提示（AccountNav Sign out 落点）
- * - Apple/Google 一键：Storefront API 不支持第三方 OAuth（需身份桥接 + 闸门 A），
- *   本批次只留按钮位 disabled + "Coming soon"，方案见 docs/account-oauth-bridging.md
+ * - 2026-12-09 用户定：店铺账号不做 Google/Apple 一键（Storefront API 不支持第三方 OAuth，
+ *   桥接需身份层 + 闸门 A，见 docs/account-oauth-bridging.md），原占位按钮已移除
  */
 export default function LoginForm() {
   const [email, setEmail] = useState('');
@@ -89,30 +89,8 @@ export default function LoginForm() {
         )}
 
         <form onSubmit={handleSubmit} className="bg-white border border-warm-gray rounded-2xl p-5 lg:p-6 shadow-sm">
-          {/* Apple / Google 按钮位（批次 2 不做第三方 OAuth：需身份桥接 + 闸门 A，见 docs/account-oauth-bridging.md） */}
-          <div className="grid grid-cols-2 gap-2.5 mb-4">
-            <button
-              type="button"
-              disabled
-              title="Coming soon"
-              aria-disabled="true"
-              className="h-11 flex items-center justify-center gap-2 rounded-full border border-warm-gray bg-white text-sm font-semibold text-charcoal-light cursor-not-allowed opacity-60"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.54c-.03-2.89 2.36-4.28 2.47-4.35-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-.99-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.49.96 1.38 2.11 2.93 3.61 2.88 1.45-.06 2-.94 3.75-.94s2.25.94 3.78.91c1.56-.03 2.55-1.42 3.5-2.8 1.1-1.61 1.56-3.17 1.58-3.25-.03-.02-3.04-1.17-3.1-4.59zM14.16 4.06c.8-.97 1.34-2.32 1.19-3.66-1.15.05-2.55.77-3.38 1.74-.74.86-1.39 2.23-1.22 3.55 1.29.1 2.6-.65 3.41-1.63z"/></svg>
-              Apple
-            </button>
-            <button
-              type="button"
-              disabled
-              title="Coming soon"
-              aria-disabled="true"
-              className="h-11 flex items-center justify-center gap-2 rounded-full border border-warm-gray bg-white text-sm font-semibold text-charcoal-light cursor-not-allowed opacity-60"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1.1.7-2.5 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.4c-.2-.7-.4-1.5-.4-2.4s.2-1.7.4-2.4v-3H1.3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l4-3z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l4 3.1c1-2.8 3.6-4.9 6.7-4.9z"/></svg>
-              Google
-            </button>
-          </div>
-          <p className="mb-4 text-center text-[10px] text-charcoal-light/80" title="Third-party sign-in needs an identity bridge + Shopify Admin API">One-click sign-in is coming soon.</p>
+          {/* 2026-12-09 用户定：店铺账号不做 Google/Apple 登录（Shopify Payments 门槛排除 Shop 登录，
+              桥接成本高），占位按钮已移除；社交侧 Google 一键为将来项（方案A），与店铺账号无关 */}
 
           <div className="space-y-3">
             <div>

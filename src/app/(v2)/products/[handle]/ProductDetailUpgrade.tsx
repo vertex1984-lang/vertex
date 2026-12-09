@@ -979,9 +979,9 @@ export default function ProductDetailUpgrade({ handle, colorVariants = [], sizeV
         />
       )}
 
-      {/* Size Guide 弹层（bedding PDP）：2026-11-01 用户定新版四档统一规格表——
-          全部 bedding SKU 一律展示 Twin/Full/Queen/King 四档，
-          列 = 被套（国内现货）/ 自配被芯 / 床笠（15″口袋）/ 床单 / 枕套（20×30″，Twin 配 1 个、其余配 2 个） */}
+      {/* Size Guide 弹层（bedding PDP）：2026-11-01 用户定新版统一规格表；
+          2026-12-09 用户定：只展示 Queen/King 两档（去掉 Twin/Full），
+          列 = 被套（国内现货）/ 自配被芯 / 床笠（15″口袋）/ 床单 / 枕套（20×30″，配 2 个） */}
       {sizeGuideOpen && (
         <div
           className="fixed inset-0 z-[1300] flex items-center justify-center bg-charcoal/50 px-4"
@@ -1026,12 +1026,10 @@ export default function ProductDetailUpgrade({ handle, colorVariants = [], sizeV
               <tbody>
                 {[
                   // [档位, 被套 in, 被套 cm, 被芯 in, 被芯 cm, 床笠 in, 床笠 cm, 床单 in, 床单 cm]
-                  // 2026-11-01 用户定规格：被套 180×220/200×230/229×229/264×229 cm
-                  // （2026-12-08 用户定：Queen 被套改 90×90 in 对齐美规主流被芯，推荐被芯同改）；
-                  // 被芯 86×68/86×80/90×90/86×98 in；床笠 39×75/54×75/60×80/76×80 +15″口袋；
-                  // 床单 66×96/80×96/90×102/108×102 in；枕套统一 20×30 in（51×76 cm）
-                  ['Twin', '71 x 87 in', '180 x 220 cm', '86 x 68 in', '218 x 173 cm', '39 x 75 in', '99 x 191 cm', '66 x 96 in', '168 x 244 cm'],
-                  ['Full', '79 x 91 in', '200 x 230 cm', '86 x 80 in', '218 x 203 cm', '54 x 75 in', '137 x 191 cm', '80 x 96 in', '203 x 244 cm'],
+                  // 2026-11-01 用户定规格（2026-12-09 用户定：只展示 Queen/King 两档）：
+                  // 被套 229×229/264×229 cm（Queen 90×90 in 对齐美规主流被芯，推荐被芯同改）；
+                  // 被芯 90×90/86×98 in；床笠 60×80/76×80 +15″口袋；
+                  // 床单 90×102/108×102 in；枕套统一 20×30 in（51×76 cm）
                   ['Queen', '90 x 90 in', '229 x 229 cm', '90 x 90 in', '229 x 229 cm', '60 x 80 in', '152 x 203 cm', '90 x 102 in', '229 x 259 cm'],
                   ['King', '104 x 90 in', '264 x 229 cm', '86 x 98 in', '218 x 249 cm', '76 x 80 in', '193 x 203 cm', '108 x 102 in', '274 x 259 cm'],
                 ].map(([size, duvIn, duvCm, insIn, insCm, fitIn, fitCm, flatIn, flatCm]) => (
@@ -1049,7 +1047,7 @@ export default function ProductDetailUpgrade({ handle, colorVariants = [], sizeV
             </table>
             </div>
             <p className="mt-4 text-[11px] leading-relaxed text-charcoal-light">
-              Pillowcases measure 20 x 30 in (51 x 76 cm): Twin sets include 1 pillowcase, Full / Queen / King sets include 2.
+              Pillowcases measure 20 x 30 in (51 x 76 cm): Queen / King sets include 2 pillowcases.
               Fitted sheet is elasticized all around with a 15 in (38 cm) deep pocket — match it to your mattress size.
               For the duvet cover, measure your insert and choose the closest size.
             </p>
