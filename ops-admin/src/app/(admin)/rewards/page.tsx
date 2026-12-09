@@ -33,9 +33,14 @@ export default function RewardsPage() {
   const [busy, setBusy] = useState(false);
 
   async function load() {
-    const [cfgRes, listRes] = await Promise.all([fetch('/api/rewards/config'), fetch('/api/rewards')]);
-    if (cfgRes.ok) setConfig((await cfgRes.json()).config ?? null);
-    if (listRes.ok) setItems((await listRes.json()).items ?? []);
+    // 2026-12-09 修复：配置与台账同在 GET /api/rewards（原 /api/rewards/config 接口不存在，
+    // 导致 config 恒为 null、开关显示永远回弹到未启用，用户误判为无法发券）
+    const listRes = await fetch('/api/rewards');
+    if (listRes.ok) {
+      const j = await listRes.json();
+      setConfig(j.config ?? null);
+      setItems(j.items ?? []);
+    }
   }
   useEffect(() => { load(); }, []);
 
