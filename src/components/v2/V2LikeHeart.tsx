@@ -55,17 +55,20 @@ export async function toggleLike(imageId: string): Promise<LikeToggleResult> {
   }
 }
 
-/** 图卡右下角心形（纯展示，点击回调由父行统一处理提示/状态） */
+/** 图卡右下角心形（纯展示，点击回调由父行统一处理提示/状态）；pos 可覆盖定位（三期：场景详情页大图用 top-3 right-3） */
 export default function V2LikeHeart({
   imageId,
   count,
   liked,
   onToggle,
+  pos = 'bottom-3 right-3',
 }: {
   imageId: string;
   count: number;
   liked: boolean;
   onToggle: (imageId: string) => void;
+  /** 定位类（Tailwind），默认卡片右下角 */
+  pos?: string;
 }) {
   return (
     <button
@@ -76,7 +79,7 @@ export default function V2LikeHeart({
         e.stopPropagation();
         onToggle(imageId);
       }}
-      className={`absolute bottom-3 right-3 z-20 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur transition ${
+      className={`absolute ${pos} z-20 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur transition ${
         liked
           ? 'border-brand bg-white text-brand'
           : 'border-white bg-white/95 text-charcoal hover:border-brand/60 hover:text-brand'

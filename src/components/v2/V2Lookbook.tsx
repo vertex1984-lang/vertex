@@ -11,6 +11,14 @@ import {
   type LookbookRoom,
   type LookbookCategory,
 } from '@/data/lookbook';
+import V2LikeHeart from './V2LikeHeart';
+import { CommentBadge, useCommentCounts, useSocialLikeState } from './useSocialLikes';
+
+/** 场景详情卡判定（社交三期：点赞/评论角标只挂场景卡，imageId=场景图路径口径） */
+function sceneSlugOf(href: string): string | null {
+  const m = href.match(/^\/scenes\/([^/?#]+)\/?$/);
+  return m ? m[1] : null;
+}
 
 /** 图卡产品热区（image → 热区列表），由服务端页面从 scenes.ts / inspiration-scenes.ts 现算传入。
     title/image/price/currency（2026-11-09 领导要求恢复悬停预览卡）：scenes.ts 热点自带，
@@ -99,6 +107,14 @@ export default function V2Lookbook({
   );
   const shown = preview ? filtered.slice(0, preview) : filtered;
 
+  // 社交三期（2026-12-08）：场景卡点赞（imageId=场景图路径，与 /drop-home、/scenes/[slug] 互通）
+  // + 评论数角标（batch 拉取挂载后异步进行，不阻塞首屏；非场景卡不挂）
+  const sceneSlugs = shown.map((i) => sceneSlugOf(i.href)).filter((s): s is string => Boolean(s));
+  const like = useSocialLikeState(
+    shown.filter((i) => sceneSlugOf(i.href)).map((i) => i.image),
+  );
+  const commentCounts = useCommentCounts(sceneSlugs);
+
   return (
     <div>
       {/* 筛选条：房间一行、类目一行（移动端可横滑）；preview 模式隐藏。
@@ -130,12 +146,23 @@ export default function V2Lookbook({
 
       {/* 瀑布流 */}
       <div className="mt-6 columns-1 sm:columns-2 2xl:columns-3 gap-3 lg:gap-5 [&>*]:mb-3 lg:[&>*]:mb-5">
+        {like.hint && (
+          <div className="sticky top-2 z-30 mx-auto w-fit rounded-lg bg-charcoal/90 px-4 py-1.5 text-xs text-white shadow-lg">
+            {like.hint}
+            {like.hintLink && (
+              <a href="/account" className="ml-2 font-semibold text-brand underline underline-offset-2">
+                去登录
+              </a>
+            )}
+          </div>
+        )}
         {shown.map((i) => {
           const dots = hotspotsByImage?.[i.image];
+          const slug = sceneSlugOf(i.href);
           return (
           <a
             key={i.image}
-            href={v2url(i.href)}
+            href={slug ? `${v2url(i.href)}#comments` : v2url(i.href)}
             className="group relative block break-inside-avoid overflow-hidden rounded-none sm:rounded-lg bg-cream"
           >
             <img
@@ -144,6 +171,17 @@ export default function V2Lookbook({
               loading="lazy"
               className="w-full h-auto transition-transform duration-500 group-hover:scale-[1.03]"
             />
+            {/* 社交三期：场景卡点赞心形（登录才计数；未登录预点引导） */}
+            {slug && (
+              <V2LikeHeart
+                imageId={i.image}
+                count={like.counts[i.image] || 0}
+                liked={like.liked[i.image] === true}
+                onToggle={like.toggle}
+              />
+            )}
+            {/* 社交三期：评论数角标（点击整卡跳详情评价区） */}
+            {slug && <CommentBadge count={commentCounts[slug] || 0} />}
             {/* 产品热区圆点（2026-11-05 用户定）：品牌色实心 + 白描边 + 呼吸波纹，
                 样式同 PDP 双图区 "This item" 圆点（去文字牌）；点圆点直接跳对应 PDP */}
             {dots?.map((h, di) => (

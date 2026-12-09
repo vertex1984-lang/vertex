@@ -38,6 +38,8 @@ export default function V2InspirationRooms() {
       .map((i) => ({
         image: i.image,
         alt: i.alt,
+        // 社交三期（2026-12-08 需求3 方案A）：场景卡携带详情路径——卡片=入口跳详情评价区
+        sceneHref: /^\/scenes\/[^/?#]+\/?$/.test(i.href) ? i.href : undefined,
         // enrich 后 title/image 必有；price 兜底空串（小卡不显示价格行）
         hotspots: (hotspotsByImage[i.image] ?? []).map((h) => ({
           handle: h.handle,

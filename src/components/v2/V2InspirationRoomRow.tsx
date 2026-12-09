@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import V2CarouselRow from './V2CarouselRow';
 import V2ImageHotspots from './V2ImageHotspots';
-import V2LikeHeart, { toggleLike, useLikeCounts } from './V2LikeHeart';
-import { addPendingLike, getPendingLikes, replayPendingLikes, removePendingLike, socialMe } from '@/lib/social';
+import V2LikeHeart from './V2LikeHeart';
+import { CommentBadge, useCommentCounts, useSocialLikeState } from './useSocialLikes';
 import { v2url } from '@/lib/v2paths';
 import type { BeforeAfterHotspot } from './hotspots';
 
@@ -12,6 +11,8 @@ export interface InspirationRoomCard {
   image: string;
   alt: string;
   hotspots: BeforeAfterHotspot[];
+  /** 场景详情路径（/scenes/{slug}/，仅场景卡有）——卡片=入口：整卡点击跳详情评价区（三期方案A） */
+  sceneHref?: string;
 }
 
 /**
@@ -20,6 +21,9 @@ export interface InspirationRoomCard {
  * （2026-11-28 二轮用户定，不再是滑到最后才露出的行尾尾卡）。
  * 卡片尺寸与 Next Drops 区一致：移动端 68vw，桌面 lg:flex-1 + min-w-[440px] 恒定不压缩；
  * 桌面端溢出时由 V2CarouselRow 显示左右箭头。padding/scroll-px 与 Soft Essentials 对齐。
+ * 社交三期（2026-12-08）：点赞逻辑抽到 useSocialLikeState（三页共用同口径）；
+ * 场景卡整卡为入口跳 /scenes/{slug}/#comments（热点圆点 preventDefault 不受影响），
+ * 左下角评论数角标（batch useCommentCounts，挂载后异步取不阻塞首屏）。
  */
 export default function V2InspirationRoomRow({
   label,
@@ -34,70 +38,14 @@ export default function V2InspirationRoomRow({
   tight?: boolean;
 }) {
   // 点赞（2026-12-07 完整版定稿：登录才计数）：imageId = 场景图路径；行级批量拉计数，卡片右下角心形。
-  // 未登录 → 本地预点（localStorage，登录后 replayPendingLikes 自动补记）
   const imageIds = cards.map((c) => c.image);
-  const hookCounts = useLikeCounts(imageIds);
-  const [local, setLocal] = useState<{ counts: Record<string, number>; liked: Record<string, boolean> }>({ counts: {}, liked: {} });
-  const [preLiked, setPreLiked] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(getPendingLikes().map((id) => [id, true]))
-  );
-  const [loggedIn, setLoggedIn] = useState(false);
-  // 批量拉取为基线，本地 toggle 结果优先（覆盖）
-  const merged = { ...hookCounts.counts, ...local.counts };
-  const mergedLiked = { ...hookCounts.liked, ...local.liked, ...preLiked };
-  const [hint, setHint] = useState('');
-  const [hintLink, setHintLink] = useState(false);
+  const like = useSocialLikeState(imageIds);
+  // 评论数角标（需求3）：仅场景卡；slug 从 sceneHref 提取
+  const sceneSlugs = cards
+    .map((c) => c.sceneHref?.match(/^\/scenes\/([^/?#]+)\/?$/)?.[1])
+    .filter((s): s is string => Boolean(s));
+  const commentCounts = useCommentCounts(sceneSlugs);
 
-  // 登录态检测 + 登录后补记待预点赞
-  useEffect(() => {
-    let alive = true;
-    socialMe().then(async (me) => {
-      if (!alive) return;
-      if (me.loggedIn) {
-        setLoggedIn(true);
-        const remaining = await replayPendingLikes();
-        if (remaining < getPendingLikes().length || remaining === 0) {
-          // 有补记发生：批量计数会滞后一次刷新（下次进页自动对齐），本地立即把预点转正
-          setPreLiked((prev) => {
-            const next: Record<string, boolean> = {};
-            for (const id of getPendingLikes()) next[id] = true;
-            return next;
-          });
-        }
-      }
-    });
-    return () => {
-      alive = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  async function handleToggle(imageId: string) {
-    // 未登录：本地预点/取消（登录后自动补记），不请求服务端
-    if (!loggedIn) {
-      const nowLiked = !preLiked[imageId];
-      setPreLiked((s) => ({ ...s, [imageId]: nowLiked }));
-      if (nowLiked) addPendingLike(imageId);
-      else removePendingLike(imageId);
-      setHint(nowLiked ? '已预点，登录后自动计入' : '已取消预点');
-      setHintLink(nowLiked);
-      setTimeout(() => setHint(''), 2600);
-      return;
-    }
-    const r = await toggleLike(imageId);
-    if (r.ok) {
-      setLocal((s) => ({
-        counts: { ...s.counts, [imageId]: r.count },
-        liked: { ...s.liked, [imageId]: r.liked },
-      }));
-      setHint(''); // 成功点赞后清掉常驻提示
-    } else {
-      setHint(r.error);
-      // 登录引导类提示常驻（2026-12-08 用户定：给用户时间点击转跳登录/注册）；
-      // 其他错误（网络/服务异常）2.6s 自动消失
-      if (!r.error.includes('Sign in')) setTimeout(() => setHint(''), 2600);
-    }
-  }
   return (
     <div className={tight ? 'mt-4 lg:mt-6' : 'mt-10 lg:mt-16'}>
       <div className="flex items-end justify-between gap-4 px-6 lg:px-10">
@@ -127,17 +75,17 @@ export default function V2InspirationRoomRow({
           </svg>
         </a>
       </div>
-      {hint && (
-        // 悬浮 toast：fixed 钉视口底部，任何滚动位置可见；常驻提示带 × 可手动关闭
+      {like.hint && (
+        // 悬浮 toast（2026-12-08 用户定）：fixed 钉视口底部，任何滚动位置可见；常驻提示带 × 可手动关闭
         <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 flex w-fit max-w-[92vw] items-center rounded-lg bg-charcoal/90 px-4 py-1.5 text-xs text-white shadow-lg">
-          {hint}
-          {hint.includes('Sign in') && (
+          {like.hint}
+          {like.hint.includes('Sign in') && (
             <a href={v2url('/account/')} className="ml-2 font-semibold text-brand underline underline-offset-2">
               Sign in
             </a>
           )}
           <button
-            onClick={() => setHint('')}
+            onClick={like.dismissHint}
             aria-label="Dismiss"
             className="ml-2 text-white/60 transition hover:text-white"
           >
@@ -146,11 +94,9 @@ export default function V2InspirationRoomRow({
         </div>
       )}
       <V2CarouselRow className="mt-3 lg:mt-4 flex gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory scroll-px-6 lg:scroll-px-10 px-6 lg:px-10 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-        {cards.map((c) => (
-          <div
-            key={c.image}
-            className="w-[68vw] shrink-0 snap-start lg:w-auto lg:flex-1 lg:min-w-[440px]"
-          >
+        {cards.map((c) => {
+          const slug = c.sceneHref?.match(/^\/scenes\/([^/?#]+)\/?$/)?.[1];
+          const card = (
             <div className="relative">
               <V2ImageHotspots
                 image={c.image}
@@ -160,13 +106,32 @@ export default function V2InspirationRoomRow({
               />
               <V2LikeHeart
                 imageId={c.image}
-                count={(merged[c.image] || 0) + (preLiked[c.image] && !mergedLiked[c.image] ? 1 : 0)}
-                liked={mergedLiked[c.image] === true}
-                onToggle={handleToggle}
+                count={like.counts[c.image] || 0}
+                liked={like.liked[c.image] === true}
+                onToggle={like.toggle}
               />
+              {/* 评论数角标（需求3 方案A）：卡片=入口，点击整卡跳详情评价区 */}
+              {slug && <CommentBadge count={commentCounts[slug] || 0} />}
             </div>
-          </div>
-        ))}
+          );
+          return (
+            <div
+              key={c.image}
+              className="w-[68vw] shrink-0 snap-start lg:w-auto lg:flex-1 lg:min-w-[440px]"
+            >
+              {c.sceneHref ? (
+                <a
+                  href={`${v2url(c.sceneHref)}#comments`}
+                  className="group block"
+                >
+                  {card}
+                </a>
+              ) : (
+                card
+              )}
+            </div>
+          );
+        })}
       </V2CarouselRow>
     </div>
   );
