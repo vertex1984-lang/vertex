@@ -299,13 +299,21 @@ const hasUnpriced = pricedItems.length < selectedItems.length;
 
       {/* 社交三期（2026-12-08 需求2）：场景评价区（倒序 load more / 登录可写 / 每人每场景 1 条） */}
       {like.hint && (
-        <div className="sticky top-2 z-30 mx-auto mt-4 w-fit rounded-lg bg-charcoal/90 px-4 py-1.5 text-xs text-white shadow-lg">
+        // 悬浮 toast（2026-12-08 用户定）：fixed 钉视口底部；登录引导类常驻带 ×
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 flex w-fit max-w-[92vw] items-center rounded-lg bg-charcoal/90 px-4 py-1.5 text-xs text-white shadow-lg">
           {like.hint}
-          {like.hintLink && (
-            <a href="/account" className="ml-2 font-semibold text-brand underline underline-offset-2">
-              去登录
+          {like.hint.includes('Sign in') && (
+            <a href={v2url('/account/')} className="ml-2 font-semibold text-brand underline underline-offset-2">
+              Sign in
             </a>
           )}
+          <button
+            onClick={like.dismissHint}
+            aria-label="Dismiss"
+            className="ml-2 text-white/60 transition hover:text-white"
+          >
+            ×
+          </button>
         </div>
       )}
       <SceneComments scene={scene.slug} />
