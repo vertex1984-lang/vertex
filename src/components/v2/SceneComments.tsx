@@ -59,11 +59,22 @@ export default function SceneComments({ scene }: { scene: string }) {
   useEffect(() => {
     load(1, true);
     socialMe().then((me) => setLoggedIn(me.loggedIn));
-    // 深链滚动（卡面角标 /#comments 进来）
+    // 深链滚动（卡面角标 /#comments 进来）：首屏大图加载会顶飞锚点定位（2026-12-09 用户实测
+    // 单次 scrollIntoView 落在顶部），改为轮询滚动直到评论区真正到达视口，4 秒上限防劫持手动滚动
     if (typeof window !== 'undefined' && window.location.hash === '#comments') {
-      window.setTimeout(() => {
-        document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 400);
+      let tries = 0;
+      const timer = window.setInterval(() => {
+        tries += 1;
+        const el = document.getElementById('comments');
+        if (!el) return;
+        const top = el.getBoundingClientRect().top;
+        if (top > -60 && top < window.innerHeight * 0.55) {
+          window.clearInterval(timer); // 已到位
+          return;
+        }
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (tries >= 13) window.clearInterval(timer);
+      }, 300);
     }
   }, [load]);
 
