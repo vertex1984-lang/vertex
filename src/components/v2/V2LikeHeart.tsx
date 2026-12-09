@@ -76,19 +76,19 @@ export default function V2LikeHeart({
         e.stopPropagation();
         onToggle(imageId);
       }}
-      className={`absolute bottom-3 right-3 z-20 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold backdrop-blur transition ${
+      className={`absolute bottom-3 right-3 z-20 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur transition ${
         liked
-          ? 'border-brand bg-white/90 text-brand'
-          : 'border-white/70 bg-white/70 text-charcoal hover:border-brand/60 hover:text-brand'
+          ? 'border-brand bg-white text-brand'
+          : 'border-white bg-white/95 text-charcoal hover:border-brand/60 hover:text-brand'
       }`}
     >
       <svg
-        width="16"
-        height="16"
+        width="18"
+        height="18"
         viewBox="0 0 24 24"
         fill={liked ? 'currentColor' : 'none'}
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden
