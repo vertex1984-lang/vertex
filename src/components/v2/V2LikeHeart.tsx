@@ -19,7 +19,7 @@ export interface LikeState {
 /** 行级批量拉计数（一次 GET 带全部 imageId，避免逐卡请求） */
 export function useLikeCounts(ids: string[]): LikeState {
   const [state, setState] = useState<LikeState>({ counts: {}, liked: {} });
-  const key = ids.join('|');
+  const key = ids.join(','); // 2026-12-10 修复：原 join('|') 与服务端 split(',') 不匹配，批量计数/liked 恒为空（刷新丢点赞态的根因）
   useEffect(() => {
     if (!key) return;
     let alive = true;

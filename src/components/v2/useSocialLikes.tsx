@@ -38,7 +38,7 @@ export interface SocialLikeState {
 }
 
 export function useSocialLikeState(ids: string[]): SocialLikeState {
-  const key = ids.join('|');
+  const key = ids.join(','); // 2026-12-10 修复：与服务端 split(',') 对齐（原 '|' 分隔符导致批量 GET 恒空）
   const [hookCounts, setHookCounts] = useState<{ counts: Record<string, number>; liked: Record<string, boolean> }>({
     counts: {},
     liked: {},
@@ -154,7 +154,7 @@ export function useSocialLikeState(ids: string[]): SocialLikeState {
 
 /** 批量拉场景评论数（commentcnt:{slug} 汇总 key，服务端一次返回） */
 export function useCommentCounts(slugs: string[]): Record<string, number> {
-  const key = slugs.join('|');
+  const key = slugs.join(','); // 2026-12-10 修复：同上，服务端按 ',' split
   const [counts, setCounts] = useState<Record<string, number>>({});
   useEffect(() => {
     if (!key) return;
