@@ -66,11 +66,12 @@ export default function RewardsClient() {
     // vote 档需要目标心愿 handle——当前弹窗让用户粘贴心愿链接/句柄
     let handle: string | undefined;
     if (t.kind === 'vote') {
-      handle = window.prompt('Paste the wishlist item handle (from /next-drops), e.g. makimoo-chunky-knit-throw-...');
-      if (!handle) {
+      const picked = window.prompt('Paste the wishlist item handle (from /next-drops), e.g. makimoo-chunky-knit-throw-...');
+      if (!picked) {
         setBusyTier('');
         return;
       }
+      handle = picked;
     }
     const r = await redeemReward(t.type, handle);
     setBusyTier('');

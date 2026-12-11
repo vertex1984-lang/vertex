@@ -8,9 +8,9 @@
  *   - 赚分月上限 500/账号：写入前检查当月正项累计，超额拒绝
  * 未配 SOCIAL_KV → 友好降级绝不 500。
  */
-import { corsJson, corsPreflight } from '../_cors';
-import { normalizeEmail, verifySessionCookie, emailToUid, type SocialEnv } from './_shared';
-import { EARN_MONTHLY_CAP, monthKey, listEntries, type PointEntry } from './_points';
+import { corsJson, corsPreflight } from '../../_cors';
+import { verifySessionCookie, emailToUid } from '../_shared';
+import { EARN_MONTHLY_CAP, monthKey, listEntries, type PointEntry } from '../_points';
 
 interface Env extends SocialEnv {
   POINTS_ADMIN_SECRET?: string;

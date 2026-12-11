@@ -113,26 +113,27 @@ export async function createFixedDiscountCode(
   const startsAt = new Date();
   const endsAt = new Date(Date.now() + 90 * 24 * 3600 * 1000);
   const query = `
-    mutation discountCodeBasicCreate($basicCode: DiscountCodeBasicInput!) {
-      discountCodeBasicCreate(basicCode: $basicCode) {
+    mutation discountCodeBasicCreate($basicCodeDiscount: DiscountCodeBasicInput!) {
+      discountCodeBasicCreate(basicCodeDiscount: $basicCodeDiscount) {
         codeDiscountNode { id }
         userErrors { field message }
       }
     }`;
   const variables = {
-    basicCode: {
+    basicCodeDiscount: {
       title: opts.title,
       code: opts.code,
       startsAt: startsAt.toISOString(),
       endsAt: endsAt.toISOString(),
       combinesWith: { productDiscounts: false, orderDiscounts: false, shippingDiscounts: false },
       ...(opts.minSpent
-        ? { minimumRequirements: { minimumSubtotal: { amount: currencyAmount(parseFloat(opts.minSpent)), currency: 'USD' } } }
+        ? { minimumRequirement: { subtotal: { greaterThanOrEqualToSubtotal: currencyAmount(parseFloat(opts.minSpent)) } } }
         : {}),
       customerGets: {
-        value: { fixed: { amount: opts.amount, appliesToOneQuantity: false } },
-        items: { allItems: true },
+        value: { discountAmount: { amount: opts.amount, appliesOnEachItem: false } },
+        items: { all: true },
       },
+      context: { all: 'ALL' },
       appliesOncePerCustomer: true,
     },
   };
@@ -156,22 +157,21 @@ export async function createFreeShippingCode(
   const startsAt = new Date();
   const endsAt = new Date(Date.now() + 90 * 24 * 3600 * 1000);
   const query = `
-    mutation discountCodeFreeShippingCreate($freeShippingCode: DiscountCodeFreeShippingInput!) {
-      discountCodeFreeShippingCreate(freeShippingCode: $freeShippingCode) {
+    mutation discountCodeFreeShippingCreate($freeShippingCodeDiscount: DiscountCodeFreeShippingInput!) {
+      discountCodeFreeShippingCreate(freeShippingCodeDiscount: $freeShippingCodeDiscount) {
         codeDiscountNode { id }
         userErrors { field message }
       }
     }`;
   const variables = {
-    freeShippingCode: {
+    freeShippingCodeDiscount: {
       title: opts.title,
       code: opts.code,
       startsAt: startsAt.toISOString(),
       endsAt: endsAt.toISOString(),
       combinesWith: { productDiscounts: false, orderDiscounts: false, shippingDiscounts: false },
-      appliesTo: { all: true },
-      minimumRequirements: { minimumSubtotal: { amount: '0.00', currency: 'USD' } },
-      customerRequirements: { customerIsAny: true },
+      destination: { all: true },
+      context: { all: 'ALL' },
       appliesOncePerCustomer: true,
     },
   };

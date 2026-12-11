@@ -65,3 +65,5 @@ scripts/_shots/
 # Cloudflare 本地联调（密钥/状态，勿入库）
 .dev.vars
 .wrangler/
+pnpm-lock.yaml
+pnpm-workspace.yaml
