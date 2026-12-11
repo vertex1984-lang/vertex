@@ -140,6 +140,74 @@ export async function postComment(
   return { ok: true, comment: r.comment };
 }
 
+/* ============================================================================
+ * 积分商城（2026-12-11 积分兑换落地批）。GET 概览 / POST 兑换。
+ * 降级口径：degraded / 接口不可用 → ok:false + error，调用方展示友好提示。
+ * ========================================================================== */
+
+export interface RedeemTierCfg {
+  type: string;
+  cost: number;
+  title: string;
+  desc: string;
+  kind: 'coupon' | 'freeship' | 'gift' | 'vote';
+  minSpent?: string;
+  amount?: number;
+}
+
+export interface PointLogEntry {
+  delta: number;
+  reason: string;
+  ts: number;
+}
+
+export interface PointsEntitlement {
+  id: string;
+  type: string;
+  kind: string;
+  title: string;
+  code?: string;
+  minSpent?: string;
+  amount?: number;
+  status: string;
+  expiresAt?: string;
+  createdAt?: string;
+  handle?: string;
+  note?: string;
+}
+
+export interface PointsSummary {
+  balance: number;
+  log: PointLogEntry[];
+  entitlements: PointsEntitlement[];
+  monthRedeemed: number;
+  monthlyLimit: number;
+  tiers: RedeemTierCfg[];
+  expiryNote?: string;
+  degraded?: boolean;
+  uid?: string;
+}
+
+export async function fetchPointsSummary(): Promise<PointsSummary | { ok: false; error: string; needLogin?: boolean }> {
+  try {
+    const res = await fetch(`${SOCIAL_API}/points`);
+    const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (res.ok && json.ok === true) return json as unknown as PointsSummary;
+    return { ok: false, error: String(json.error || `Request failed (${res.status})`), needLogin: json.needLogin === true };
+  } catch {
+    return { ok: false, error: 'Network error, please try again' };
+  }
+}
+
+export async function redeemReward(
+  tier: string,
+  handle?: string
+): Promise<{ ok: true; entitlement: PointsEntitlement; balance: number } | { ok: false; error: string }> {
+  const r = await post<{ entitlement: PointsEntitlement; balance: number }>('/points', { tier, handle });
+  if (!r.ok) return r;
+  return { ok: true, entitlement: r.entitlement, balance: r.balance };
+}
+
 /** 登录后补记：逐条 POST 待补点赞，成功的从队列移除；返回仍待补数量 */
 export async function replayPendingLikes(): Promise<number> {
   const pending = getPendingLikes();
