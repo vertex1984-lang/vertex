@@ -28,7 +28,7 @@ export interface RedeemTier {
 export const REDEEM_TIERS: RedeemTier[] = [
   { type: 'coupon5', cost: 100, title: '$5 off coupon', desc: '$5 off your order · orders $30+', kind: 'coupon', minSpent: '30.00', amount: 5 },
   { type: 'coupon12', cost: 200, title: '$12 off coupon', desc: '$12 off your order · orders $60+', kind: 'coupon', minSpent: '60.00', amount: 12 },
-  { type: 'freeship', cost: 80, title: 'Free shipping', desc: 'Free standard shipping on one order', kind: 'freeship' },
+  { type: 'freeship', cost: 80, title: 'Free shipping', desc: 'Free standard shipping on one order (2026-12-13 领导确认默认值 80 分)', kind: 'freeship' },
   { type: 'gift', cost: 500, title: 'Gift with order', desc: 'Matching pillowcase / storage bag, shipped with your order (1 per order)', kind: 'gift' },
   { type: 'vote', cost: 100, title: 'Wishlist boost', desc: '+5 wanted votes for a wishlist item', kind: 'vote' },
 ];
@@ -75,9 +75,9 @@ export interface PointsRules {
 
 export const DEFAULT_POINTS_RULES: PointsRules = {
   earn: {
-    signup: 50, // ❓待领导拍板，暂按 50
+    signup: 50, // 2026-12-13 领导确认默认值，后台 /points-rules 可改
     first_order: 200,
-    referral: 150, // ❓待领导拍板
+    referral: 150, // 2026-12-13 领导确认默认值（双方）
     ugc_approved: 50,
     ugc_like_milestone: 10, // 每满 10 赞加 10
     review: 20,
