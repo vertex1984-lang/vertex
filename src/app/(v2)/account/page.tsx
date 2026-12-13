@@ -8,6 +8,7 @@ import { fetchMyCoupons, type MyCoupon } from '@/lib/rewards';
 import AccountPreorderCard from '@/components/v2/AccountPreorderCard';
 import AccountSocialModules from '@/components/v2/AccountSocialModules';
 import { OrderRow } from '@/components/v2/AccountOrderBits';
+import MyOrdersBlock from '@/components/v2/MyOrdersBlock';
 
 /**
  * /account 概览（批次 2 + 批次 3 任务 4）：欢迎语 + 预售进度卡（登录邮箱哈希命中
@@ -63,6 +64,7 @@ export default function AccountOverviewPage() {
     return (
       <div className="space-y-8">
         <AccountSocialModules />
+        <MyOrdersBlock />
         <section>
           {/* 购买账号入口（2026-12-08 用户定）：游客也可见，简短介绍 + 登录/注册链接 */}
           <div className="rounded-2xl border border-dashed border-warm-gray bg-cream/60 p-4 opacity-80">

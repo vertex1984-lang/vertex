@@ -1,24 +1,73 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { formatPrice } from '@/lib/currency';
 import { v2url } from '@/lib/v2paths';
 import { useCustomer } from '@/lib/use-customer';
 import { OrderRow, fulfillmentLabel, orderDate, financialBadge } from '@/components/v2/AccountOrderBits';
 import AccountGuard from '@/components/v2/AccountGuard';
+import { socialMe } from '@/lib/social';
+import SocialOrdersClient from './SocialOrdersClient';
 
 /**
- * /account/orders（批次 2）：无 ?id= → 列表（近 10 单）；?id= → 详情
- * （静态导出无法做 [id] 动态路由——订单 id 运行时才存在、无法 generateStaticParams，
- * 故用 query 传参，与任务书七"冲突时以本文件为准"精神一致，已记录）。
- * 详情页含追踪入口：Track this order → /orders/track/?order=<订单号>（预填，B1）。
- * 守卫 2026-12-08 从 account/layout 下沉：本子页需 Shopify 顾客态，游客 → /login。
+ * /account/orders（批次 2 + 2026-12-13 收口批 R5 双模式）：
+ * - Shopify 顾客态 → 原订单视图（无 ?id= → 列表近 10 单；?id= → 详情 + 追踪入口）
+ * - 仅有社交 uid（方案A）→ SocialOrdersClient（GET /api/social/orders 聚合列表 + ?id= 详情 + 地址只读）
+ * 判定：无 Shopify token 即走社交视图（游客由社交登录引导卡接管）。
+ * 静态导出无法做 [id] 动态路由——订单 id 运行时才存在，故用 query 传参。
  */
 export default function AccountOrdersPage() {
+  const { profile, loading } = useCustomer();
+  const [socialMode, setSocialMode] = useState<boolean | null>(null); // null = 判定中
+
+  useEffect(() => {
+    // Shopify 顾客态优先；无顾客 token → 探测社交会话（登录态时切社交视图）
+    if (loading) return;
+    if (profile) {
+      setSocialMode(false);
+      return;
+    }
+    if (typeof window !== 'undefined' && !getCustomerToken()) {
+      socialMe().then((me) => setSocialMode(Boolean(me.loggedIn)));
+    } else if (typeof window === 'undefined') {
+      setSocialMode(false);
+    }
+  }, [profile, loading]);
+
+  const orderId = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('id') || ''
+    : '';
+
+  // 判定中/顾客加载中：骨架
+  if ((loading || socialMode === null) && socialMode !== true) {
+    return (
+      <div className="animate-pulse space-y-4">
+        <div className="h-6 bg-warm-gray rounded w-1/3" />
+        <div className="h-24 bg-warm-gray rounded-2xl" />
+        <div className="h-24 bg-warm-gray rounded-2xl" />
+      </div>
+    );
+  }
+
+  // 社交 uid 订单视图（方案A：无 Shopify 顾客态的账号）
+  if (socialMode === true && !profile) {
+    return <SocialOrdersClient detailId={orderId} />;
+  }
+
   return (
     <AccountGuard>
       <AccountOrdersInner />
     </AccountGuard>
   );
+}
+
+function getCustomerToken(): string | null {
+  try {
+    const raw = typeof window !== 'undefined' ? window.localStorage.getItem('makimoo-customer-token') : null;
+    return raw;
+  } catch {
+    return null;
+  }
 }
 
 function AccountOrdersInner() {

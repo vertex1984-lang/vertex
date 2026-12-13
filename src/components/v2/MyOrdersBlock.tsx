@@ -1,0 +1,69 @@
+'use client';
+
+/**
+ * MyOrdersBlock —— /account 概览「My Orders」区块（2026-12-13 收口批 R5，社交 uid 用户）。
+ * 最近 3 单（GET /api/social/orders?limit=3）+ View all → /account/orders/。
+ * 未登录社交账号不渲染（AccountSocialModules 的登录引导负责）；降级 → 静默隐藏（零噪音）。
+ */
+import { useEffect, useState } from 'react';
+import { v2url } from '@/lib/v2paths';
+
+interface OrderItem { title: string; quantity: number; amount: string; image?: string }
+interface SocialOrder {
+  id: string; tail: string; name?: string; createdAt: string; status: string;
+  totalPrice: string; currency: string; items: OrderItem[]; address?: string;
+}
+
+function fmtDate(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+export default function MyOrdersBlock() {
+  const [orders, setOrders] = useState<SocialOrder[] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch(v2url('/api/social/orders/?limit=3'))
+      .then((r) => r.json().catch(() => ({})))
+      .then((j) => {
+        if (alive && j.ok === true && Array.isArray(j.orders) && j.orders.length > 0) setOrders(j.orders);
+        else if (alive) setOrders([]);
+      })
+      .catch(() => { if (alive) setOrders([]); });
+    return () => { alive = false; };
+  }, []);
+
+  if (orders === null || orders.length === 0) return null;
+
+  return (
+    <section>
+      <div className="mb-3 flex items-baseline justify-between">
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-charcoal">My orders</h3>
+        <a href={v2url('/account/orders/')} className="text-xs font-semibold text-brand hover:underline underline-offset-2">View all</a>
+      </div>
+      <div className="space-y-2.5">
+        {orders.map((o) => (
+          <a key={o.id} href={`${v2url('/account/orders/')}?id=${o.id}`} className="flex items-center gap-3 rounded-2xl border border-warm-gray bg-white p-3.5 transition hover:border-brand/50">
+            {o.items[0]?.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={o.items[0].image} alt="" className="h-14 w-14 shrink-0 rounded-lg border border-warm-gray object-cover" />
+            ) : (
+              <span className="h-14 w-14 shrink-0 rounded-lg border border-warm-gray bg-cream" />
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-charcoal">{o.items[0]?.title ?? `Order ··${o.tail}`}</p>
+              <p className="mt-0.5 text-xs text-charcoal-light">
+                {fmtDate(o.createdAt)} · ··{o.tail} · {o.items.reduce((s, i) => s + i.quantity, 0)} item(s)
+              </p>
+            </div>
+            <div className="shrink-0 text-right">
+              <p className="text-sm font-bold text-brand">${o.totalPrice}</p>
+              <p className="text-[11px] text-charcoal-light">{o.status.toLowerCase()}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
