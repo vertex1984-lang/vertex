@@ -149,7 +149,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (tier.kind === 'coupon' || tier.kind === 'freeship') {
     // Shopify 真折扣码（未配置 → 返还扣分，绝不吞分）
     if (!env.SHOPIFY_ADMIN_SHOP || !env.SHOPIFY_ADMIN_CLIENT_ID || !env.SHOPIFY_ADMIN_CLIENT_SECRET) {
-      await kv.put(`pointslog:${session.uid}:${spendEntId}`, JSON.stringify({ ...spend, delta: tier.cost, reason: `Refund: redeem unavailable (${tier.title})`, ts: now }));
+      await kv.put(`pointslog:${session.uid}:${spendEntId}-refund`, JSON.stringify({ delta: tier.cost, reason: `Refund: redeem unavailable (${tier.title})`, ts: now }));
       await kv.put(`redeemrate:${session.uid}:${mkey}`, String(monthRedeemed));
       return shopifyUnavailable();
     }
@@ -160,7 +160,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       : await createFreeShippingCode(env, { code, title });
     if (!gen.ok) {
       console.error('[points] 折扣码生成失败，返还积分', gen.errors);
-      await kv.put(`pointslog:${session.uid}:${spendEntId}`, JSON.stringify({ ...spend, delta: tier.cost, reason: `Refund: code generation failed (${tier.title})`, ts: now }));
+      await kv.put(`pointslog:${session.uid}:${spendEntId}-refund`, JSON.stringify({ delta: tier.cost, reason: `Refund: code generation failed (${tier.title})`, ts: now }));
       await kv.put(`redeemrate:${session.uid}:${mkey}`, String(monthRedeemed));
       return corsJson({ ok: false, error: 'Discount code creation failed — points refunded, please try again later', detail: gen.errors?.[0] }, { status: 200 });
     }

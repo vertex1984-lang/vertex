@@ -245,12 +245,21 @@ export async function awardAction(
   const idemKey = `earngrant:${uid}:${action}:${opts.sourceId ?? scopeId}`;
   if (await kv.get(idemKey)) return { ok: false, idempotent: true, error: 'Already awarded for this action' };
 
-  // 行为封顶：earnCaps[action] 对同 scope 的累计正项封顶（scopeId 区分标的；scopeId='once' 视为全局）
+  // 行为封顶：earnCaps[action]。语义分两档（2026-12-13 G1 落地）：
+  //   comment = 每日封顶（只统计当天同 action 正项）
+  //   其他（如 ugc_like_milestone）= 按 scopeId 生命周期封顶（统计同 action + 同 scopeId 正项）
   const cap = rules.earnCaps[action];
   if (cap !== undefined) {
     const entries = await listEntries(kv, uid);
+    const daily = action === 'comment';
+    const scope = opts.scopeId ?? 'once';
     const scopeEarned = entries
-      .filter((e) => e.delta > 0 && (e as PointEntry & { action?: string; scope?: string }).scope === action)
+      .filter((e) => {
+        const me = e as PointEntry & { action?: string; scope?: string };
+        if (me.action !== action || me.delta <= 0) return false;
+        if (daily) return now - me.ts <= 24 * 3600 * 1000; // 每日封顶：只统计当天
+        return me.scope === scope; // 生命周期封顶：同 scopeId
+      })
       .reduce((s, e) => s + e.delta, 0);
     if (scopeEarned + value > cap) {
       return { ok: false, error: `Cap reached for ${action} (${scopeEarned}/${cap})` };
@@ -270,7 +279,7 @@ export async function awardAction(
     reason: `Earned: ${action}${opts.sourceId ? ` (${opts.sourceId.slice(0, 40)})` : ''}`,
     ts: now,
     action,
-    scope: action,
+    scope: opts.scopeId ?? 'once',
   };
   await kv.put(`pointslog:${uid}:${entryId}`, JSON.stringify(entry));
   await kv.put(idemKey, '1', { expirationTtl: 400 * 86400 }); // 幂等键 13 个月（长于积分有效期，防重复领）
