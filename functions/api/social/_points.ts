@@ -50,18 +50,131 @@ export function monthKey(d = new Date()): string {
   return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
+/* ============================================================================
+ * 规则配置（2026-12-11 补充需求：赚分端后台配置化）。
+ * KV `config:points-rules` = JSON 覆盖项；未配置 = DEFAULT_POINTS_RULES。
+ * admin 后台（ops-admin /points-rules）经 points-config 接口写入，改完即时生效。
+ * ========================================================================== */
+
+export interface PointsRules {
+  /** 各行为积分值（0 = 该行为不发分但保留配置位） */
+  earn: Record<string, number>;
+  /** 各行为每日/每标的封顶（可选；无键 = 无附加封顶） */
+  earnCaps: Record<string, number>;
+  /** 赚分月上限/账号 */
+  earnMonthlyCap: number;
+  /** 积分有效期（月，滚动过期） */
+  expiryMonths: number;
+  /** 兑换月上限/账号 */
+  redeemMonthlyLimit: number;
+  /** 注册奖励开关（独立于 earn.signup，便于一键停发） */
+  signupBonusEnabled: boolean;
+  /** 兑换档位（cost/amount/minSpent 后台可调；type/kind 固定） */
+  tiers: Array<{ type: string; cost: number; minSpent?: string; amount?: number }>;
+}
+
+export const DEFAULT_POINTS_RULES: PointsRules = {
+  earn: {
+    signup: 50, // ❓待领导拍板，暂按 50
+    first_order: 200,
+    referral: 150, // ❓待领导拍板
+    ugc_approved: 50,
+    ugc_like_milestone: 10, // 每满 10 赞加 10
+    review: 20,
+    scene_review: 20, // ❓待领导确认
+    comment: 5,
+    like: 0, // 防刷，不给分
+  },
+  earnCaps: {
+    ugc_like_milestone: 30, // 每帖封顶 +30
+    comment: 20, // 每日封顶 20
+  },
+  earnMonthlyCap: 500,
+  expiryMonths: 12,
+  redeemMonthlyLimit: 2,
+  signupBonusEnabled: true,
+  tiers: [
+    { type: 'coupon5', cost: 100, minSpent: '30.00', amount: 5 },
+    { type: 'coupon12', cost: 200, minSpent: '60.00', amount: 12 },
+    { type: 'freeship', cost: 80 },
+    { type: 'gift', cost: 500 },
+    { type: 'vote', cost: 100 },
+  ],
+};
+
+export const POINTS_CONFIG_KEY = 'config:points-rules';
+
+/** 读规则配置（KV 覆盖项浅合并默认值；坏数据回默认） */
+export async function getRulesConfig(kv?: KVNamespace): Promise<PointsRules> {
+  if (!kv) return DEFAULT_POINTS_RULES;
+  try {
+    const raw = await kv.get(POINTS_CONFIG_KEY);
+    if (!raw) return DEFAULT_POINTS_RULES;
+    const patch = JSON.parse(raw) as Partial<PointsRules>;
+    return {
+      ...DEFAULT_POINTS_RULES,
+      ...patch,
+      earn: { ...DEFAULT_POINTS_RULES.earn, ...(patch.earn || {}) },
+      earnCaps: { ...DEFAULT_POINTS_RULES.earnCaps, ...(patch.earnCaps || {}) },
+      tiers: Array.isArray(patch.tiers) && patch.tiers.length > 0 ? patch.tiers : DEFAULT_POINTS_RULES.tiers,
+    };
+  } catch {
+    return DEFAULT_POINTS_RULES;
+  }
+}
+
+/** 校验后台提交的配置（防脏数据写坏发放逻辑） */
+export function sanitizeRulesPatch(patch: Partial<PointsRules> | null | undefined): Partial<PointsRules> {
+  if (!patch || typeof patch !== 'object') return {};
+  const out: Partial<PointsRules> = {};
+  if (patch.earn && typeof patch.earn === 'object') {
+    const earn: Record<string, number> = {};
+    for (const [k, v] of Object.entries(patch.earn)) {
+      const n = Math.floor(Number(v));
+      if (/^[a-z_]{2,40}$/.test(k) && Number.isFinite(n) && n >= 0 && n <= 10000) earn[k] = n;
+    }
+    if (Object.keys(earn).length > 0) out.earn = earn;
+  }
+  if (patch.earnCaps && typeof patch.earnCaps === 'object') {
+    const caps: Record<string, number> = {};
+    for (const [k, v] of Object.entries(patch.earnCaps)) {
+      const n = Math.floor(Number(v));
+      if (/^[a-z_]{2,40}$/.test(k) && Number.isFinite(n) && n >= 0) caps[k] = n;
+    }
+    if (Object.keys(caps).length > 0) out.earnCaps = caps;
+  }
+  for (const key of ['earnMonthlyCap', 'expiryMonths', 'redeemMonthlyLimit'] as const) {
+    const n = Math.floor(Number((patch as Record<string, unknown>)[key]));
+    if (Number.isFinite(n) && n > 0) (out as Record<string, number>)[key] = n;
+  }
+  if (typeof patch.signupBonusEnabled === 'boolean') out.signupBonusEnabled = patch.signupBonusEnabled;
+  if (Array.isArray(patch.tiers)) {
+    const tiers = patch.tiers
+      .filter((t: { type?: unknown; cost?: unknown }) => typeof t?.type === 'string' && /^[a-z0-9]{2,20}$/.test(t.type) && Number.isFinite(Number(t.cost)) && Number(t.cost) > 0)
+      .map((t: { type: string; cost: number; minSpent?: string; amount?: number }) => ({
+        type: t.type,
+        cost: Math.floor(Number(t.cost)),
+        ...(t.minSpent !== undefined ? { minSpent: String(t.minSpent).slice(0, 12) } : {}),
+        ...(t.amount !== undefined ? { amount: Number(t.amount) } : {}),
+      }));
+    if (tiers.length > 0) out.tiers = tiers;
+  }
+  return out;
+}
+
 export interface PointEntry {
   delta: number;
   reason: string;
   ts: number;
 }
 
-/** 余额 = Σ(12 个月内正项) − Σ(全部负项)。entries = KV 列出的该账号全部流水 */
-export function computeBalance(entries: PointEntry[], now = Date.now()): number {
+/** 余额 = Σ(有效期窗口内正项) − Σ(全部负项)。entries = KV 列出的该账号全部流水；expiryMonths 后台可调（默认 12） */
+export function computeBalance(entries: PointEntry[], now = Date.now(), expiryMonths = 12): number {
+  const windowMs = expiryMonths * 30 * 24 * 3600 * 1000;
   let balance = 0;
   for (const e of entries) {
     if (e.delta >= 0) {
-      if (now - e.ts <= EXPIRY_WINDOW_MS) balance += e.delta;
+      if (now - e.ts <= windowMs) balance += e.delta;
     } else {
       balance += e.delta;
     }
@@ -99,4 +212,68 @@ export async function listEntries(kv: KVNamespace, uid: string): Promise<PointEn
   } while (cursor);
   out.sort((a, b) => b.ts - a.ts);
   return out;
+}
+
+export interface AwardResult {
+  ok: boolean;
+  error?: string;
+  awarded?: number;
+  balance?: number;
+  idempotent?: boolean;
+}
+
+/**
+ * 按行为发放积分（幂等 + 封顶，2026-12-11 补充需求）。
+ * 幂等：earngrant:{uid}:{action}:{sourceId} 唯一键（同账号同行为同标的只发 1 次，
+ *       沿用 couponGrants hash+reason+sourceId 模式；sourceId 缺省 = 恒定值 'once' → 终身 1 次）。
+ * 封顶：earnCaps[action]（如 ugc_like_milestone 每帖 30 / comment 每日 20，由调用方传 scopeId 区分标的）。
+ * 返回：ok=false 时附 error；idempotent=true 表示重复触发已发放过（本次不重复加分）。
+ */
+export async function awardAction(
+  kv: KVNamespace,
+  uid: string,
+  action: string,
+  opts: { sourceId?: string; scopeId?: string } = {},
+  now = Date.now()
+): Promise<AwardResult> {
+  const rules = await getRulesConfig(kv);
+  const value = rules.earn[action];
+  if (value === undefined) return { ok: false, error: `Unknown action: ${action}` };
+  if (value <= 0) return { ok: false, error: `Action ${action} awards 0 points` };
+
+  const scopeId = opts.scopeId ?? 'once';
+  const idemKey = `earngrant:${uid}:${action}:${opts.sourceId ?? scopeId}`;
+  if (await kv.get(idemKey)) return { ok: false, idempotent: true, error: 'Already awarded for this action' };
+
+  // 行为封顶：earnCaps[action] 对同 scope 的累计正项封顶（scopeId 区分标的；scopeId='once' 视为全局）
+  const cap = rules.earnCaps[action];
+  if (cap !== undefined) {
+    const entries = await listEntries(kv, uid);
+    const scopeEarned = entries
+      .filter((e) => e.delta > 0 && (e as PointEntry & { action?: string; scope?: string }).scope === action)
+      .reduce((s, e) => s + e.delta, 0);
+    if (scopeEarned + value > cap) {
+      return { ok: false, error: `Cap reached for ${action} (${scopeEarned}/${cap})` };
+    }
+  }
+
+  // 赚分月上限
+  const mkey = monthKey(new Date(now));
+  const monthEarned = Number((await kv.get(`earnrate:${uid}:${mkey}`)) || 0);
+  if (monthEarned + value > rules.earnMonthlyCap) {
+    return { ok: false, error: `Monthly earn cap reached (${monthEarned}/${rules.earnMonthlyCap})` };
+  }
+
+  const entryId = `${now}-${Math.floor(Math.random() * 1e6)}`;
+  const entry: PointEntry & { action: string; scope: string } = {
+    delta: value,
+    reason: `Earned: ${action}${opts.sourceId ? ` (${opts.sourceId.slice(0, 40)})` : ''}`,
+    ts: now,
+    action,
+    scope: action,
+  };
+  await kv.put(`pointslog:${uid}:${entryId}`, JSON.stringify(entry));
+  await kv.put(idemKey, '1', { expirationTtl: 400 * 86400 }); // 幂等键 13 个月（长于积分有效期，防重复领）
+  await kv.put(`earnrate:${uid}:${mkey}`, String(monthEarned + value));
+  return { ok: true, awarded: value };
 }

@@ -12,6 +12,7 @@ import {
   signSession,
   type SocialEnv,
 } from './_shared';
+import { awardAction, getRulesConfig } from './_points';
 
 interface Env extends SocialEnv {}
 
@@ -43,14 +44,27 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   // 账号 upsert（首次登录即注册；provider=magic）
   const existing = await env.SOCIAL_KV.get<{ email: string; createdAt: string; provider: string }>(`acct:${uid}`, 'json');
-  if (!existing) {
+  const isNew = !existing;
+  if (isNew) {
     await env.SOCIAL_KV.put(`acct:${uid}`, JSON.stringify({ email, createdAt: new Date().toISOString(), provider: 'magic' }));
+  }
+
+  // 注册奖励（2026-12-11 积分批：isNew 幂等键 earn:{uid}:signup:once，值/开关后台可调；失败静默不阻塞登录）
+  if (isNew) {
+    try {
+      const rules = await getRulesConfig(env.SOCIAL_KV);
+      if (rules.signupBonusEnabled && (rules.earn.signup ?? 0) > 0) {
+        await awardAction(env.SOCIAL_KV, uid, 'signup');
+      }
+    } catch {
+      // 奖励失败不影响登录
+    }
   }
 
   const token = await signSession(uid, email, env.SOCIAL_JWT_SECRET);
   if (!token) return configMissing('SOCIAL_JWT_SECRET');
   return corsJson(
-    { ok: true, uid, email, isNew: !existing },
+    { ok: true, uid, email, isNew },
     { headers: { 'Set-Cookie': sessionCookieHeader(token) } }
   );
 };

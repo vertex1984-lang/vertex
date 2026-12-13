@@ -187,6 +187,31 @@ export async function createFreeShippingCode(
   return { ok: true, result: { code: opts.code, kind: 'freeship' } };
 }
 
+/** 删除折扣码（按 DiscountCodeNode id；本地自测清理用） */
+export async function deleteDiscountCode(env: ShopifyEnv, id: string): Promise<{ ok: boolean; errors?: string[] }> {
+  const r = await adminGraphQL(
+    env,
+    `mutation($id: ID!) { discountCodeDelete(id: $id) { deletedCodeDiscountIds userErrors { field message } } }`,
+    { id }
+  );
+  if (!r.ok) return { ok: false, errors: r.errors };
+  const data = r.data as { discountCodeDelete?: { deletedCodeDiscountIds?: string[]; userErrors?: Array<{ message: string }> } };
+  const errs = data.discountCodeDelete?.userErrors?.map((e) => e.message) ?? [];
+  return errs.length > 0 ? { ok: false, errors: errs } : { ok: true };
+}
+
+/** 按 code 查折扣码节点 id（本地自测清理用） */
+export async function findDiscountNodeIdByCode(env: ShopifyEnv, code: string): Promise<string | null> {
+  const r = await adminGraphQL(
+    env,
+    `query($code: String!) { discountNodes(first: 5, query: $code) { nodes { id } } }`,
+    { code }
+  );
+  if (!r.ok) return null;
+  const data = r.data as { discountNodes?: { nodes?: Array<{ id: string }> } };
+  return data.discountNodes?.nodes?.[0]?.id ?? null;
+}
+
 /** 未配置时的统一降级响应（友好提示，绝不 500） */
 export function shopifyUnavailable(): Response {
   return corsJson({ ok: false, error: 'Redeem is being set up — please try again soon', missing: 'SHOPIFY_ADMIN_*' }, { status: 200 });

@@ -14,13 +14,14 @@ import { corsJson, corsPreflight } from '../_cors';
 import { verifySessionCookie, type SocialEnv } from './_shared';
 import {
   REDEEM_TIERS,
-  REDEEM_MONTHLY_LIMIT,
   tierByType,
   monthKey,
   computeBalance,
   generateCode,
   listEntries,
+  getRulesConfig,
   type PointEntry,
+  type RedeemTier,
 } from './_points';
 import { createFixedDiscountCode, createFreeShippingCode, shopifyUnavailable, type ShopifyEnv } from './_shopify';
 
@@ -32,14 +33,32 @@ function maskUid(uid: string): string {
   return uid.slice(0, 8);
 }
 
+/** 配置档位（cost/amount/minSpent 后台可调）× 代码档位元数据（title/desc/kind 固定）合并 */
+function effectiveTiers(rules: { tiers: Array<{ type: string; cost: number; minSpent?: string; amount?: number }> }): Array<RedeemTier & { cost: number; minSpent?: string; amount?: number }> {
+  return rules.tiers.map((cfg) => {
+    const meta = tierByType(cfg.type);
+    return {
+      type: cfg.type,
+      kind: meta?.kind ?? 'coupon',
+      title: meta?.title ?? cfg.type,
+      desc: meta?.desc ?? '',
+      cost: cfg.cost,
+      minSpent: cfg.minSpent ?? meta?.minSpent,
+      amount: cfg.amount ?? meta?.amount,
+    };
+  });
+}
+
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET);
   if (!session) return corsJson({ ok: false, error: 'Sign in required', needLogin: true }, { status: 401 });
   const kv = env.SOCIAL_KV;
   if (!kv) return corsJson({ ok: true, degraded: true, balance: 0, log: [], entitlements: [], monthRedeemed: 0, tiers: REDEEM_TIERS });
+  const rules = await getRulesConfig(kv);
+  const tiers = effectiveTiers(rules);
 
   const entries = await listEntries(kv, session.uid);
-  const balance = computeBalance(entries);
+  const balance = computeBalance(entries, Date.now(), rules.expiryMonths);
 
   // 权益列表（ent:{uid}:* 倒序）
   const ents: Array<Record<string, unknown>> = [];
@@ -67,9 +86,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     log: entries.slice(0, 50),
     entitlements: ents,
     monthRedeemed,
-    monthlyLimit: REDEEM_MONTHLY_LIMIT,
-    tiers: REDEEM_TIERS,
-    expiryNote: 'Points expire 12 months after they are earned.',
+    monthlyLimit: rules.redeemMonthlyLimit,
+    tiers,
+    expiryNote: `Points expire ${rules.expiryMonths} months after they are earned.`,
     uid: maskUid(session.uid),
   });
 };
@@ -79,10 +98,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!session) return corsJson({ ok: false, error: 'Sign in required', needLogin: true }, { status: 401 });
   const kv = env.SOCIAL_KV;
   if (!kv) return corsJson({ ok: false, error: 'Coming soon — this feature is being set up' }, { status: 200 });
+  const rules = await getRulesConfig(kv);
 
   const body = (await request.json().catch(() => null)) as { tier?: unknown; handle?: unknown } | null;
-  const tier = tierByType(String(body?.tier || ''));
-  if (!tier) return corsJson({ ok: false, error: 'Unknown reward tier' }, { status: 400 });
+  const tierCfg = rules.tiers.find((t) => t.type === String(body?.tier || ''));
+  if (!tierCfg) return corsJson({ ok: false, error: 'Unknown reward tier' }, { status: 400 });
+  const tier = { ...tierCfg, ...tierByType(tierCfg.type), cost: tierCfg.cost } as RedeemTier & { cost: number };
   const handle = String(body?.handle || '').trim().toLowerCase().slice(0, 120);
   if (tier.kind === 'vote' && !handle) {
     return corsJson({ ok: false, error: 'Pick a wishlist item to boost' }, { status: 400 });
@@ -91,15 +112,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const now = Date.now();
   const mkey = monthKey(new Date(now));
 
-  // 当月兑换上限（≤2 次/账号，全档合并）
+  // 当月兑换上限（后台可调，全档合并）
   const monthRedeemed = Number((await kv.get(`redeemrate:${session.uid}:${mkey}`)) || 0);
-  if (monthRedeemed >= REDEEM_MONTHLY_LIMIT) {
-    return corsJson({ ok: false, error: `Monthly redemption limit reached (${REDEEM_MONTHLY_LIMIT}/month)` }, { status: 200 });
+  if (monthRedeemed >= rules.redeemMonthlyLimit) {
+    return corsJson({ ok: false, error: `Monthly redemption limit reached (${rules.redeemMonthlyLimit}/month)` }, { status: 200 });
   }
 
-  // 余额（12 个月滚动口径）
+  // 余额（滚动过期口径，有效期月数后台可调）
   const entries = await listEntries(kv, session.uid);
-  const balance = computeBalance(entries, now);
+  const balance = computeBalance(entries, now, rules.expiryMonths);
   if (balance < tier.cost) {
     return corsJson({ ok: false, error: `Not enough points — you have ${balance}, this costs ${tier.cost}` }, { status: 200 });
   }
@@ -108,6 +129,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const spendEntId = `${now}-${Math.floor(Math.random() * 1e6)}`;
   const spend: PointEntry = { delta: -tier.cost, reason: `Redeem: ${tier.title}`, ts: now };
   await kv.put(`pointslog:${session.uid}:${spendEntId}`, JSON.stringify(spend));
+
+  // 1b) 双花防护：扣分后复算余额，为负 = 并发窗口超额 → 补偿回滚（删本条扣分流水 + 回退月限）
+  const postEntries = await listEntries(kv, session.uid);
+  const postBalance = computeBalance(postEntries, now, rules.expiryMonths);
+  if (postBalance < 0) {
+    await kv.delete(`pointslog:${session.uid}:${spendEntId}`);
+    await kv.put(`redeemrate:${session.uid}:${mkey}`, String(monthRedeemed));
+    return corsJson({ ok: false, error: `Not enough points — you have ${Math.max(0, postBalance + tier.cost)}, this costs ${tier.cost}` }, { status: 200 });
+  }
 
   // 2) 月限计数
   await kv.put(`redeemrate:${session.uid}:${mkey}`, String(monthRedeemed + 1));
