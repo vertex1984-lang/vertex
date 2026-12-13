@@ -138,17 +138,17 @@ async function api(path, opts = {}) {
       await new Promise((r) => setTimeout(r, attempt === 0 ? 3000 : 5000));
       const l = await (await fetch(`https://${devVars.SHOPIFY_ADMIN_SHOP}/admin/api/2025-01/graphql.json`, {
         method: 'POST', headers: H,
-        body: JSON.stringify({ query: `query{ discountNodes(first: 25, reverse: true) { nodes { discount { ... on DiscountCodeBasic { status codes(first: 5) { nodes { code } } combinesWith { orderDiscounts shippingDiscounts productDiscounts } minimumRequirement { ... on DiscountMinimumSubtotal { greaterThanOrEqualToSubtotal { amount } } } customerGets { value { ... on DiscountAmount { amount { amount } } } } appliesOncePerCustomer } } } } }` }),
+        body: JSON.stringify({ query: `query{ discountNodes(first: 25, reverse: true) { nodes { id discount { ... on DiscountCodeBasic { status codes(first: 5) { nodes { code } } combinesWith { orderDiscounts shippingDiscounts productDiscounts } minimumRequirement { ... on DiscountMinimumSubtotal { greaterThanOrEqualToSubtotal { amount } } } customerGets { value { ... on DiscountAmount { amount { amount } } } } appliesOncePerCustomer } } } } }` }),
       })).json();
       const nodes = l.data?.discountNodes?.nodes ?? [];
       for (const n of nodes) {
         const d = n.discount;
-        if (d?.codes?.nodes?.some((c) => c.code === ent.code)) { cd = d; break; }
+        if (d?.codes?.nodes?.some((c) => c.code === ent.code)) { cd = { ...d, nodeId: n.id }; break; }
       }
       if (cd) break;
     }
-    check(`折扣码 ${ent.code} 存在`, Boolean(cd), node?.id || 'not found');
-    check(`${ent.code} minSpent=$30`, cd?.minimumRequirement?.subtotal?.greaterThanOrEqualToSubtotal?.amount === '30.0', JSON.stringify(cd?.minimumRequirement));
+    check(`折扣码 ${ent.code} 存在`, Boolean(cd), cd ? cd.codes.nodes.map((c) => c.code).join(',') : 'not found');
+    check(`${ent.code} minSpent=$30`, parseFloat(cd?.minimumRequirement?.greaterThanOrEqualToSubtotal?.amount) === 30, JSON.stringify(cd?.minimumRequirement));
     check(`${ent.code} 组合全关（不叠加）`, cd?.combinesWith?.orderDiscounts === false && cd?.combinesWith?.shippingDiscounts === false && cd?.combinesWith?.productDiscounts === false, JSON.stringify(cd?.combinesWith));
     check(`${ent.code} 每人 1 次`, cd?.appliesOncePerCustomer === true);
     check(`${ent.code} 金额 $5`, cd?.customerGets?.value?.amount?.amount === '5.0', JSON.stringify(cd?.customerGets?.value));
@@ -156,9 +156,9 @@ async function api(path, opts = {}) {
     // 清理：删除测试码
     const d = await (await fetch(`https://${devVars.SHOPIFY_ADMIN_SHOP}/admin/api/2025-01/graphql.json`, {
       method: 'POST', headers: H,
-      body: JSON.stringify({ query: `mutation($id:ID!){ discountCodeDelete(id:$id){ deletedCodeDiscountIds userErrors{message} } }`, variables: { id: cd.id } }),
+      body: JSON.stringify({ query: `mutation($id:ID!){ discountCodeDelete(id:$id){ userErrors{field message} } }`, variables: { id: cd.nodeId } }),
     })).json();
-    check(`${ent.code} 测试码已删除`, Boolean(d.data?.discountCodeDelete?.deletedCodeDiscountIds?.length), JSON.stringify(d.data?.discountCodeDelete?.userErrors || ''));
+    check(`${ent.code} 测试码已删除`, (d.data?.discountCodeDelete?.userErrors ?? null) !== null && (d.data?.discountCodeDelete?.userErrors || []).length === 0, JSON.stringify(d.data?.discountCodeDelete?.userErrors || d.errors || ''));
   }
   check('至少核验 1 个折扣码', checkedCodes >= 1, `checked=${checkedCodes}`);
 

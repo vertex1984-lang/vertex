@@ -18,7 +18,10 @@ import {
   type SocialEnv,
 } from './_shared';
 
-interface Env extends SocialEnv {}
+interface Env extends SocialEnv {
+  /** 测试邮箱豁免清单（逗号分隔，支持 * 通配），命中不受 IP 日限频 */
+  TEST_EMAIL_ALLOWLIST?: string;
+}
 
 export const onRequestOptions: PagesFunction = async () => corsPreflight();
 
@@ -32,7 +35,16 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!env.SOCIAL_JWT_SECRET) return configMissing('SOCIAL_JWT_SECRET');
 
   const ip = requestIp(request);
-  const limit = await checkIpRateLimit(env.SOCIAL_KV, ip);
+  // 测试豁免（2026-12-12 lead 批准）：env TEST_EMAIL_ALLOWLIST（逗号分隔，支持 * 前缀/后缀通配）
+  // 命中的收件地址不受 5 封/日 IP 限频——QA/自动化测试场景防触顶。
+  const allowlist = (env.TEST_EMAIL_ALLOWLIST || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const allowlisted = allowlist.some((pat) => {
+    if (pat === email) return true;
+    if (pat.startsWith('*')) return email.endsWith(pat.slice(1));
+    if (pat.endsWith('*')) return email.startsWith(pat.slice(0, -1));
+    return false;
+  });
+  const limit = allowlisted ? { allowed: true } : await checkIpRateLimit(env.SOCIAL_KV, ip);
   if (!limit.allowed) {
     return corsJson({ ok: false, error: 'Too many emails requested — please try again tomorrow (max 5 per day)' }, { status: 429 });
   }
