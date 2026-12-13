@@ -97,8 +97,9 @@ function toClientOrder(o: ShopifyOrder): Record<string, unknown> {
     items: (o.lineItems?.edges ?? []).map((e) => ({
       title: e.node.title,
       quantity: e.node.quantity,
-      amount: e.node.variant?.price?.amount ?? '0.00',
-      image: e.node.variant?.image?.url ?? '',
+      // read_orders 口径：无 variant/product 权限，行金额取 discountedTotalSet（图片降级为空，前端有占位）
+      amount: (e.node as { discountedTotalSet?: { shopMoney?: { amount?: string } } })?.discountedTotalSet?.shopMoney?.amount ?? '0.00',
+      image: '',
     })),
     address: fmtAddress(o.shippingAddress),
   };
@@ -115,7 +116,7 @@ async function fetchOrdersByEmails(env: Env, emails: string[]): Promise<{ orders
           email
           defaultAddress { name address1 address2 city province zip country }
           orders(first: 30, reverse: true) {
-            edges { node { id name createdAt displayFulfillmentStatus totalPriceSet { shopMoney { amount currencyCode } } lineItems(first: 20) { edges { node { title quantity variant { price { amount } image { url } } } } } shippingAddress { name address1 address2 city province zip country } } }
+            edges { node { id name createdAt displayFulfillmentStatus totalPriceSet { shopMoney { amount currencyCode } } lineItems(first: 20) { edges { node { title quantity discountedTotalSet { shopMoney { amount currencyCode } } } } } shippingAddress { name address1 address2 city province zip country } } }
           }
         }
       }
