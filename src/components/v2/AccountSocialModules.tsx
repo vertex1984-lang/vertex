@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { getPendingLikes, replayPendingLikes, requestOtp, socialLogout, socialMe, verifyOtp, type SocialMe } from '@/lib/social';
 import { v2url } from '@/lib/v2paths';
 import { resolveUrl } from '@/lib/paths';
+import ReferralCard from './ReferralCard';
 
 /**
  * /account 轻账号区 + 四模块（2026-11-30 第二期块 5，方案 §四「/account 页扩展」）：
@@ -117,14 +118,11 @@ export default function AccountSocialModules() {
               <p className="text-sm font-semibold text-charcoal">Wishlist ♡</p>
               <p className="mt-0.5 text-xs text-charcoal-light">Items you saved — synced across devices.</p>
             </a>
-            <div className="rounded-xl border border-dashed border-warm-gray bg-cream/60 p-3 opacity-80">
-              <p className="text-sm font-semibold text-charcoal-light">Points</p>
-              <p className="mt-0.5 text-xs text-charcoal-light">Coming soon — earn with orders, referrals and reviews (phase 3).</p>
-            </div>
-            <div className="rounded-xl border border-dashed border-warm-gray bg-cream/60 p-3 opacity-80">
-              <p className="text-sm font-semibold text-charcoal-light">My referral link</p>
-              <p className="mt-0.5 text-xs text-charcoal-light">Coming soon — invite friends, you both get coupons (phase 3).</p>
-            </div>
+            <a href={v2url('/account/rewards/')} className="rounded-xl border border-warm-gray bg-white p-3 transition hover:border-brand/50">
+              <p className="text-sm font-semibold text-charcoal">Points & Rewards</p>
+              <p className="mt-0.5 text-xs text-charcoal-light">Your balance, reward codes and the points mall.</p>
+            </a>
+            <ReferralCard uid={me.uid} />
             <a href={v2url('/account/rewards/')} className="rounded-xl border border-warm-gray bg-white p-3 transition hover:border-brand/50">
               <p className="text-sm font-semibold text-charcoal">Coupon wallet 🎟️</p>
               <p className="mt-0.5 text-xs text-charcoal-light">Your reward codes and their terms.</p>
