@@ -8,8 +8,8 @@
  * uid 定位：emailToUid(email)（主账号）→ emailbind-idx:{email} → claim:{uid}:{orderId} 反查（认领单）。
  * 回收范围：该 uid 全部 entitlements 中 status ∈ {active, manual-pending} → revoked（refundedAt 记录）。
  */
-import { corsJson } from '../_cors';
-import { emailToUid, type SocialEnv } from './_shared';
+import { corsJson } from '../../_cors';
+import { emailToUid, type SocialEnv } from '../social/_shared';
 
 interface Env extends SocialEnv {
   SHOPIFY_WEBHOOK_SECRET?: string;
