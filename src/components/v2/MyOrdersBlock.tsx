@@ -24,9 +24,22 @@ export default function MyOrdersBlock() {
   const [orders, setOrders] = useState<SocialOrder[] | null>(null);
   const [uid, setUid] = useState<string | null>(null);
 
-  // R6 切号重置（2026-12-14）：uid 变化时清空并重新拉取，防上个账号订单串显
+  // R6 切号重置（2026-12-14 定稿）：挂载时取一次 + 监听 mk-social-session-changed（SPA 内切号不重挂载，
+  // 仅靠 uid 依赖不会触发——必须订阅会话变化事件后重取 socialMe 并清空重拉）
   useEffect(() => {
-    socialMe().then((me) => setUid(me.loggedIn ? me.uid ?? '' : ''));
+    let alive = true;
+    const refresh = () => {
+      socialMe().then((me) => {
+        if (!alive) return;
+        setUid(me.loggedIn ? me.uid ?? '' : '');
+      });
+    };
+    refresh();
+    window.addEventListener('mk-social-session-changed', refresh);
+    return () => {
+      alive = false;
+      window.removeEventListener('mk-social-session-changed', refresh);
+    };
   }, []);
 
   useEffect(() => {

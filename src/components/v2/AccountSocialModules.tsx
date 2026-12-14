@@ -87,11 +87,14 @@ export default function AccountSocialModules() {
       // 静默
     }
     if (remaining < pendingBefore) setMsg(`已为你补记 ${pendingBefore - remaining} 条预点赞`);
+    // 会话变化广播（2026-12-14 R6 修复）：MyOrdersBlock 等监听方重取登录态
+    window.dispatchEvent(new Event('mk-social-session-changed'));
   }
 
   async function logout() {
     await socialLogout();
     setMe({ loggedIn: false });
+    window.dispatchEvent(new Event('mk-social-session-changed'));
   }
 
   return (
