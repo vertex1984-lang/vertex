@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from 'react';
 import { v2url } from '@/lib/v2paths';
+import { socialMe } from '@/lib/social';
 
 interface OrderItem { title: string; quantity: number; amount: string; image?: string }
 interface SocialOrder {
@@ -21,8 +22,20 @@ function fmtDate(iso: string): string {
 
 export default function MyOrdersBlock() {
   const [orders, setOrders] = useState<SocialOrder[] | null>(null);
+  const [uid, setUid] = useState<string | null>(null);
+
+  // R6 切号重置（2026-12-14）：uid 变化时清空并重新拉取，防上个账号订单串显
+  useEffect(() => {
+    socialMe().then((me) => setUid(me.loggedIn ? me.uid ?? '' : ''));
+  }, []);
 
   useEffect(() => {
+    if (uid === null) return; // 登录态未判定
+    setOrders(null); // 切号即清空（随后重拉）
+    if (!uid) {
+      setOrders([]);
+      return;
+    }
     let alive = true;
     fetch(v2url('/api/social/orders/?limit=3'))
       .then((r) => r.json().catch(() => ({})))
@@ -32,7 +45,7 @@ export default function MyOrdersBlock() {
       })
       .catch(() => { if (alive) setOrders([]); });
     return () => { alive = false; };
-  }, []);
+  }, [uid]);
 
   // 设计口径（2026-12-14 lead 拍板）：0 订单也展示区块（空态+引导）——登录价值要可见
   if (orders === null) return null;

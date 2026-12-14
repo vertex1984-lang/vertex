@@ -19,9 +19,7 @@ export default function EmailBindCard({ loggedIn }: { loggedIn: boolean }) {
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
-  // 登录后拉当前绑定（邮箱绑定列表存 emailbind:{uid}；前端通过 orders 聚合端点间接拿不到清单，故从 orders 响应反查不可靠——改为直接调 points-config 不对；用 GET orders 的 degraded 标记也不行。
-  // 正确做法：绑定后本地维护；首次进入时通过「orders 总数变化」不可知。简单口径：组件挂载时 GET /api/social/orders 看 note；绑定/解绑成功后更新本地列表。
-  // 已绑定清单：直接用 /api/social/points 的 log 无；用 /api/social/orders 响应中的 degraded 无。→ 让后端补一个 GET /api/social/email-bind 返回 bound 列表（已实装）
+  // 已绑定清单：挂载时 GET /api/social/email-bind（2026-12-14 新接口）
   useEffect(() => {
     if (!loggedIn) return;
     fetch(v2url('/api/social/email-bind'))
@@ -71,29 +69,67 @@ export default function EmailBindCard({ loggedIn }: { loggedIn: boolean }) {
     }
   }
 
-  async function unbind(target: string) {
-    if (!window.confirm(`Unlink ${target}?`)) return;
+  // 解绑：① 点 Unlink 先向该邮箱发码（POST auth-request）→ ② 内联输入 6 位码提交 email-unbind。
+  // 不用原生 confirm/prompt（阻塞渲染，自动化测试卡死；且必须先发码用户才可能收到）。
+  const [unbindTarget, setUnbindTarget] = useState('');
+  const [unbindCode, setUnbindCode] = useState('');
+  const [unbindSent, setUnbindSent] = useState(false);
+  const [unbindBusy, setUnbindBusy] = useState(false);
+
+  async function startUnbind(target: string) {
     setErr(''); setMsg('');
-    // 解绑需再验码：让后端先向该邮箱发码，用户回填后提交
-    const c = window.prompt(`Enter the 6-digit code sent to ${target} (check inbox):`);
-    if (!c || !/^\d{6}$/.test(c)) { setErr('Enter the 6-digit code to unbind.'); return; }
-    setBusy(true);
+    setUnbindBusy(true);
+    try {
+      const r = await fetch(`${SOCIAL_API}/auth-request`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: target }),
+      });
+      const j = await r.json().catch(() => ({}));
+      setUnbindBusy(false);
+      if (j.ok === true) {
+        setUnbindTarget(target);
+        setUnbindCode('');
+        setUnbindSent(true);
+        setMsg(`Code sent to ${target} — valid 10 minutes.`);
+      } else {
+        setErr(String(j.error || 'Failed to send code'));
+      }
+    } catch {
+      setUnbindBusy(false); setErr('Network error');
+    }
+  }
+
+  async function confirmUnbind() {
+    setErr(''); setMsg('');
+    if (!/^\d{6}$/.test(unbindCode)) { setErr('Enter the 6-digit code.'); return; }
+    setUnbindBusy(true);
     try {
       const r = await fetch(`${SOCIAL_API}/email-unbind`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: target, code: c.trim() }),
+        body: JSON.stringify({ email: unbindTarget, code: unbindCode.trim() }),
       });
       const j = await r.json().catch(() => ({}));
-      setBusy(false);
+      setUnbindBusy(false);
       if (j.ok === true) {
         setBound(Array.isArray(j.bound) ? j.bound : []);
         setMsg('Email unlinked ✓');
+        setUnbindTarget('');
+        setUnbindCode('');
+        setUnbindSent(false);
       } else {
         setErr(String(j.error || 'Failed to unbind'));
       }
     } catch {
-      setBusy(false); setErr('Network error');
+      setUnbindBusy(false); setErr('Network error');
     }
+  }
+
+  function cancelUnbind() {
+    setUnbindTarget('');
+    setUnbindCode('');
+    setUnbindSent(false);
+    setErr('');
+    setMsg('');
   }
 
   if (!loggedIn) return null;
@@ -108,10 +144,43 @@ export default function EmailBindCard({ loggedIn }: { loggedIn: boolean }) {
           {bound.map((e) => (
             <li key={e} className="flex items-center gap-2 text-sm text-charcoal">
               <span className="truncate">{e}</span>
-              <button type="button" onClick={() => unbind(e)} disabled={busy} className="ml-auto shrink-0 text-xs font-semibold text-red-500 hover:underline">Unlink</button>
+              <button
+                type="button"
+                onClick={() => (unbindTarget === e ? cancelUnbind() : startUnbind(e))}
+                disabled={unbindBusy}
+                className="ml-auto shrink-0 text-xs font-semibold text-red-500 hover:underline"
+              >
+                {unbindTarget === e ? 'Cancel' : 'Unlink'}
+              </button>
             </li>
           ))}
         </ul>
+      )}
+
+      {/* 内联解绑验证（替代原生 confirm/prompt）：目标邮箱已发码 → 输码确认 */}
+      {unbindSent && (
+        <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
+          <p className="text-xs text-amber-800">
+            Code sent to <span className="font-semibold">{unbindTarget}</span>. Enter it below to confirm unlinking.
+          </p>
+          <div className="mt-2 flex gap-2">
+            <input
+              value={unbindCode}
+              onChange={(e) => setUnbindCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder="6-digit code"
+              inputMode="numeric"
+              className="flex-1 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm"
+            />
+            <button
+              type="button"
+              onClick={confirmUnbind}
+              disabled={unbindBusy || unbindCode.length !== 6}
+              className="h-9 rounded-full bg-red-500 px-4 text-xs font-semibold text-white disabled:opacity-50"
+            >
+              {unbindBusy ? '…' : 'Confirm unlink'}
+            </button>
+          </div>
+        </div>
       )}
 
       {bound.length >= 3 ? (
