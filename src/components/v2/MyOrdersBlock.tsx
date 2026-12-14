@@ -34,7 +34,24 @@ export default function MyOrdersBlock() {
     return () => { alive = false; };
   }, []);
 
-  if (orders === null || orders.length === 0) return null;
+  // 设计口径（2026-12-14 lead 拍板）：0 订单也展示区块（空态+引导）——登录价值要可见
+  if (orders === null) return null;
+
+  if (orders.length === 0) {
+    return (
+      <section>
+        <div className="mb-3 flex items-baseline justify-between">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-charcoal">My orders</h3>
+        </div>
+        <div className="rounded-2xl border border-warm-gray bg-white p-6 text-center">
+          <p className="text-sm text-charcoal-light">No orders yet — your orders will appear here after your first purchase.</p>
+          <a href={v2url('/categories/')} className="mt-3 inline-block rounded-full border-2 border-brand px-5 py-2 text-xs font-semibold uppercase tracking-wide text-brand transition hover:bg-brand hover:text-cream">
+            Start shopping
+          </a>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section>

@@ -41,6 +41,16 @@ async function checkOtp(kv: KVNamespace, email: string, code: string): Promise<s
   return null;
 }
 
+/** GET /api/social/email-bind —— 当前登录账号的绑定邮箱列表（前端 EmailBindCard 用） */
+export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
+  const kv = env.SOCIAL_KV;
+  if (!kv) return corsJson({ ok: true, bound: [] });
+  const uid = await sessionUid(request, env);
+  if (!uid) return corsJson({ ok: false, error: 'Sign in required', needLogin: true }, { status: 401 });
+  const list = await boundList(kv, uid);
+  return corsJson({ ok: true, bound: list });
+};
+
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const kv = env.SOCIAL_KV;
   if (!kv) return corsJson({ ok: false, error: 'Coming soon — this feature is being set up' }, { status: 200 });

@@ -17,7 +17,9 @@ import SocialOrdersClient from './SocialOrdersClient';
  * 静态导出无法做 [id] 动态路由——订单 id 运行时才存在，故用 query 传参。
  */
 export default function AccountOrdersPage() {
-  const { profile, loading } = useCustomer();
+  // redirectOnFail:false（2026-12-13 修复）：社交 uid 会话在双模式探测前不能被踢去 /login——
+  // 无 Shopify 顾客态时由 socialMe 探测切 SocialOrdersClient
+  const { profile, loading } = useCustomer({ redirectOnFail: false });
   const [socialMode, setSocialMode] = useState<boolean | null>(null); // null = 判定中
 
   useEffect(() => {

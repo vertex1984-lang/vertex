@@ -9,6 +9,9 @@ import AccountPreorderCard from '@/components/v2/AccountPreorderCard';
 import AccountSocialModules from '@/components/v2/AccountSocialModules';
 import { OrderRow } from '@/components/v2/AccountOrderBits';
 import MyOrdersBlock from '@/components/v2/MyOrdersBlock';
+import OrderClaimCard from '@/components/v2/OrderClaimCard';
+import EmailBindCard from '@/components/v2/EmailBindCard';
+import { socialMe } from '@/lib/social';
 
 /**
  * /account 概览（批次 2 + 批次 3 任务 4）：欢迎语 + 预售进度卡（登录邮箱哈希命中
@@ -21,6 +24,12 @@ export default function AccountOverviewPage() {
   const [preorders, setPreorders] = useState<TrackedOrder[] | null>(null);
   // My Rewards 摘要（2026-11-21 登录激励批次 T2）：null = 加载中（不渲染）
   const [coupons, setCoupons] = useState<MyCoupon[] | null>(null);
+  // 社交 uid 登录态（2026-12-14 收口批）：控制认领/绑定入口展示
+  const [socialUid, setSocialUid] = useState<string | null>(null);
+
+  useEffect(() => {
+    socialMe().then((me) => setSocialUid(me.loggedIn ? me.uid ?? '' : null));
+  }, []);
 
   useEffect(() => {
     if (!profile) return;
@@ -65,6 +74,13 @@ export default function AccountOverviewPage() {
       <div className="space-y-8">
         <AccountSocialModules />
         <MyOrdersBlock />
+        {/* 订单认领 + 邮箱绑定入口（2026-12-14 收口批 UI 实装；仅社交登录态展示） */}
+        {Boolean(socialUid) && (
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <OrderClaimCard />
+            <EmailBindCard loggedIn={Boolean(socialUid)} />
+          </div>
+        )}
         <section>
           {/* 购买账号入口（2026-12-08 用户定）：游客也可见，简短介绍 + 登录/注册链接 */}
           <div className="rounded-2xl border border-dashed border-warm-gray bg-cream/60 p-4 opacity-80">
