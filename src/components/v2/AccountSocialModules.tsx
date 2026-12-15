@@ -1,208 +1,179 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { requestOtp, socialLogout, socialMe, verifyOtp, type SocialMe } from '@/lib/social';
-import { v2url } from '@/lib/v2paths';
+import {
+  dismissExpiredLikes,
+  flushPendingLikes,
+  getExpiredLikes,
+  getPendingLikes,
+  reconfirmPendingLikes,
+  shopifyLoginUrl,
+  shopifyLogout,
+  type PendingLike,
+} from '@/lib/shopify-auth';
+import { useShopifyStatus } from '@/lib/use-shopify-status';
 
 /**
- * /account 轻账号区 + 四模块（2026-11-30 第二期块 5，方案 §四「/account 页扩展」）：
- * - 轻账号（magic link）：邮箱 → OTP → 登录；RESEND_API_KEY 留空时 devCode 内联显示（本地测试）
- * - 心愿单（链接 /favorites 本地心愿 + 云同步）/ 积分余额（第三期占位）/
- *   我的推荐链接（第三期占位）/ 券包（链 My Rewards）
- * 降级口径：SOCIAL_KV 等未配置时接口返回「功能配置中」，展示友好文案，不报错。
+ * /account 账号区（P0 2026-12-15 重写，替换旧 OTP 轻账号区）：
+ * - Shopify 登录态（email/displayName）+ Sign out（POST 同源 → Shopify 统一登出）
+ * - 游客：Sign in with Shopify；unconfigured / unavailable+Retry / auth 错误 全覆盖
+ * - 预点赞闭环：待同步数量、同步结果、跨身份 blocked（显式重确认）、
+ *   ≥24h expired（显式「Like again」生成新动作；绝不自动复活）
  */
-
-/** Google OAuth 按钮开关（2026-12-08 用户定）：OAuth 目标域名未就绪，暂时隐藏；协作者确认正式域名后改 true 放开 */
-const SHOW_GOOGLE_OAUTH = false;
-
 export default function AccountSocialModules() {
-  const [me, setMe] = useState<SocialMe | null>(null); // null = 检测中
-  // 登录表单状态
-  const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [step, setStep] = useState<'email' | 'code'>('email');
-  const [devCode, setDevCode] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState('');
+  const { status, loading, refresh, lastFlush } = useShopifyStatus();
+  const [pending, setPending] = useState<PendingLike[]>([]);
+  const [expired, setExpired] = useState<PendingLike[]>([]);
+  const [signingOut, setSigningOut] = useState(false);
+  const [message, setMessage] = useState('');
+
+  const reloadLists = () => {
+    setPending(getPendingLikes());
+    setExpired(getExpiredLikes());
+  };
 
   useEffect(() => {
-    socialMe().then(setMe);
+    reloadLists();
+    // 修复批 FAIL#5：本地降级登出路径（shopify:false → /account/?logout=local）必须明示
+    if (new URLSearchParams(window.location.search).get('logout') === 'local') {
+      setMessage('You have been signed out on this device. Shopify\u2019s unified sign-out did not complete — if you share this browser, also sign out of your Shopify account.');
+    }
+    window.addEventListener('makimoo:pending-likes-changed', reloadLists);
+    return () => window.removeEventListener('makimoo:pending-likes-changed', reloadLists);
   }, []);
 
-  async function send() {
-    setBusy(true);
-    setMsg('');
-    const r = await requestOtp(email);
-    setBusy(false);
-    if (!r.ok) {
-      setMsg(r.error);
-      return;
-    }
-    if (r.devMode && r.devCode) {
-      setDevCode(r.devCode);
-      setMsg(`Email service not configured (local test mode) — your code: ${r.devCode}`);
-    } else {
-      setMsg('Code sent to your email — valid for 10 minutes');
-    }
-    setStep('code');
+  useEffect(() => {
+    reloadLists();
+    if (!lastFlush) return;
+    if (lastFlush.synced > 0) setMessage(`${lastFlush.synced} pre-login like${lastFlush.synced > 1 ? 's' : ''} synced to your account.`);
+    else if (lastFlush.failed > 0) setMessage('Some likes could not be synced yet. They are saved and will retry on your next visit.');
+  }, [lastFlush]);
+
+  const blocked = status?.customerId
+    ? pending.filter((e) => e.boundCustomerId && e.boundCustomerId !== status.customerId)
+    : [];
+  const ready = status?.customerId ? pending.filter((e) => !blocked.includes(e)) : [];
+
+  async function reconfirm(entries: PendingLike[]) {
+    if (!status?.customerId) return;
+    reconfirmPendingLikes(entries, status.customerId);
+    setMessage('Re-confirmed. Syncing your likes…');
+    await flushPendingLikes(status.customerId);
+    reloadLists();
   }
 
-  async function verify() {
-    setBusy(true);
-    setMsg('');
-    const r = await verifyOtp(email, code);
-    setBusy(false);
+  async function signOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    const r = await shopifyLogout();
     if (!r.ok) {
-      setMsg(r.error);
+      setMessage(r.error || 'Sign-out failed. Please retry.');
+      setSigningOut(false);
       return;
     }
-    setMe({ loggedIn: true, email });
-    setStep('email');
-    setCode('');
-    setDevCode('');
-  }
-
-  async function logout() {
-    await socialLogout();
-    setMe({ loggedIn: false });
+    window.location.href = r.logoutUrl || '/account/?logout=local';
   }
 
   return (
-    <section className="rounded-2xl border border-brand/35 bg-brand/5 p-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-charcoal">Makimoo account</h3>
-        {me?.loggedIn && (
-          <button onClick={logout} className="text-xs text-charcoal-light hover:text-red-600">
-            Sign out
-          </button>
-        )}
-      </div>
-
-      {me === null ? (
-        <p className="mt-2 text-xs text-zinc-400">…</p>
-      ) : me.loggedIn ? (
-        <>
-          <p className="mt-1 text-sm text-charcoal-light">
-            Signed in as <span className="font-semibold text-charcoal">{me.email}</span>
-          </p>
-          {/* 四模块（心愿单 / 积分 / 推荐链接 / 券包） */}
-          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <a href={v2url('/favorites/')} className="rounded-xl border border-warm-gray bg-white p-3 transition hover:border-brand/50">
-              <p className="text-sm font-semibold text-charcoal">Wishlist ♡</p>
-              <p className="mt-0.5 text-xs text-charcoal-light">Items you saved — synced across devices.</p>
-            </a>
-            <div className="rounded-xl border border-dashed border-warm-gray bg-cream/60 p-3 opacity-80">
-              <p className="text-sm font-semibold text-charcoal-light">Points</p>
-              <p className="mt-0.5 text-xs text-charcoal-light">Coming soon — earn with orders, referrals and reviews (phase 3).</p>
-            </div>
-            <div className="rounded-xl border border-dashed border-warm-gray bg-cream/60 p-3 opacity-80">
-              <p className="text-sm font-semibold text-charcoal-light">My referral link</p>
-              <p className="mt-0.5 text-xs text-charcoal-light">Coming soon — invite friends, you both get coupons (phase 3).</p>
-            </div>
-            <a href={v2url('/account/rewards/')} className="rounded-xl border border-warm-gray bg-white p-3 transition hover:border-brand/50">
-              <p className="text-sm font-semibold text-charcoal">Coupon wallet 🎟️</p>
-              <p className="mt-0.5 text-xs text-charcoal-light">Your reward codes and their terms.</p>
-            </a>
+    <div className="space-y-6">
+      <section className="rounded-2xl border border-warm-gray bg-white p-5">
+        {loading ? (
+          <div className="animate-pulse space-y-3">
+            <div className="h-5 w-1/2 rounded bg-warm-gray" />
+            <div className="h-9 rounded-full bg-warm-gray" />
           </div>
-        </>
-      ) : (
-        <>
-          <p className="mt-1 text-xs text-charcoal-light">
-            Sign in with a one-time code — no password needed.
-          </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <input
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              type="email"
-              className="w-56 rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand"
-            />
-            {step === 'code' && (
-              <input
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                placeholder="6-digit code"
-                inputMode="numeric"
-                maxLength={6}
-                className="w-32 rounded-lg border border-zinc-300 px-3 py-2 text-sm tracking-[0.3em] outline-none focus:border-brand"
-              />
-            )}
+        ) : status?.unavailable ? (
+          <div>
+            <p className="text-sm font-semibold text-charcoal">Account service temporarily unavailable</p>
+            <p className="mt-1 text-xs text-charcoal-light">Your session is preserved. Please retry.</p>
             <button
-              onClick={step === 'email' ? send : verify}
-              disabled={busy || !email}
-              className="rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50"
+              onClick={() => void refresh()}
+              className="mt-3 rounded-full border-2 border-brand px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand hover:text-cream"
             >
-              {busy ? '…' : step === 'email' ? 'Send code' : 'Sign in'}
+              Retry
             </button>
-            {step === 'code' && (
-              <button onClick={() => { setStep('email'); setMsg(''); }} className="text-xs text-charcoal-light hover:underline">
-                Change email
-              </button>
-            )}
           </div>
-          {msg && (
-            <p className={`mt-2 text-xs ${devCode ? 'text-amber-700' : 'text-charcoal-light'}`}>
-              {msg}
-              {devCode && (
-                <>
-                  {' '}—— <span className="font-mono font-bold">{devCode}</span>
-                  <button
-                    onClick={() => { setCode(devCode); }}
-                    className="ml-2 text-brand underline underline-offset-2"
-                  >
-                    Fill in
-                  </button>
-                </>
-              )}
+        ) : status && !status.configured ? (
+          <p className="text-sm text-charcoal-light">Account sign-in is being set up. Please check back soon.</p>
+        ) : status?.loggedIn ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-charcoal">
+                {status.displayName || 'Signed in'}
+              </p>
+              {status.email && <p className="mt-0.5 text-xs text-charcoal-light">{status.email}</p>}
+            </div>
+            <button
+              onClick={signOut}
+              disabled={signingOut}
+              className="rounded-full border border-warm-gray px-4 py-1.5 text-xs font-semibold text-charcoal-light transition hover:border-brand/50 hover:text-brand disabled:opacity-50"
+            >
+              {signingOut ? 'Signing out…' : 'Sign out'}
+            </button>
+          </div>
+        ) : (
+          <div>
+            <p className="text-sm font-semibold text-charcoal">Sign in to sync your likes</p>
+            <p className="mt-1 text-xs text-charcoal-light">
+              One Shopify sign-in for your account, orders and likes — no password needed.
             </p>
-          )}
-          {/* 账号区分说明（2026-12-08 用户定）：社交账号 ≠ 购买账号，给购买账号入口 */}
-          <p className="mt-2 text-[11px] leading-relaxed text-charcoal-light/80">
-            This sign-in is for likes and wishlist sync only. Orders and addresses live in your{' '}
-            <a href={v2url('/login/?next=/account/')} className="font-semibold text-brand underline underline-offset-2">store account</a>
-            {' '}—{' '}
-            <a href={v2url('/register/')} className="text-brand underline underline-offset-2">create one</a>
-            {' '}if you don&apos;t have it yet.
-          </p>
-          {/* Google 一键登录（2026-12-02 OAuth 批次）：按钮恒渲染；服务端凭证未配置时
-              点击落到友好提示页「登录功能配置中」（留空降级铁律，绝不 500）。
-              OAuth 服务 = makimoo-admin（NEXT_PUBLIC_OAUTH_BASE 可覆写；本地默认 localhost:3000）。
-              2026-12-08 用户定（合并 test/social-phase2 时）：OAuth 目标域名尚未就绪（按钮点击会跳到
-              不存在的域名），按钮暂时隐藏（SHOW_GOOGLE_OAUTH=false），待协作者确认正式域名后放开。 */}
-          {SHOW_GOOGLE_OAUTH && (
-            <>
-              <div className="mt-3 flex items-center gap-3">
-                <div className="h-px flex-1 bg-warm-gray" />
-                <span className="text-[11px] uppercase tracking-wide text-charcoal-light">or</span>
-                <div className="h-px flex-1 bg-warm-gray" />
-              </div>
-              <a
-                href={`${oauthBase()}/api/auth/oauth/google/start?returnTo=${encodeURIComponent(location.pathname)}`}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-warm-gray bg-white px-4 py-2 text-sm font-semibold text-charcoal transition hover:border-brand/50 hover:text-brand"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
-                  <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.7-.2-2.5H12v4.7h6.4c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8z" />
-                  <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.8-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z" />
-                  <path fill="#FBBC05" d="M5.2 14.3c-.3-.8-.4-1.5-.4-2.3s.2-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z" />
-                  <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z" />
-                </svg>
-                Continue with Google
-              </a>
-            </>
-          )}
-        </>
-      )}
-    </section>
-  );
-}
+            <a
+              href={shopifyLoginUrl('/account/')}
+              className="mt-3 inline-block rounded-full border-2 border-brand px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand hover:text-cream"
+            >
+              Sign in with Shopify
+            </a>
+          </div>
+        )}
+      </section>
 
-/** OAuth 服务基址：NEXT_PUBLIC_OAUTH_BASE 优先；本地（localhost/127.0.0.1）默认 admin dev :3000，线上默认 makimoo-admin 子域（正式域名以 lead 确认为准） */
-function oauthBase(): string {
-  const env = process.env.NEXT_PUBLIC_OAUTH_BASE;
-  if (env) return env.replace(/\/$/, '');
-  if (typeof window !== 'undefined' && /localhost|127\.0\.0\.1/.test(window.location.host)) {
-    return 'http://localhost:3000';
-  }
-  return 'https://makimoo-admin.makimoohome.com';
+      {message && <p className="rounded-xl bg-cream p-3 text-xs text-charcoal-light">{message}</p>}
+
+      {status?.loggedIn && pending.length > 0 && (
+        <section className="rounded-2xl border border-warm-gray bg-white p-5">
+          <h2 className="text-sm font-semibold text-charcoal">Your saved likes</h2>
+          {ready.length > 0 && (
+            <p className="mt-1 text-xs text-charcoal-light">{ready.length} like{ready.length > 1 ? 's' : ''} pending sync.</p>
+          )}
+          {blocked.length > 0 && (
+            <div className="mt-3 rounded-xl bg-cream p-3">
+              <p className="text-xs text-charcoal-light">
+                {blocked.length} like{blocked.length > 1 ? 's were' : ' was'} saved under a different account or before
+                switching accounts. They are never applied automatically to a new account.
+              </p>
+              <button
+                onClick={() => void reconfirm(blocked)}
+                className="mt-2 rounded-full border-2 border-brand px-4 py-1 text-xs font-semibold text-brand transition hover:bg-brand hover:text-cream"
+              >
+                Like with this account
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {expired.length > 0 && (
+        <section className="rounded-2xl border border-dashed border-warm-gray bg-cream/60 p-4">
+          <p className="text-sm font-semibold text-charcoal-light">Expired likes</p>
+          <p className="mt-0.5 text-xs text-charcoal-light">
+            {expired.length} like{expired.length > 1 ? 's' : ''} older than 24 hours expired and were not applied.
+          </p>
+          {status?.loggedIn && (
+            <button
+              onClick={() => void reconfirm(expired)}
+              className="mt-2 rounded-full border-2 border-brand px-4 py-1 text-xs font-semibold text-brand transition hover:bg-brand hover:text-cream"
+            >
+              Like again
+            </button>
+          )}
+          <button
+            onClick={() => { dismissExpiredLikes(); reloadLists(); }}
+            className="ml-2 mt-2 rounded-full border border-warm-gray px-4 py-1 text-xs font-semibold text-charcoal-light transition hover:border-brand/50"
+          >
+            Dismiss
+          </button>
+        </section>
+      )}
+    </div>
+  );
 }

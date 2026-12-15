@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { resolveUrl } from '@/lib/paths';
 import { v2url } from '@/lib/v2paths';
 import { getLocalCart, getShopifyCart, openMiniCart } from '@/lib/cart';
-import { getCustomerToken } from '@/lib/customer';
+import { hasShopifySessionHint } from '@/lib/shopify-auth';
 import V2SearchOverlay from './V2SearchOverlay';
 import V2PromotionsBanner from './V2PromotionsBanner';
 import { fabricByMaterial, fabricDisplayName, BEDDING_FABRIC_SHORT_DESCS } from '@/data/bedding-fabrics';
@@ -282,7 +282,7 @@ export default function V2Header({ catStyles = {} }: V2HeaderProps) {
   // token 切登录态（/account/）。站内整页跳转，无跨页状态残留问题
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
-    setSignedIn(!!getCustomerToken());
+    setSignedIn(hasShopifySessionHint()); // 仅展示判定（本地会话迹象）；真正鉴权在 /account 的 AccountGuard
   }, []);
   const accountHref = signedIn ? v2url('/account/') : v2url('/login/');
 

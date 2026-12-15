@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { getCustomerToken } from '@/lib/customer';
+import { hasShopifySessionHint } from '@/lib/shopify-auth';
 import { trackViewPromotion } from '@/lib/gtag';
 import { resolveUrl } from '@/lib/paths';
 
@@ -19,7 +19,7 @@ export default function SignInPrompt({ slot }: { slot: 'cart-page' | 'mini-cart'
   const fired = useRef(false);
 
   useEffect(() => {
-    if (getCustomerToken()) return; // 已登录：零打扰
+    if (hasShopifySessionHint()) return; // 已有 Shopify 会话迹象：零打扰（仅展示判定，非鉴权）
     setVisible(true);
     if (!fired.current) {
       fired.current = true;

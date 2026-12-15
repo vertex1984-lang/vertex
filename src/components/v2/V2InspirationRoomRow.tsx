@@ -5,6 +5,7 @@ import V2CarouselRow from './V2CarouselRow';
 import V2ImageHotspots from './V2ImageHotspots';
 import V2LikeHeart, { toggleLike, useLikeCounts } from './V2LikeHeart';
 import { v2url } from '@/lib/v2paths';
+import { getShopifyStatus, savePendingLike } from '@/lib/shopify-auth';
 import type { BeforeAfterHotspot } from './hotspots';
 
 export interface InspirationRoomCard {
@@ -42,7 +43,27 @@ export default function V2InspirationRoomRow({
   const [hint, setHint] = useState('');
 
   async function handleToggle(imageId: string) {
-    const r = await toggleLike(imageId);
+    // P0：先取 verified Shopify 会话。游客 = 本地预点赞（24h TTL），登录后由
+    // flushPendingLikes 以 source=prelogin/liked:true 定向重放；绝不 toggle 重放。
+    const s = await getShopifyStatus();
+    // 修复批 FAIL#8：服务降级 ≠ 未登录。登录用户降级期绝不伪装成游客
+    // （不入游客队列、不给 Sign in 引导），只提示稍后重试。
+    if (s.unavailable) {
+      setHint('Likes are temporarily unavailable. Please try again shortly.');
+      setTimeout(() => setHint(''), 2600);
+      return;
+    }
+    if (!s.loggedIn) {
+      if (mergedLiked[imageId] === true) {
+        setHint('Already saved on this device. Sign in to make it count.');
+        return;
+      }
+      savePendingLike(imageId);
+      setLocal((st) => ({ ...st, liked: { ...st.liked, [imageId]: true } }));
+      setHint('Like saved on this device. Sign in to make it count.');
+      return;
+    }
+    const r = await toggleLike(imageId, mergedLiked[imageId] !== true);
     if (r.ok) {
       setLocal((s) => ({
         counts: { ...s.counts, [imageId]: r.count },

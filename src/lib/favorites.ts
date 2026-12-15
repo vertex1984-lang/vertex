@@ -37,56 +37,27 @@ export function pruneFavorites(keep: (id: string) => boolean): string[] {
 }
 
 /* ============================================================================
- * 心愿单云同步（2026-11-12 批次 2）：localStorage 为主，登录后与 makimoo-admin
- * /api/wishlist（按 customerId 存 db.json）做「拉取合并 → 覆盖回写」。
- * 收藏值 = 本地 favorites 存的 product.id（即 favorites 页网格渲染口径）。
- * 演示版直连 admin :4200（本地演示特权）；正式版换后台只读服务域名（env 可配）。
+ * 心愿单云同步（P0 2026-12-15 退役）：旧 /api/wishlist 以「调用方传 customerId +
+ * 共享 x-wishlist-token」授权，任何访客可伪造/读写他人 wl:{customerId}，不满足
+ * P0 买家身份底线，服务端已整体返回 410。以下为安全 no-op 兼容层：
+ * 本地收藏（makimoo-favorites）完全保留；云端 buyer-scoped 心愿单待 P2 评审重建。
  * ========================================================================== */
 
-const WISHLIST_API = process.env.NEXT_PUBLIC_WISHLIST_API || 'http://localhost:4200/api/wishlist';
-/** 与 makimoo-admin WISHLIST_TOKEN 同值（演示版写死；正式版换环境变量并评审鉴权方案） */
-const WISHLIST_TOKEN = process.env.NEXT_PUBLIC_WISHLIST_TOKEN || 'makimoo-wishlist-demo-token';
-const WISHLIST_HEADERS = { 'x-wishlist-token': WISHLIST_TOKEN } as const;
-
-/** 拉取云端收藏（customerId = Shopify customer id）。失败静默返回 null（不阻断页面） */
-export async function pullFavoritesFromCloud(customerId: string): Promise<string[] | null> {
-  try {
-    const r = await fetch(`${WISHLIST_API}?customerId=${encodeURIComponent(customerId)}`, { cache: 'no-store', headers: WISHLIST_HEADERS });
-    if (!r.ok) return null;
-    const j = (await r.json()) as { handles?: string[] };
-    return Array.isArray(j.handles) ? j.handles : [];
-  } catch {
-    return null;
-  }
+/** @deprecated P0：云端心愿单已退役，永远返回 null（调用方按「云不可达」保持本地） */
+export async function pullFavoritesFromCloud(_customerId: string): Promise<string[] | null> {
+  void _customerId;
+  return null;
 }
 
-/** 覆盖写云端收藏（调用方已做好合并；失败静默，下次进心愿单页会再同步） */
-export async function pushFavoritesToCloud(customerId: string, ids: string[]): Promise<boolean> {
-  try {
-    const r = await fetch(WISHLIST_API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...WISHLIST_HEADERS },
-      body: JSON.stringify({ customerId, handles: ids }),
-    });
-    return r.ok;
-  } catch {
-    return false;
-  }
+/** @deprecated P0：不再向任何云端写入心愿单 */
+export async function pushFavoritesToCloud(_customerId: string, _ids: string[]): Promise<boolean> {
+  void _customerId;
+  void _ids;
+  return false;
 }
 
-/**
- * 登录态云同步（拉取合并 → 本地 → 覆盖云端）：并集去重、本地顺序在前（最近收藏优先）。
- * 返回合并后的本地列表（已写 localStorage 并广播）。
- */
-export async function syncFavoritesWithCloud(customerId: string): Promise<string[]> {
-  const local = getFavorites();
-  const cloud = await pullFavoritesFromCloud(customerId);
-  if (cloud === null) return local; // 云不可达：保持本地不动
-  const merged = [...local, ...cloud.filter((id) => !local.includes(id))];
-  localStorage.setItem(FAVORITES_KEY, JSON.stringify(merged));
-  window.dispatchEvent(new CustomEvent('makimoo:favorites-updated'));
-  if (JSON.stringify(merged) !== JSON.stringify(cloud)) {
-    await pushFavoritesToCloud(customerId, merged);
-  }
-  return merged;
+/** @deprecated P0：云同步关闭，返回本地列表（不写回、不广播、不联网） */
+export async function syncFavoritesWithCloud(_customerId: string): Promise<string[]> {
+  void _customerId;
+  return getFavorites();
 }

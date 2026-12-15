@@ -78,23 +78,31 @@ export interface CustomerToken {
   expiresAt: string;
 }
 
+/**
+ * P0 2026-12-15：买家唯一身份 = verified Shopify customerId（Customer Accounts）。
+ * 旧 Storefront customerAccessToken（localStorage makimoo-customer-token）永不再用于
+ * 账号/社互鉴权：读取即清除并恒返回 null。以下 customerGet/customerUpdate 等经典
+ * API 封装保留给 P1 评审，P0 没有任何可用 token 来源，不会发出认证请求。
+ */
 export function getCustomerToken(): CustomerToken | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = localStorage.getItem(TOKEN_KEY);
-    if (!raw) return null;
-    const t = JSON.parse(raw) as CustomerToken;
-    if (!t.accessToken || !t.expiresAt) return null;
-    if (new Date(t.expiresAt).getTime() - Date.now() < 3600_000) return null;
-    return t;
+    localStorage.removeItem(TOKEN_KEY);
   } catch {
-    return null;
+    // localStorage 不可用时同样视为无 token
   }
+  return null;
 }
 
-export function setCustomerToken(token: CustomerToken): void {
+/** @deprecated P0 起禁止写入旧买家 token；调用仅做清理 */
+export function setCustomerToken(_token: CustomerToken): void {
+  void _token;
   if (typeof window === 'undefined') return;
-  localStorage.setItem(TOKEN_KEY, JSON.stringify(token));
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // ignore
+  }
 }
 
 export function clearCustomerToken(): void {
@@ -142,32 +150,6 @@ async function customerApiRequest<T>(
 }
 
 // ── GraphQL 文档（经典形态，2024-04；与验收报告参考查询同源）──
-
-const MUT_ACCESS_TOKEN_CREATE = `
-  mutation CustomerAccessTokenCreate($input: CustomerAccessTokenCreateInput!) {
-    customerAccessTokenCreate(input: $input) {
-      customerAccessToken { accessToken expiresAt }
-      customerUserErrors { code field message }
-    }
-  }
-`;
-
-const MUT_CUSTOMER_CREATE = `
-  mutation CustomerRegister($input: CustomerCreateInput!) {
-    customerCreate(input: $input) {
-      customer { id email }
-      customerUserErrors { code field message }
-    }
-  }
-`;
-
-const MUT_CUSTOMER_RECOVER = `
-  mutation CustomerRecover($email: String!) {
-    customerRecover(email: $email) {
-      customerUserErrors { code field message }
-    }
-  }
-`;
 
 /** 经典形态：customerAccessToken + customer 两个参数（不是新式 input 包装） */
 const MUT_CUSTOMER_UPDATE = `
@@ -349,57 +331,50 @@ function flattenCustomer(d: CustomerQueryData['customer']): CustomerProfile | nu
 
 // ── 认证 ──
 
-/** 邮箱+密码登录（MVP 主通道；2024-04 mutation，2025-07 已移除——验收 P0-1） */
-export async function customerAccessTokenCreate(email: string, password: string): Promise<CustomerResult<CustomerToken>> {
-  const data = await customerApiRequest<{ customerAccessTokenCreate?: { customerAccessToken?: CustomerToken | null; customerUserErrors?: ShopifyUserError[] } }>(
-    MUT_ACCESS_TOKEN_CREATE,
-    { input: { email: email.trim(), password } }
-  );
-  if (!data) return { ok: false, message: 'Could not sign you in right now. Please try again.' };
-  const payload = data.customerAccessTokenCreate;
-  return toResult(payload?.customerAccessToken ?? null, payload?.customerUserErrors, 'Incorrect email or password.');
+/** @deprecated P0：密码 token 签发已退役，不再发起任何密码 mutation */
+export async function customerAccessTokenCreate(_email: string, _password: string): Promise<CustomerResult<CustomerToken>> {
+  void _email;
+  void _password;
+  return { ok: false, code: 'RETIRED', message: RETIRED_MSG };
 }
 
-/** 注册（轻注册：邮箱+密码必填，姓名可选；邮箱重复返回 TAKEN 用户可读错误） */
+const RETIRED_MSG =
+  'Password sign-in has been retired. Use "Sign in with Shopify" — a secure code-free Shopify account sign-in.';
+
+/**
+ * @deprecated P0 2026-12-15：密码登录不再作为买家认证（lead 口径：注册/找回不得
+ * 形成第二套买家登录体系）。保留函数签名仅为兼容旧引用，直接返回退役提示。
+ */
+export async function loginCustomer(_email: string, _password: string): Promise<CustomerResult<CustomerToken>> {
+  void _email;
+  void _password;
+  clearCustomerToken();
+  return { ok: false, code: 'RETIRED', message: RETIRED_MSG };
+}
+
+/** @deprecated P0：注册走 Shopify Customer Accounts（登录即建档），不再创建密码账号 */
 export async function customerRegister(
-  email: string,
-  password: string,
-  firstName?: string,
-  lastName?: string
+  _email: string,
+  _password: string,
+  _firstName?: string,
+  _lastName?: string
 ): Promise<CustomerResult<{ id?: string; email?: string }>> {
-  const data = await customerApiRequest<{ customerCreate?: { customer?: { id?: string; email?: string } | null; customerUserErrors?: ShopifyUserError[] } }>(
-    MUT_CUSTOMER_CREATE,
-    {
-      input: {
-        email: email.trim(),
-        password,
-        ...(firstName ? { firstName: firstName.trim() } : {}),
-        ...(lastName ? { lastName: lastName.trim() } : {}),
-      },
-    }
-  );
-  if (!data) return { ok: false, message: 'Could not create your account right now. Please try again.' };
-  const payload = data.customerCreate;
-  return toResult(payload?.customer ?? null, payload?.customerUserErrors, 'Could not create your account.');
+  void _email;
+  void _password;
+  void _firstName;
+  void _lastName;
+  return { ok: false, code: 'RETIRED', message: RETIRED_MSG };
 }
 
-/** 登录并立即持久化 token（login/register 页共用） */
-export async function loginCustomer(email: string, password: string): Promise<CustomerResult<CustomerToken>> {
-  const r = await customerAccessTokenCreate(email, password);
-  if (r.ok) setCustomerToken(r.data);
-  return r;
-}
-
-/** 密码重置邮件（Shopify 原生邮件流） */
-export async function customerRecover(email: string): Promise<CustomerResult<true>> {
-  const data = await customerApiRequest<{ customerRecover?: { customerUserErrors?: ShopifyUserError[] } }>(
-    MUT_CUSTOMER_RECOVER,
-    { email: email.trim() }
-  );
-  if (!data) return { ok: false, message: 'Could not send the reset email right now. Please try again.' };
-  const payload = data.customerRecover;
-  // 防账号枚举：不存在的邮箱 Shopify 也返回空 userErrors（保持同样提示）
-  return toResult(true as const, payload?.customerUserErrors, 'Could not send reset email.');
+/** @deprecated P0：新 Customer Accounts 无密码；找回一律引导 Shopify 原生账号门户 */
+export async function customerRecover(_email: string): Promise<CustomerResult<true>> {
+  void _email;
+  return {
+    ok: false,
+    code: 'RETIRED',
+    message:
+      'No password needed: sign in with Shopify using your email. For account help, visit https://account.makimoohome.com.',
+  };
 }
 
 // ── 资料读取 / 更新 ──

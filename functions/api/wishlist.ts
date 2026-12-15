@@ -1,46 +1,21 @@
 /**
- * 心愿单云（从 makimoo-admin 迁移到 CF Pages Function + KV，2026-11-23）。
- * 契约与 admin /api/wishlist 完全一致：
- *   GET  ?customerId=          → { handles }
- *   POST { customerId, handles[] } → { ok, count, at }（去重覆盖式保存）
- * 鉴权：x-wishlist-token 共享密钥（与前端 NEXT_PUBLIC_WISHLIST_TOKEN 同值，
- * 会随 JS 下发，属防扫不防盗级别，与原版设计口径一致）。
- * 存储：KV key = wl:{customerId}，value = { handles: string[], at: string }。
+ * 心愿单云（P0 2026-12-15 整体退役 → 410 Gone）。
+ * 旧契约以「调用方传 customerId + 共享 x-wishlist-token（随 JS 下发）」授权读写
+ * wl:{customerId}：任何访客可伪造 customerId 读取/覆盖他人心愿单，违反 P0
+ * 「买家身份只能来自 verified Shopify customerId」底线。保留 wl:* 旧数据不删；
+ * buyer-scoped 云端心愿单在 P2 用 Shopify 会话身份重建后再评审迁移。
+ * 本地收藏（localStorage makimoo-favorites）不受影响。
  */
 import { corsJson, corsPreflight } from './_cors';
 
-interface Env {
-  WISHLIST_KV: KVNamespace;
-  WISHLIST_TOKEN: string;
-}
-
-function authorized(req: Request, env: Env): boolean {
-  return (req.headers.get('x-wishlist-token') || '') === env.WISHLIST_TOKEN;
-}
+const RETIRED = {
+  ok: false,
+  error: 'Cloud wishlist has been retired. Favorites are stored on this device only.',
+  code: 'RETIRED',
+} as const;
 
 export const onRequestOptions: PagesFunction = async () => corsPreflight();
 
-export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
-  if (!authorized(request, env)) return corsJson({ error: '未授权' }, { status: 401 });
-  const customerId = (new URL(request.url).searchParams.get('customerId') || '').trim();
-  if (!customerId) return corsJson({ error: '缺少 customerId' }, { status: 400 });
-  const record = await env.WISHLIST_KV.get<{ handles: string[] }>(`wl:${customerId}`, 'json');
-  return corsJson({ handles: record?.handles ?? [] });
-};
+export const onRequestGet: PagesFunction = async () => corsJson(RETIRED, { status: 410 });
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  if (!authorized(request, env)) return corsJson({ error: '未授权' }, { status: 401 });
-  const body = (await request.json().catch(() => null)) as
-    | { customerId?: unknown; handles?: unknown }
-    | null;
-  const customerId = String(body?.customerId || '').trim();
-  const handles = Array.isArray(body?.handles)
-    ? body.handles.map((h) => String(h).trim()).filter(Boolean)
-    : null;
-  if (!customerId || handles === null) {
-    return corsJson({ error: '缺少必填字段（customerId / handles[]）' }, { status: 400 });
-  }
-  const saved = { handles: Array.from(new Set(handles)), at: new Date().toISOString() };
-  await env.WISHLIST_KV.put(`wl:${customerId}`, JSON.stringify(saved));
-  return corsJson({ ok: true, count: saved.handles.length, at: saved.at });
-};
+export const onRequestPost: PagesFunction = async () => corsJson(RETIRED, { status: 410 });
