@@ -62,7 +62,7 @@ export default function RegisterForm() {
       try {
         const { customerGet } = await import('@/lib/customer');
         const me = await customerGet(login.data.accessToken);
-        if (me.ok) void syncFavoritesWithCloud(me.data.id);
+        if (me.ok) void syncFavoritesWithCloud();
       } catch { /* 合并失败不阻断 */ }
     }
     // T3 注册发券（reason='signup'）：admin 开关开启且未发过 → granted=true；

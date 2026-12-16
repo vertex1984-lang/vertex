@@ -1,23 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { customerGet, getCustomerToken } from '@/lib/customer';
+import { getCustomerToken } from '@/lib/customer';
 import { resolveUrl } from '@/lib/paths';
 
 /**
  * 写评价弹层（2026-10-10 用户定；2026-11-12 批次 3 评价闭环接入真实提交）：
  * 星级（必填）+ 标题（可选）+ 内容（必填）+ 昵称（可选，缺省 Anonymous）。
- * 提交 = POST makimoo-admin /api/reviews（x-review-token 共享密钥，同 wishlist 模式）→
- * 状态 pending → admin /reviews 审核通过并发布后上墙；成功帧提示
+ * 提交 = POST 主站 /api/reviews → D1 pending；VPS Admin 审核并发布后上墙。
  * "Thanks — your review will appear after moderation."
  * 晒图（5.2 占位）：上传按钮位 disabled + "Coming soon"（真实上传等对象存储/返券闸门 A）。
  * 形态：桌面居中弹层 / 移动端底部抽屉；ESC + 遮罩点击关闭，关闭即重置。
  */
 
-/** 与 makimoo-admin REVIEW_TOKEN 同值（演示版写死；正式版换环境变量并评审鉴权方案） */
-const REVIEW_API = process.env.NEXT_PUBLIC_REVIEWS_API || 'http://localhost:4200/api/reviews';
-const REVIEW_TOKEN = process.env.NEXT_PUBLIC_REVIEW_TOKEN || 'makimoo-review-demo-token';
+const REVIEW_API = '/api/reviews';
 
 interface ReviewFormModalProps {
   open: boolean;
@@ -81,19 +78,14 @@ export default function ReviewFormModal({ open, onClose, productTitle, handle }:
   const [busy, setBusy] = useState(false);
   const [submitErr, setSubmitErr] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  // 登录身份（2026-11-21 T2 评价送券）：有会话时静默取邮箱随评价提交（approve 后发券）；
-  // 未登录显示一行 earning 提示（仅提示不强制，保持匿名 pending 流程不变）
-  const [customerEmail, setCustomerEmail] = useState('');
+  // 有会话时仅携带 Shopify token，由 Functions 核验并读取账号身份。
   const [hasSession, setHasSession] = useState(false);
+  const requestIdRef = useRef('');
 
   useEffect(() => {
     if (!open) return;
-    const token = getCustomerToken();
-    if (!token) return;
-    setHasSession(true);
-    customerGet(token.accessToken).then((r) => {
-      if (r.ok) setCustomerEmail(r.data.email.trim().toLowerCase());
-    });
+    requestIdRef.current = crypto.randomUUID();
+    setHasSession(Boolean(getCustomerToken()));
   }, [open]);
 
   // ESC 关闭 + 背景滚动锁（QuickViewModal 同款）
@@ -144,7 +136,10 @@ export default function ReviewFormModal({ open, onClose, productTitle, handle }:
     try {
       const res = await fetch(REVIEW_API, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-review-token': REVIEW_TOKEN },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(getCustomerToken() ? { Authorization: `Bearer ${getCustomerToken()!.accessToken}` } : {}),
+        },
         body: JSON.stringify({
           handle: resolvedHandle,
           productTitle: productTitle || undefined,
@@ -152,8 +147,7 @@ export default function ReviewFormModal({ open, onClose, productTitle, handle }:
           title: title.trim() || undefined,
           text: content.trim(),
           author: author.trim() || undefined,
-          // T2 评价送券：仅登录用户携带身份（匿名提交不带 → 不参与发券）
-          ...(customerEmail ? { customerEmail } : {}),
+          requestId: requestIdRef.current,
         }),
       });
       if (!res.ok) {
@@ -195,10 +189,9 @@ export default function ReviewFormModal({ open, onClose, productTitle, handle }:
             </div>
             <p className="text-base font-bold text-charcoal">Thanks — your review will appear after moderation.</p>
             <p className="mt-2 text-xs text-charcoal-light">You can close this window now.</p>
-            {/* T2：登录身份评价审核通过后自动发券（发放由 admin 开关控制，这里只做预期提示） */}
-            {customerEmail && (
+            {hasSession && (
               <p className="mt-3 text-xs font-semibold text-brand">
-                Signed in — you&apos;ll earn a reward code if this review is approved.
+                Signed in — this review is linked to your account.
               </p>
             )}
           </div>
@@ -209,7 +202,7 @@ export default function ReviewFormModal({ open, onClose, productTitle, handle }:
               <h3 className="text-lg font-extrabold tracking-tight text-charcoal mt-1">
                 {productTitle ? `Review: ${productTitle}` : 'Write a Review'}
               </h3>
-              {/* T2 提示（仅提示不强制；匿名评价流程不变） */}
+              {/* 登录入口仅用于关联账号；匿名评价流程不变 */}
               {!hasSession && (
                 <p className="mt-1 text-xs text-charcoal-light">
                   <a
@@ -218,7 +211,7 @@ export default function ReviewFormModal({ open, onClose, productTitle, handle }:
                   >
                     Sign in
                   </a>{' '}
-                  before reviewing to earn rewards.
+                  before reviewing to link it to your account.
                 </p>
               )}
             </div>

@@ -5,8 +5,8 @@
 
 export const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, x-wishlist-token, x-rewards-token, x-review-token, x-notify-token',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-wishlist-token, x-rewards-token, x-review-token, x-notify-token, x-points-admin-secret, x-admin-api-secret',
   'Access-Control-Max-Age': '86400',
 };
 

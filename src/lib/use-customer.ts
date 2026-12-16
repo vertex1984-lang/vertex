@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { customerGet, getCustomerToken, type CustomerProfile } from '@/lib/customer';
+import { customerGet, getCustomerToken, clearCustomerToken, type CustomerProfile } from '@/lib/customer';
 import { v2url } from '@/lib/v2paths';
 
 /**
@@ -39,6 +39,7 @@ export function useCustomer(opts?: { redirectOnFail?: boolean }) {
     const r = await customerGet(token.accessToken);
     if (!r.ok) {
       if (r.code === 'UNAUTHORIZED') {
+        clearCustomerToken();
         if (redirectOnFail) {
           clearAndRedirect();
           return;

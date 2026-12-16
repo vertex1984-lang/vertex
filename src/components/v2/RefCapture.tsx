@@ -13,6 +13,7 @@ const DAYS = 30;
 
 export default function RefCapture() {
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_REFERRAL_ENABLED !== '1') return;
     try {
       const ref = new URLSearchParams(window.location.search).get('ref');
       if (!ref || !/^[0-9a-f]{16}$/.test(ref)) return;
@@ -21,7 +22,7 @@ export default function RefCapture() {
         .map((s) => s.trim())
         .find((s) => s.startsWith(`${COOKIE}=`));
       if (existing) return; // 首触优先，不覆盖
-      document.cookie = `${COOKIE}=${encodeURIComponent(ref)}; Max-Age=${DAYS * 86400}; Path=/; SameSite=Lax`;
+      document.cookie = `${COOKIE}=${encodeURIComponent(ref)}; Max-Age=${DAYS * 86400}; Path=/; SameSite=Lax; Secure`;
     } catch {
       // 隐私模式等 cookie 不可写场景：静默
     }

@@ -1,8 +1,9 @@
 /**
  * 里程碑邮件骨架（2026-12-07 完整版定稿块 B）：心愿进度 50%/80% 提醒 + 开售前 48h 提醒。
  *
- * 触发：POST /api/social/milestones-check（外部调度/Cron Trigger 调用；CF Pages Functions
- * 不支持原生 cron——部署日用一个 Worker Cron 或 CF 的 /admin 手动按钮打本接口即可）。
+ * 触发：POST /api/social/milestones（外部调度/Cron Trigger 调用；CF Pages Functions
+ * 不支持原生 cron——部署日用一个 Worker Cron 调用本接口）。
+ * 仅当 MILESTONES_ENABLED=1 且 Authorization: Bearer MILESTONES_CRON_SECRET 正确时执行。
  *
  * KV 数据口径（SOCIAL_KV，积分类落 D1 不在此文件）：
  *   wish:{handle}:pool     = string[]（心愿池邮箱；游客留资/轻账号心愿入池时写入）
@@ -12,14 +13,17 @@
  *   drop:{handle}:opensAt  = ISO 时间（开售时间；48h 提醒源）
  *   drop:{handle}:notified:48h = "1"
  *
- * 留空降级铁律：SOCIAL_KV 缺失 → { ok:false, error:'功能配置中' }；
+ * 留空降级铁律：SOCIAL_KV 缺失 → 友好错误响应；
  * RESEND_API_KEY 缺失 → 收件人静默跳过并汇总 { sent:0, skipped:true }，绝不 500。
  * 邮件模板为占位版（领导后续专项优化文案）。
  */
 import { corsJson, corsPreflight } from '../_cors';
 import { sendEmail, type SocialEnv } from './_shared';
 
-interface Env extends SocialEnv {}
+interface Env extends SocialEnv {
+  MILESTONES_ENABLED?: string;
+  MILESTONES_CRON_SECRET?: string;
+}
 
 export const onRequestOptions: PagesFunction = async () => corsPreflight();
 
@@ -49,13 +53,20 @@ interface WishMeta {
 }
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  if (!env.SOCIAL_KV) return corsJson({ ok: false, error: '功能配置中，敬请期待' }, { status: 200 });
+  if (env.MILESTONES_ENABLED !== '1') {
+    return corsJson({ ok: false, disabled: true, error: 'Milestone emails are currently disabled' });
+  }
+  const secret = env.MILESTONES_CRON_SECRET;
+  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
+    return corsJson({ ok: false, error: 'Not authorized' }, { status: 401 });
+  }
+  if (!env.SOCIAL_KV) return corsJson({ ok: false, error: 'Coming soon — this feature is being set up' });
 
   const body = (await request.json().catch(() => ({}))) as { handles?: unknown } | null;
   const handles = Array.isArray(body?.handles)
     ? body.handles.map((h) => String(h).trim()).filter(Boolean).slice(0, 50)
     : null;
-  if (!handles) return corsJson({ ok: false, error: '缺少 handles[]' }, { status: 400 });
+  if (!handles) return corsJson({ ok: false, error: 'handles[] is required' }, { status: 400 });
 
   const results: { handle: string; action: string; recipients: number; sent: number }[] = [];
   let totalSent = 0;

@@ -12,7 +12,8 @@ import {
   signSession,
   type SocialEnv,
 } from './_shared';
-import { awardAction, getRulesConfig } from './_points';
+import { getRulesConfig, pointsEnabled } from './_points';
+import { grantPoints } from './_d1';
 
 interface Env extends SocialEnv {}
 
@@ -50,11 +51,17 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   // 注册奖励（2026-12-11 积分批：isNew 幂等键 earn:{uid}:signup:once，值/开关后台可调；失败静默不阻塞登录）
-  if (isNew) {
+  if (isNew && env.SOCIAL_D1 && pointsEnabled(env) && env.SIGNUP_BONUS_ENABLED === '1') {
     try {
       const rules = await getRulesConfig(env.SOCIAL_KV);
       if (rules.signupBonusEnabled && (rules.earn.signup ?? 0) > 0) {
-        await awardAction(env.SOCIAL_KV, uid, 'signup');
+        await grantPoints(env.SOCIAL_D1, {
+          customerId: uid,
+          action: 'signup',
+          amount: rules.earn.signup,
+          reason: 'Earned: signup',
+          rules,
+        });
       }
     } catch {
       // 奖励失败不影响登录

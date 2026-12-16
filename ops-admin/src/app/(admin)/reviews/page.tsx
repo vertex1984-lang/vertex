@@ -10,7 +10,6 @@ interface ReviewRecord {
   title?: string;
   text: string;
   rating: number;
-  couponFlag?: boolean;
   customerEmail?: string;
   at: string;
   status: 'pending' | 'approved' | 'rejected';
@@ -46,41 +45,21 @@ export default function ReviewsPage() {
   }
   useEffect(() => { load(); }, []);
 
-  async function moderate(id: string, action: 'approve' | 'reject', couponFlag?: boolean) {
+  async function moderate(id: string, action: 'approve' | 'reject') {
     setBusy(true);
     const r = await fetch('/api/reviews', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, action, ...(couponFlag !== undefined ? { couponFlag } : {}) }),
+      body: JSON.stringify({ id, action }),
     });
     const j = await r.json();
     setBusy(false);
     if (r.ok) {
-      // 2026-11-21 T2：approve 且评价带登录身份 → 自动发放评价券（开关开启时）
-      const granted = j.couponGranted as boolean | undefined;
-      setMsg(
-        action === 'approve'
-          ? granted
-            ? `已通过（待发布生效）· 已发放评价券 ${j.couponCode}`
-            : '已通过（待发布生效）'
-          : '已拒绝（不会上墙）'
-      );
+      setMsg(action === 'approve' ? '已通过（待发布生效）' : '已拒绝（不会上墙）');
       load();
     } else {
       setMsg(`失败：${j.error}`);
     }
-  }
-
-  async function toggleCoupon(id: string, current: boolean) {
-    setBusy(true);
-    const r = await fetch('/api/reviews', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, couponFlag: !current }),
-    });
-    setBusy(false);
-    setMsg(r.ok ? `返券标记已${!current ? '打开（仅记录，发放等闸门 A）' : '关闭'}` : '失败');
-    if (r.ok) load();
   }
 
   async function remove(id: string) {
@@ -126,9 +105,6 @@ export default function ReviewsPage() {
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <Stars n={r.rating} />
                 <span className={`rounded-full px-2 py-0.5 text-xs ${STATUS_BADGE[r.status].cls}`}>{STATUS_BADGE[r.status].text}</span>
-                {r.couponFlag && (
-                  <span className="rounded-full px-2 py-0.5 text-xs bg-purple-100 text-purple-700" title="仅记录，真实发放等闸门 A">返券标记</span>
-                )}
                 <span className="ml-auto text-xs text-zinc-400">{r.at.slice(0, 16).replace('T', ' ')}</span>
               </div>
               <p className="mt-1.5 text-sm text-zinc-700">
@@ -139,21 +115,18 @@ export default function ReviewsPage() {
               <p className="mt-1 text-xs text-zinc-400">
                 {r.productTitle || '—'} · {r.handle}
                 {r.customerEmail && (
-                  <span className="ml-1 rounded-full bg-sky-100 px-2 py-0.5 text-sky-700" title="登录用户提交——审核通过自动发券">
+                  <span className="ml-1 rounded-full bg-sky-100 px-2 py-0.5 text-sky-700" title="买家身份由 Pages 服务端通过 Shopify 会话核验">
                     登录用户 {r.customerEmail}
                   </span>
                 )}
               </p>
               <div className="mt-2 flex flex-wrap gap-3 text-xs">
                 {r.status !== 'approved' && (
-                  <button onClick={() => moderate(r.id, 'approve', r.couponFlag)} disabled={busy} className="font-semibold text-emerald-600 hover:underline">通过</button>
+                  <button onClick={() => moderate(r.id, 'approve')} disabled={busy} className="font-semibold text-emerald-600 hover:underline">通过</button>
                 )}
                 {r.status !== 'rejected' && (
-                  <button onClick={() => moderate(r.id, 'reject', r.couponFlag)} disabled={busy} className="font-semibold text-red-500 hover:underline">拒绝</button>
+                  <button onClick={() => moderate(r.id, 'reject')} disabled={busy} className="font-semibold text-red-500 hover:underline">拒绝</button>
                 )}
-                <button onClick={() => toggleCoupon(r.id, !!r.couponFlag)} disabled={busy} className="text-purple-600 hover:underline">
-                  {r.couponFlag ? '取消返券标记' : '标记返券'}
-                </button>
                 <button onClick={() => remove(r.id)} disabled={busy} className="text-zinc-400 hover:text-red-500 hover:underline">删除</button>
               </div>
             </div>
@@ -167,7 +140,7 @@ export default function ReviewsPage() {
       </section>
 
       <p className="text-xs text-zinc-400">
-        流程：前台提交（待审核）→ 通过/拒绝 → 「发布到前台」只写已通过条目 → vertex 重新构建后上墙。晒图返券：标记仅记录，真实发放等闸门 A（Admin API 折扣码）。
+        流程：前台提交到 D1（待审核）→ 通过/拒绝 → 「发布到前台」只写已通过条目 → 主站重新构建后上墙。旧站内券不在评价流程中发放。
       </p>
     </div>
   );

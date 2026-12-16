@@ -8,7 +8,7 @@
  * GET ?scene={slug}&page={n}   → { ok, comments:[{id,email,text,createdAt}], page, total, hasMore }（倒序，每页10条）
  * GET ?scenes=a,b,c            → { ok, counts:{slug:n} }（角标批量口径）
  * POST { scene, text }         → 登录态校验同 like；纯文本 ≤500 字（双校验，服务端超长拒绝）；
- *                                每人每场景限 1 条（重复 → ok:false '已评价过该场景'）
+ *                                每人每场景限 1 条（重复 → ok:false 'You have already reviewed this scene'）
  * SOCIAL_KV 缺失 → 友好降级（GET 空/degraded，POST 提示），绝不 500。本期不做删改。
  */
 import { corsJson, corsPreflight } from '../_cors';
@@ -58,7 +58,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 
   const scene = (url.searchParams.get('scene') || '').trim().toLowerCase().slice(0, 120);
   const page = Math.max(1, Number(url.searchParams.get('page') || '1') || 1);
-  if (!scene) return corsJson({ ok: false, error: '缺少 scene 参数' }, { status: 400 });
+  if (!scene) return corsJson({ ok: false, error: 'Missing scene' }, { status: 400 });
   if (!kv) return corsJson({ ok: true, degraded: true, comments: [], page, total: 0, hasMore: false });
 
   const indexRaw = await kv.get(`comments:${scene}`);
@@ -90,20 +90,20 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const scene = String(body?.scene || '').trim().toLowerCase().slice(0, 120);
   // 双校验服务端侧：\r\n 归一为 \n 后 ≤500 字符，超长拒绝（前端 maxLength 已截断，正常到不了这）
   const text = String(body?.text || '').replace(/\r\n/g, '\n').trim().slice(0, MAX_LEN + 1);
-  if (!scene) return corsJson({ ok: false, error: '缺少 scene 参数' }, { status: 400 });
-  if (!text) return corsJson({ ok: false, error: '请输入评价内容' }, { status: 400 });
-  if (text.length > MAX_LEN) return corsJson({ ok: false, error: '评价最多 500 字' }, { status: 400 });
-  if (!env.SOCIAL_KV) return corsJson({ ok: false, error: '功能配置中，敬请期待' }, { status: 200 });
+  if (!scene) return corsJson({ ok: false, error: 'Missing scene' }, { status: 400 });
+  if (!text) return corsJson({ ok: false, error: 'Please write something first' }, { status: 400 });
+  if (text.length > MAX_LEN) return corsJson({ ok: false, error: 'Reviews are limited to 500 characters' }, { status: 400 });
+  if (!env.SOCIAL_KV) return corsJson({ ok: false, error: 'Coming soon — this feature is being set up' }, { status: 200 });
 
   const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET);
   if (!session) {
-    return corsJson({ ok: false, error: '登录后可评价', needLogin: true }, { status: 401 });
+    return corsJson({ ok: false, error: 'Sign in to post a review', needLogin: true }, { status: 401 });
   }
 
   const uid = session.uid;
   const key = `comment:${scene}:${uid}`;
   if (await env.SOCIAL_KV.get(key)) {
-    return corsJson({ ok: false, error: '你已评价过该场景' }, { status: 200 });
+    return corsJson({ ok: false, error: 'You have already reviewed this scene' }, { status: 200 });
   }
 
   const rec: CommentRecord = {

@@ -73,7 +73,7 @@ export default function RewardsClient() {
       }
       handle = picked;
     }
-    const r = await redeemReward(t.type, handle);
+    const r = await redeemReward(t.type, handle, crypto.randomUUID());
     setBusyTier('');
     if (r.ok) {
       setMsg(`Redeemed: ${t.title}${'code' in r.entitlement && r.entitlement.code ? ` — code ${r.entitlement.code}` : ''}`);
@@ -173,7 +173,7 @@ export default function RewardsClient() {
                 <button
                   type="button"
                   onClick={() => redeem(t)}
-                  disabled={!canRedeem || busyTier === t.type}
+                  disabled={!canRedeem || Boolean(busyTier)}
                   className="mt-3 h-9 w-full rounded-full bg-brand text-sm font-semibold text-cream transition hover:bg-brand-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {busyTier === t.type ? 'Redeeming…' : redeemLeft === 0 ? 'Monthly limit reached' : affordable ? 'Redeem' : `Need ${t.cost - balance} more pts`}
@@ -183,7 +183,7 @@ export default function RewardsClient() {
           })}
         </div>
         <p className="mt-2 text-[11px] leading-relaxed text-charcoal-light/70">
-          One points reward per order — rewards can&apos;t be combined with each other or other discount codes. Free-shipping value is being finalized.
+          One points reward per order — rewards can&apos;t be combined with each other or other discount codes.
         </p>
       </section>
 

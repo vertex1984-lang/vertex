@@ -46,7 +46,7 @@ async function api(path, opts = {}) {
 
   const s0 = await api('/api/social/points');
   const before = s0.json.balance;
-  check(`余额 = ${SEED + 50}（含注册奖励 50）`, before === SEED + 50, `balance=${before}`);
+  check(`余额 = ${SEED}（注册奖励默认关闭）`, before === SEED, `balance=${before}`);
 
   // 50 并发兑换
   console.log('firing', N, 'concurrent redeems…');

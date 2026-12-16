@@ -6,7 +6,7 @@
  *   同一 imageId 三页计数互通）。交互沿用二期定稿 + 领导加工口径：
  *   登录才计数；未登录本地预点（localStorage）+ 登录后 replay 补记；
  *   toast 规则（2026-12-08 用户定）：含 'Sign in' 的登录引导常驻（× 手动关闭/成功点赞后清除），
- *   其余（预点提示/网络错误）2.6s 自动消失；文案沿用生产现状（预点中文、服务端错误英文）。
+ *   其余（预点提示/网络错误）2.6s 自动消失；买家可见文案统一英文。
  *   服务端降级（SOCIAL_KV 缺失）→ 行级提示，不阻塞页面。
  * - useCommentCounts：场景评论数批量拉取（需求3 方案A：卡片=入口+计数角标）。
  *   一次 GET 带全部 slug（服务端 commentcnt 汇总 key），挂载后异步取、失败静默，
@@ -47,9 +47,7 @@ export function useSocialLikeState(ids: string[]): SocialLikeState {
     counts: {},
     liked: {},
   });
-  const [preLiked, setPreLiked] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(getPendingLikes().map((id) => [id, true]))
-  );
+  const [preLiked, setPreLiked] = useState<Record<string, boolean>>({});
   const [loggedIn, setLoggedIn] = useState(false);
   const [hint, setHint] = useState('');
   const hintTimer = useRef<number | null>(null);
@@ -69,28 +67,44 @@ export function useSocialLikeState(ids: string[]): SocialLikeState {
     };
   }, [key]);
 
-  // 登录态检测 + 登录后补记待预点赞（replay）
+  // 登录态检测、同页切号清理 + 登录后补记待预点赞（replay）
   useEffect(() => {
     let alive = true;
-    socialMe().then(async (me) => {
+    const syncSession = async () => {
+      const me = await socialMe();
       if (!alive) return;
+      setLocal({ counts: {}, liked: {} });
+      setHookCounts((current) => ({ counts: current.counts, liked: {} }));
       if (me.loggedIn) {
         setLoggedIn(true);
-        const remaining = await replayPendingLikes();
-        if (remaining < getPendingLikes().length || remaining === 0) {
-          setPreLiked(() => {
-            const next: Record<string, boolean> = {};
-            for (const id of getPendingLikes()) next[id] = true;
-            return next;
-          });
+        await replayPendingLikes();
+        if (!alive) return;
+        const pending = getPendingLikes();
+        setPreLiked(Object.fromEntries(pending.map((id) => [id, true])));
+        if (key) {
+          try {
+            const res = await fetch(`${SOCIAL_API}/like?ids=${encodeURIComponent(key)}`);
+            const json = await res.json();
+            if (alive && json?.ok && json.counts) {
+              setHookCounts({ counts: json.counts, liked: json.liked || {} });
+            }
+          } catch {
+            // 保留待补记录，下一次会话同步继续重试
+          }
         }
+      } else {
+        setLoggedIn(false);
+        setPreLiked(Object.fromEntries(getPendingLikes().map((id) => [id, true])));
       }
-    });
+    };
+    const onSessionChange = () => void syncSession();
+    void syncSession();
+    window.addEventListener('mk-social-session-changed', onSessionChange);
     return () => {
       alive = false;
+      window.removeEventListener('mk-social-session-changed', onSessionChange);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [key]);
 
   /** toast 展示规则（2026-12-08 用户定）：含 'Sign in' 的登录引导常驻（× 手动关闭/成功点赞后清除）；
       其余（预点提示/网络错误）2.6s 自动消失 */
@@ -114,7 +128,7 @@ export function useSocialLikeState(ids: string[]): SocialLikeState {
       setPreLiked((s) => ({ ...s, [imageId]: nowLiked }));
       if (nowLiked) addPendingLike(imageId);
       else removePendingLike(imageId);
-      flash(nowLiked ? '已预点，登录后自动计入' : '已取消预点');
+      flash(nowLiked ? 'Saved — sign in to add this like to your account' : 'Saved like removed');
       return;
     }
     const r = await toggleLike(imageId);

@@ -1,98 +1,129 @@
-/**
- * Shopify Webhook 处理器（2026-12-13 收口批 R7）：orders/cancelled + orders/refunded
- * → 按订单邮箱定位 uid → 该账号权益回收（status: manual-pending/active → revoked）+ 事件落档。
- *
- * 安全：X-Shopify-Hmac-Sha256（raw body + env.SHOPIFY_WEBHOOK_SECRET=应用 API Secret key）base64 比对；
- *       未配置 secret → 401（防伪造）。部署后由 webhook-register 脚本订阅到本端点。
- * R8 首单积分触发：orders/paid 未在本处理器（需归因 cookie 桥接，stub——见 RefCapture/任务书）。
- * uid 定位：emailToUid(email)（主账号）→ emailbind-idx:{email} → claim:{uid}:{orderId} 反查（认领单）。
- * 回收范围：该 uid 全部 entitlements 中 status ∈ {active, manual-pending} → revoked（refundedAt 记录）。
- */
-import { corsJson } from '../../_cors';
 import { emailToUid, type SocialEnv } from '../social/_shared';
+import { getRulesConfig, pointsEnabled } from '../social/_points';
+import {
+  finalizeRevocation,
+  markOrderAftersaleFailed,
+  moneyToCents,
+  processOrderAftersale,
+  processOrderPaid,
+} from '../social/_orders-d1';
+import { deactivateDiscountCode } from '../social/_shopify';
 
 interface Env extends SocialEnv {
   SHOPIFY_WEBHOOK_SECRET?: string;
+  ORDER_WEBHOOKS_ENABLED?: string;
+  ORDER_WEBHOOK_REVOCATION_ENABLED?: string;
 }
 
-interface WebhookEnv extends Env {
-  SOCIAL_KV?: KVNamespace;
+interface OrderPayload {
+  id?: number | string;
+  email?: string;
+  name?: string;
+  current_total_price?: string;
+  total_price?: string;
+  currency?: string;
+  financial_status?: string;
+  display_fulfillment_status?: string;
+  fulfillment_status?: string;
+  created_at?: string;
+  discount_codes?: Array<{ code?: string }>;
+  current_total_price_set?: { shopMoney?: { amount?: string; currencyCode?: string } };
+  refunds?: Array<{
+    transactions?: Array<{ id?: number | string; kind?: string; amount?: string }>;
+  }>;
 }
 
-async function hmacOk(request: Request, raw: string, env: WebhookEnv): Promise<boolean> {
+async function hmacOk(request: Request, raw: string, env: Env): Promise<boolean> {
   if (!env.SHOPIFY_WEBHOOK_SECRET) return false;
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.SHOPIFY_WEBHOOK_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(raw));
-  const b64 = btoa(String.fromCharCode(...new Uint8Array(sig)));
-  const header = request.headers.get('x-shopify-hmac-sha256') || '';
-  return b64 === header;
+  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(raw));
+  const expected = btoa(String.fromCharCode(...new Uint8Array(signature)));
+  const actual = request.headers.get('x-shopify-hmac-sha256') || '';
+  if (expected.length !== actual.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i += 1) diff |= expected.charCodeAt(i) ^ actual.charCodeAt(i);
+  return diff === 0;
 }
 
-async function uidForEmail(kv: KVNamespace, email: string): Promise<string | null> {
+async function payloadHash(raw: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function uidForEmail(kv: KVNamespace | undefined, email: string): Promise<string | null> {
+  if (!kv || !email) return null;
   const uid = await emailToUid(email);
   if (await kv.get(`acct:${uid}`)) return uid;
-  const idx = await kv.get(`emailbind-idx:${email}`);
-  if (idx) return idx;
-  // 认领单反查（claim:{uid}:{orderId} 含 email；数量小，全扫）
-  const claims = await kv.list({ prefix: 'claim:', limit: 500 });
-  for (const k of claims.keys) {
-    const raw = await kv.get(k.name);
-    if (!raw) continue;
-    try {
-      const rec = JSON.parse(raw) as { email?: string };
-      if (rec.email === email) return k.name.split(':')[1];
-    } catch {
-      // 忽略
-    }
-  }
-  return null;
+  return kv.get(`emailbind-idx:${email}`);
 }
 
-export const onRequestPost: PagesFunction<WebhookEnv> = async ({ request, env }) => {
+export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const raw = await request.text();
-  if (!(await hmacOk(request, raw, env))) {
-    return new Response('Unauthorized', { status: 401 });
-  }
-  const kv = env.SOCIAL_KV;
-  if (!kv) return new Response('ok', { status: 200 }); // 降级静默（Shopify 要求 2xx 防重试风暴）
+  if (!(await hmacOk(request, raw, env))) return new Response('Unauthorized', { status: 401 });
+  if (!pointsEnabled(env) || env.ORDER_WEBHOOKS_ENABLED !== '1' || !env.SOCIAL_D1) return new Response('ok');
 
   const topic = request.headers.get('x-shopify-topic') || '';
-  const body = JSON.parse(raw) as { id?: number | string; email?: string; name?: string };
-  const email = String(body.email || '').toLowerCase();
-  const now = Date.now();
-  let uid = email ? await uidForEmail(kv, email) : null;
-  if (!uid && body.id) {
-    const idx = await kv.get(`claim-idx:${body.id}`);
-    if (idx) uid = idx;
-  }
+  if (!['orders/paid', 'orders/cancelled', 'orders/refunded'].includes(topic)) return new Response('ok');
+  if (topic !== 'orders/paid' && env.ORDER_WEBHOOK_REVOCATION_ENABLED !== '1') return new Response('ok');
 
-  let revoked = 0;
-  if (uid && (topic === 'orders/cancelled' || topic === 'orders/refunded')) {
-    const ents = await kv.list({ prefix: `ent:${uid}:`, limit: 500 });
-    for (const k of ents.keys) {
-      const rawEnt = await kv.get(k.name);
-      if (!rawEnt) continue;
-      try {
-        const rec = JSON.parse(rawEnt) as { status?: string };
-        if (rec.status === 'active' || rec.status === 'manual-pending') {
-          const updated = { ...rec, status: 'revoked', revokedAt: new Date(now).toISOString(), revokedBy: `webhook:${topic}` };
-          await kv.put(k.name, JSON.stringify(updated));
-          revoked += 1;
-        }
-      } catch {
-        // 脏数据跳过
+  let body: OrderPayload;
+  try {
+    body = JSON.parse(raw) as OrderPayload;
+  } catch {
+    return new Response('Invalid JSON', { status: 400 });
+  }
+  const eventId = request.headers.get('x-shopify-webhook-id') || '';
+  if (!eventId) return new Response('Missing X-Shopify-Webhook-Id', { status: 400 });
+  if (!body.id) return new Response('Missing order ID', { status: 400 });
+
+  const email = String(body.email || '').trim().toLowerCase();
+  const customerId = await uidForEmail(env.SOCIAL_KV, email);
+  const totalCents = moneyToCents(body.current_total_price ?? body.total_price);
+  const refundTransactions = new Map<string, string>();
+  for (const refund of body.refunds ?? []) {
+    for (const transaction of refund.transactions ?? []) {
+      if (String(transaction.kind || '').toLowerCase() === 'refund') {
+        refundTransactions.set(String(transaction.id || crypto.randomUUID()), String(transaction.amount || '0'));
       }
     }
   }
+  const refundedCents = topic === 'orders/cancelled'
+    ? totalCents
+    : [...refundTransactions.values()].reduce((sum, amount) => sum + moneyToCents(amount), 0);
+  const input = {
+    eventId,
+    topic: topic as 'orders/paid' | 'orders/cancelled' | 'orders/refunded',
+    orderId: String(body.id),
+    customerId,
+    orderName: body.name,
+    totalCents,
+    refundedCents,
+    currencyCode: body.current_total_price_set?.shopMoney?.currencyCode ?? body.currency ?? 'USD',
+    financialStatus: body.financial_status,
+    fulfillmentStatus: body.display_fulfillment_status ?? body.fulfillment_status,
+    orderCreatedAt: body.created_at ? Date.parse(body.created_at) : undefined,
+    discountCodes: (body.discount_codes ?? []).map((entry) => String(entry.code || '').trim().toUpperCase()).filter(Boolean),
+    payloadHash: await payloadHash(raw),
+  };
 
-  // 事件落档（对账审计）
-  await kv.put(`webhookevent:${now}-${Math.floor(Math.random() * 1e6)}`, JSON.stringify({
-    topic, orderId: String(body.id ?? ''), email, uid: uid ?? '(未定位)', revoked, ts: new Date(now).toISOString(),
-  })).catch(() => {});
+  if (topic === 'orders/paid') {
+    const result = await processOrderPaid(env.SOCIAL_D1, input);
+    return Response.json({ ok: true, ...result });
+  }
 
-  return new Response('ok', { status: 200 });
+  const rules = await getRulesConfig(env.SOCIAL_KV);
+  const result = await processOrderAftersale(env.SOCIAL_D1, input, rules);
+  for (const pending of result.pendingDeactivation) {
+    const deactivated = await deactivateDiscountCode(env, pending.nodeId);
+    if (!deactivated.ok) {
+      const message = deactivated.errors?.[0] || 'Shopify deactivation failed';
+      await markOrderAftersaleFailed(env.SOCIAL_D1, eventId, message);
+      return Response.json({ ok: false, error: message }, { status: 500 });
+    }
+    await finalizeRevocation(env.SOCIAL_D1, input, pending.entitlementId, rules);
+  }
+  return Response.json({ ok: true, ...result });
 };
 
-// Shopify 校验用 GET（无操作）
-export const onRequestGet: PagesFunction = async () => new Response('ok', { status: 200 });
-export const onRequestOptions: PagesFunction = async () => new Response('ok', { status: 200 });
+export const onRequestGet: PagesFunction = async () => new Response('ok');
+export const onRequestOptions: PagesFunction = async () => new Response('ok');

@@ -32,9 +32,9 @@ async function api(path, opts = {}) {
 
   // 负向调整（减分到底数以下 → 允许负余额可见）
   const a1 = await api('/api/social/points-admin', { method: 'POST', body: JSON.stringify({ uid, delta: -10, reason: '客服补偿测试（扣回误发）', by: 'collab-tester' }) });
-  check('admin 减分 -10（signup 50 基础上）', a1.json.ok === true && a1.json.balance === 40, `balance=${a1.json.balance}`);
+  check('admin 减分 -10（signup 默认 0，允许负余额）', a1.json.ok === true && a1.json.balance === -10, `balance=${a1.json.balance}`);
   const a2 = await api('/api/social/points-admin', { method: 'POST', body: JSON.stringify({ uid, delta: 150, reason: '客诉补偿：物流延误', by: 'collab-tester' }) });
-  check('admin 加分 +150', a2.json.ok === true && a2.json.balance === 190, `balance=${a2.json.balance}`);
+  check('admin 加分 +150', a2.json.ok === true && a2.json.balance === 140, `balance=${a2.json.balance}`);
   const a3 = await api('/api/social/points-admin', { method: 'POST', body: JSON.stringify({ uid, delta: 5, reason: '' }) });
   check('缺 reason 拒绝', a3.json.ok === false && /reason/i.test(a3.json.error || ''), a3.json.error || '');
   const l1 = await api('/api/social/points-admin', { method: 'POST', body: JSON.stringify({ op: 'log', uid }) });

@@ -46,7 +46,11 @@ export default function SceneComments({ scene }: { scene: string }) {
         setTotal(r.total);
         setHasMore(r.hasMore);
         setPage(p);
-        setItems((prev) => (replace ? r.comments : [...prev, ...r.comments]));
+        setItems((prev) => {
+          if (replace) return r.comments;
+          const seen = new Set(prev.map((comment) => comment.id));
+          return [...prev, ...r.comments.filter((comment) => !seen.has(comment.id))];
+        });
       } else {
         // 留空降级铁律：接口不可用（KV 缺失/本地静态 404/网络异常）→ 友好提示，不阻塞页面
         setDegraded(true);
@@ -113,7 +117,7 @@ export default function SceneComments({ scene }: { scene: string }) {
       <div className="mt-4">
         {posted ? (
           <p className="rounded-lg border border-warm-gray bg-cream px-4 py-3 text-sm text-charcoal/70">
-            Thanks for sharing your thoughts! 每个场景每人可发表一条评价。
+            Thanks for sharing your thoughts! You can post one review per scene.
           </p>
         ) : loggedIn ? (
           <div className="rounded-lg border border-warm-gray bg-white p-3">

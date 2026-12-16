@@ -78,5 +78,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   await kv.put(claimKey, JSON.stringify({ orderId: matched.orderId, name: matched.name, email, claimedAt: new Date().toISOString() }));
   await kv.put(`claim-idx:${matched.orderId}`, session.uid);
   await kv.put(`claimrate:${session.uid}:${mkey}`, String(claimed + 1));
+  await kv.delete(`otp:${emailUid}`);
   return corsJson({ ok: true, orderId: matched.orderId, name: matched.name, monthClaimed: claimed + 1 });
 };

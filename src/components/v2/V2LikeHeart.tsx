@@ -73,7 +73,7 @@ export default function V2LikeHeart({
   return (
     <button
       type="button"
-      aria-label={liked ? '取消点赞' : '点赞'}
+      aria-label={liked ? 'Unlike this scene' : 'Like this scene'}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();

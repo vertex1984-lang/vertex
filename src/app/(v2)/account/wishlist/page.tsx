@@ -9,9 +9,9 @@ import { useCustomer } from '@/lib/use-customer';
 import AccountGuard from '@/components/v2/AccountGuard';
 
 /**
- * /account/wishlist（批次 2 B4）：登录态心愿单 = 本地 localStorage 与云端（admin
- * /api/wishlist，按 customerId）「拉取合并 → 本地 → 覆盖回写」后的并集视图。
- * 渲染口径与游客 /favorites/ 页一致（ProductCard 网格，爱心点击即移除并双向同步）。
+ * /account/wishlist：登录态心愿单 = 本地 localStorage 与主站 D1
+ * /api/wishlist（Shopify 会话鉴权）「拉取合并 → 本地 → 覆盖回写」后的并集视图。
+ * 渲染口径与游客 /favorites/ 页一致（ProductCard 网格，爱心移除后回写 D1）。
  * 守卫 2026-12-08 从 account/layout 下沉：本子页需 Shopify 顾客态，游客 → /login。
  */
 export default function AccountWishlistPage() {
@@ -26,20 +26,21 @@ function AccountWishlistInner() {
   const { profile, loading } = useCustomer();
   const [products, setProducts] = useState<MakimooProduct[] | null>(null);
   const [syncMsg, setSyncMsg] = useState('');
+  const [shareId, setShareId] = useState('');
 
   useEffect(() => {
     if (loading || !profile) return;
     let cancelled = false;
     const run = async () => {
       // 云合并（本地为主，云端并入；失败保持本地）
-      await syncFavoritesWithCloud(profile.id);
+      const synced = await syncFavoritesWithCloud();
       if (cancelled) return;
+      setShareId(synced.shareId || '');
       const enriched = enrichProductsWithShopifyData(PRODUCTS_DATA);
       const inCatalog = new Set(enriched.map((p) => p.id));
-      // 剪 ghost 后本地序倒序渲染（与游客 favorites 页同一口径：最新收藏在前）
       const kept = pruneFavorites((id) => inCatalog.has(id)).slice().reverse();
       setProducts(kept.map((id) => enriched.find((p) => p.id === id)).filter((p): p is MakimooProduct => Boolean(p)));
-      setSyncMsg('Synced to your account.');
+      setSyncMsg(synced.synced ? 'Synced to your account.' : 'Saved on this device. Cloud sync is temporarily unavailable.');
     };
     run();
     const refresh = () => {
@@ -49,7 +50,7 @@ function AccountWishlistInner() {
       const kept = pruneFavorites((id) => inCatalog.has(id)).slice().reverse();
       setProducts(kept.map((id) => enriched.find((p) => p.id === id)).filter((p): p is MakimooProduct => Boolean(p)));
       // 本地变化（爱心移除）→ 推云端
-      void pushQuiet(profile.id, kept);
+      void pushQuiet(kept);
     };
     window.addEventListener('makimoo:favorites-updated', refresh);
     window.addEventListener('storage', refresh);
@@ -72,10 +73,14 @@ function AccountWishlistInner() {
 
   const count = products?.length ?? 0;
 
-  /** 任务 5.1：复制分享链接（公开只读视图 /wishlist/?w=<customerId>，接收人免登录可看） */
+  /** 复制随机 shareId 的公开只读链接；旧 customerId 链接由接口兼容 */
   async function copyShareLink() {
     if (!profile) return;
-    const link = `${window.location.origin}${v2url('/wishlist/')}?w=${encodeURIComponent(profile.id)}`;
+    if (!shareId) {
+      setSyncMsg('Cloud sync is unavailable. Your list is saved on this device; please try sharing again later.');
+      return;
+    }
+    const link = `${window.location.origin}${v2url('/wishlist/')}?w=${encodeURIComponent(shareId)}`;
     try {
       await navigator.clipboard.writeText(link);
       setSyncMsg('Share link copied — anyone with it can view this list.');
@@ -85,9 +90,11 @@ function AccountWishlistInner() {
     }
   }
 
-  async function pushQuiet(customerId: string, ids: string[]) {
+  async function pushQuiet(ids: string[]) {
     const { pushFavoritesToCloud } = await import('@/lib/favorites');
-    await pushFavoritesToCloud(customerId, ids.slice().reverse()); // 还原本地序（旧→新）再推
+    const saved = await pushFavoritesToCloud(ids.slice().reverse());
+    if (saved.shareId) setShareId(saved.shareId);
+    if (!saved.ok) setSyncMsg('Saved on this device. Cloud sync is temporarily unavailable.');
   }
 
   return (
@@ -100,7 +107,7 @@ function AccountWishlistInner() {
               ⇗ Share
             </button>
           )}
-          {syncMsg && count > 0 && <span className="text-[11px] text-emerald-600">{syncMsg}</span>}
+          {syncMsg && count > 0 && <span className="text-[11px] text-charcoal-light">{syncMsg}</span>}
         </div>
       </div>
 

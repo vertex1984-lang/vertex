@@ -37,12 +37,16 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     if (!session) return corsJson({ ok: true, ids: [] });
     const ids: string[] = [];
     const prefix = `like:`;
-    const done = await env.SOCIAL_KV.list({ prefix, limit: 500 });
-    for (const k of done.keys) {
-      if (k.name.endsWith(`:${session.uid}`)) {
-        ids.push(k.name.slice(prefix.length, k.name.length - session.uid.length - 1));
+    let cursor: string | undefined;
+    do {
+      const page = await env.SOCIAL_KV.list({ prefix, cursor, limit: 500 });
+      for (const k of page.keys) {
+        if (k.name.endsWith(`:${session.uid}`)) {
+          ids.push(k.name.slice(prefix.length, k.name.length - session.uid.length - 1));
+        }
       }
-    }
+      cursor = page.list_complete ? undefined : (page as { cursor?: string }).cursor;
+    } while (cursor);
     return corsJson({ ok: true, ids });
   }
 

@@ -35,15 +35,15 @@ async function api(path, opts = {}) {
 (async () => {
   console.log(`== 积分商城本地自测 v3 @ ${BASE} ==`);
 
-  // ── 0) 注册（isNew 自动发 signup 奖励，默认 50）──
+  // ── 0) 注册（积分总开关和注册奖励默认关闭）──
   const r0 = await api('/api/social/auth-request', { method: 'POST', body: JSON.stringify({ email: EMAIL }) });
   check('auth-request 发码', r0.json.ok === true && typeof r0.json.devCode === 'string', `devCode=${r0.json.devCode || '(无)'}`);
   const r0b = await api('/api/social/auth-verify', { method: 'POST', body: JSON.stringify({ email: EMAIL, code: r0.json.devCode }) });
   check('注册登录成功', r0b.json.ok === true && r0b.json.isNew === true, `email=${EMAIL}`);
 
-  // ── 1) signup 自动奖励（isNew 幂等）──
+  // ── 1) signup 默认不发分 ──
   const s1 = await api('/api/social/points');
-  check('signup 自动奖励 50 分', s1.json.balance === 50, `balance=${s1.json.balance}`);
+  check('signup 默认奖励 0 分', s1.json.balance === 0, `balance=${s1.json.balance}`);
 
   // ── 2) 行为幂等：ugc_approved sourceId=order-A 两次 → 只发一次 ──
   const e1 = await api('/api/social/points/earn', { method: 'POST', body: JSON.stringify({ action: 'ugc_approved', sourceId: 'order-A', verifiedPurchase: true }) });
@@ -55,9 +55,9 @@ async function api(path, opts = {}) {
 
   // ── 3) verified purchase 拒绝：review 未传 verifiedPurchase=true ──
   const e4 = await api('/api/social/points/earn', { method: 'POST', body: JSON.stringify({ action: 'review', sourceId: 'prod-A' }) });
-  check('review 未购拒绝（verified purchase）', e4.json.ok === false && /Verified purchase/i.test(e4.json.error || ''), e4.json.error || '');
+  check('review 在服务端订单核验完成前拒绝', e4.json.ok === false && /not available/i.test(e4.json.error || ''), e4.json.error || '');
   const e5 = await api('/api/social/points/earn', { method: 'POST', body: JSON.stringify({ action: 'review', sourceId: 'prod-A', verifiedPurchase: true }) });
-  check('review 已购 +20', e5.json.ok === true && e5.json.awarded === 20, `awarded=${e5.json.awarded}`);
+  check('客户端 verifiedPurchase:true 同样拒绝', e5.json.ok === false && /not available/i.test(e5.json.error || ''), e5.json.error || '');
 
   // ── 4) like 0 分不发（防刷配置位）──
   const e6 = await api('/api/social/points/earn', { method: 'POST', body: JSON.stringify({ action: 'like', sourceId: 'img-x' }) });
@@ -77,14 +77,14 @@ async function api(path, opts = {}) {
   const r6 = await api('/api/social/points/earn', { method: 'POST', body: JSON.stringify({ email: EMAIL, delta: 100, reason: 'Old grant (backdated)', ts: now - 400 * 24 * 3600 * 1000 }) });
   check('回填 400 天前 +100 成功', r6.json.ok === true, JSON.stringify(r6.json).slice(0, 120));
   const s2 = await api('/api/social/points');
-  // 400 天 > 12 个月窗口 → 默认配置下应已排除：余额 = 180（signup50 + ugc50×2 + review20 + comment10）
-  check('默认 12 月窗口：400 天前分不计入', s2.json.balance === 180, `balance=${s2.json.balance}`);
+  // 400 天 > 12 个月窗口 → 默认配置下应已排除：余额 = 130（ugc50×2 + comment10）
+  check('默认 12 月窗口：400 天前分不计入', s2.json.balance === 130, `balance=${s2.json.balance}`);
   const c4 = await api('/api/social/points-config', { method: 'PUT', body: JSON.stringify({ rules: { expiryMonths: 14 } }) });
   const s3 = await api('/api/social/points');
-  check('有效期调 14 月：400 天前分计入', s3.json.balance === 280, `balance=${s3.json.balance}`);
+  check('有效期调 14 月：400 天前分计入', s3.json.balance === 230, `balance=${s3.json.balance}`);
   const c5 = await api('/api/social/points-config', { method: 'PUT', body: JSON.stringify({ rules: { expiryMonths: 12 } }) });
   const s4 = await api('/api/social/points');
-  check('有效期调回 12 月：再次排除', s4.json.balance === 180, `balance=${s4.json.balance}`);
+  check('有效期调回 12 月：再次排除', s4.json.balance === 130, `balance=${s4.json.balance}`);
 
   // ── 7) 赚分月上限：把上限调到当前余额以下再发放 → 拒绝 ──
   const s5 = await api('/api/social/points');

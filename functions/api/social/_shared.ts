@@ -15,12 +15,20 @@ import { corsJson } from '../_cors';
 export interface SocialEnv {
   /** 领导在 CF 后台绑定（KV namespace SOCIAL_KV）；未绑定 = 社交功能整体降级 */
   SOCIAL_KV?: KVNamespace;
+  /** 长期积分、权益与社交业务记录；未绑定时积分功能降级 */
+  SOCIAL_D1?: D1Database;
   /** Resend API key；留空 = 发信降级（OTP 走日志/devCode） */
   RESEND_API_KEY?: string;
   /** JWT 签名密钥（≥32 字符随机串）；留空 = 会话不可签发（功能配置中） */
   SOCIAL_JWT_SECRET?: string;
   /** 发信 from（默认 Resend 沙箱 onboarding@resend.dev） */
   SOCIAL_MAIL_FROM?: string;
+  /** 积分功能总开关；仅显式设为 1 时开放 */
+  POINTS_ENABLED?: string;
+  /** 注册奖励另需显式开启，防止旧 KV 配置自动生效 */
+  SIGNUP_BONUS_ENABLED?: string;
+  /** 显式本地管理测试开关；生产不得配置 */
+  LOCAL_ADMIN_TEST_ENABLED?: string;
 }
 
 export const SESSION_COOKIE = 'mk_session';

@@ -201,9 +201,10 @@ export async function fetchPointsSummary(): Promise<PointsSummary | { ok: false;
 
 export async function redeemReward(
   tier: string,
-  handle?: string
+  handle?: string,
+  requestId?: string
 ): Promise<{ ok: true; entitlement: PointsEntitlement; balance: number } | { ok: false; error: string }> {
-  const r = await post<{ entitlement: PointsEntitlement; balance: number }>('/points', { tier, handle });
+  const r = await post<{ entitlement: PointsEntitlement; balance: number }>('/points', { tier, handle, requestId });
   if (!r.ok) return r;
   return { ok: true, entitlement: r.entitlement, balance: r.balance };
 }

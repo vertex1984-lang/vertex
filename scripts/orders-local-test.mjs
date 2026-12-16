@@ -35,7 +35,7 @@ async function otpCode(email) {
 (async () => {
   console.log(`== 订单族冒烟（mock）@ ${BASE} ==`);
 
-  // 主账号注册（自动 +50 signup）
+  // 主账号注册（注册奖励默认关闭）
   const r0 = await api('/api/social/auth-request', { method: 'POST', body: JSON.stringify({ email: EMAIL }) });
   const r0b = await api('/api/social/auth-verify', { method: 'POST', body: JSON.stringify({ email: EMAIL, code: r0.json.devCode }) });
   check('主账号注册登录', r0b.json.ok === true);

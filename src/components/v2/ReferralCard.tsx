@@ -9,7 +9,7 @@ import { useState } from 'react';
 
 export default function ReferralCard({ uid }: { uid?: string }) {
   const [copied, setCopied] = useState(false);
-  if (!uid) return null;
+  if (!uid || process.env.NEXT_PUBLIC_REFERRAL_ENABLED !== '1') return null;
   const link = `https://makimoohome.com/?ref=${uid}`;
 
   async function copy() {
@@ -25,7 +25,7 @@ export default function ReferralCard({ uid }: { uid?: string }) {
   return (
     <div className="rounded-xl border border-warm-gray bg-white p-3">
       <p className="text-sm font-semibold text-charcoal">My referral link</p>
-      <p className="mt-0.5 text-xs text-charcoal-light">Invite friends — you both get coupons on their first order.</p>
+      <p className="mt-0.5 text-xs text-charcoal-light">Invite friends — you both get 150 points after their first paid order.</p>
       <button
         type="button"
         onClick={copy}

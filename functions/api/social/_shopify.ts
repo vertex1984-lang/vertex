@@ -103,6 +103,7 @@ function currencyAmount(v: number): string {
 export interface DiscountResult {
   code: string;
   kind: 'coupon' | 'freeship';
+  nodeId: string;
 }
 
 /** 生成固定金额折扣码（minSpent 门槛、组合全关、每人 1 次、90 天有效期） */
@@ -135,6 +136,7 @@ export async function createFixedDiscountCode(
       },
       context: { all: 'ALL' },
       appliesOncePerCustomer: true,
+      usageLimit: 1,
     },
   };
   const r = await adminGraphQL(env, query, variables);
@@ -146,7 +148,7 @@ export async function createFixedDiscountCode(
   if (errs.length > 0 || !data.discountCodeBasicCreate?.codeDiscountNode) {
     return { ok: false, errors: errs.length > 0 ? errs : ['discountCodeBasicCreate 返回空'] };
   }
-  return { ok: true, result: { code: opts.code, kind: 'coupon' } };
+  return { ok: true, result: { code: opts.code, kind: 'coupon', nodeId: data.discountCodeBasicCreate.codeDiscountNode.id } };
 }
 
 /** 生成免邮折扣码（组合全关、每人 1 次、90 天有效期） */
@@ -173,6 +175,7 @@ export async function createFreeShippingCode(
       destination: { all: true },
       context: { all: 'ALL' },
       appliesOncePerCustomer: true,
+      usageLimit: 1,
     },
   };
   const r = await adminGraphQL(env, query, variables);
@@ -184,7 +187,7 @@ export async function createFreeShippingCode(
   if (errs.length > 0 || !data.discountCodeFreeShippingCreate?.codeDiscountNode) {
     return { ok: false, errors: errs.length > 0 ? errs : ['discountCodeFreeShippingCreate 返回空'] };
   }
-  return { ok: true, result: { code: opts.code, kind: 'freeship' } };
+  return { ok: true, result: { code: opts.code, kind: 'freeship', nodeId: data.discountCodeFreeShippingCreate.codeDiscountNode.id } };
 }
 
 /** 删除折扣码（按 DiscountCodeNode id；本地自测清理用） */
@@ -198,6 +201,21 @@ export async function deleteDiscountCode(env: ShopifyEnv, id: string): Promise<{
   const data = r.data as { discountCodeDelete?: { deletedCodeDiscountIds?: string[]; userErrors?: Array<{ message: string }> } };
   const errs = data.discountCodeDelete?.userErrors?.map((e) => e.message) ?? [];
   return errs.length > 0 ? { ok: false, errors: errs } : { ok: true };
+}
+
+export async function deactivateDiscountCode(env: ShopifyEnv, id: string): Promise<{ ok: boolean; errors?: string[] }> {
+  const r = await adminGraphQL(
+    env,
+    `mutation($id: ID!) { discountCodeDeactivate(id: $id) { codeDiscountNode { id } userErrors { field message } } }`,
+    { id }
+  );
+  if (!r.ok) return { ok: false, errors: r.errors };
+  const data = r.data as { discountCodeDeactivate?: { codeDiscountNode?: { id: string } | null; userErrors?: Array<{ message: string }> } };
+  const errors = data.discountCodeDeactivate?.userErrors?.map((entry) => entry.message) ?? [];
+  if (errors.length > 0 || !data.discountCodeDeactivate?.codeDiscountNode) {
+    return { ok: false, errors: errors.length > 0 ? errors : ['discountCodeDeactivate returned no node'] };
+  }
+  return { ok: true };
 }
 
 /** 按 code 查折扣码节点 id（本地自测清理用） */

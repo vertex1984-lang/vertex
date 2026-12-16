@@ -4,11 +4,10 @@
  * KV key（SOCIAL_KV）：
  *   pointslog:{uid}:{ts}:{rand} = { delta, reason, ts }     —— 积分流水（delta 可正可负）
  *   ent:{uid}:{entId}           = 权益记录（type/title/code/minSpent/status/createdAt/…）
- *   redeemrate:{uid}:{yyyymm}   = 当月已兑换次数（≤ REDEEM_MONTHLY_LIMIT）
+ *   redeemrate:{uid}:{yyyymm}   = 当月已兑换次数
  *
- * 12 个月滚动过期：余额 = Σ(12 个月内 delta>0) − Σ(全部 delta<0)，读时按 ts 过滤。
- * 每单限一种积分权益：Shopify 折扣码 combinesWith 全关（见 _shopify.ts）。
- * 每月兑换上限 REDEEM_MONTHLY_LIMIT 次/账号（全档合并计数）。
+ * 现有 KV 账目仅供隔离测试。POINTS_ENABLED 未显式设为 1 时，所有发分和兑换入口关闭。
+ * KV 读改写不具备事务性，正式启用前必须完成 D1 事务化和积分批次到期改造。
  */
 
 export interface RedeemTier {
@@ -33,14 +32,28 @@ export const REDEEM_TIERS: RedeemTier[] = [
   { type: 'vote', cost: 100, title: 'Wishlist boost', desc: '+5 wanted votes for a wishlist item', kind: 'vote' },
 ];
 
-export const REDEEM_MONTHLY_LIMIT = 2;
-/** 赚分月上限（社交行为口径；本批仅作常量与校验基础，赚分端后续批接入） */
-export const EARN_MONTHLY_CAP = 500;
-/** 注册奖励建议值（领导未拍板 → 默认关闭） */
-export const SIGNUP_BONUS = 100;
-export const SIGNUP_BONUS_ENABLED = false;
+export interface PointsRuntimeEnv {
+  POINTS_ENABLED?: string;
+  SIGNUP_BONUS_ENABLED?: string;
+  POINTS_ADMIN_SECRET?: string;
+  LOCAL_ADMIN_TEST_ENABLED?: string;
+}
 
-export const EXPIRY_WINDOW_MS = 365 * 24 * 3600 * 1000; // 12 个月滚动过期
+export function pointsEnabled(env: PointsRuntimeEnv): boolean {
+  return env.POINTS_ENABLED === '1';
+}
+
+export function localAdminTest(request: Request, env: PointsRuntimeEnv): boolean {
+  if (env.LOCAL_ADMIN_TEST_ENABLED !== '1') return false;
+  const hostname = new URL(request.url).hostname;
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+}
+
+export function pointsAdminAuthorized(request: Request, env: PointsRuntimeEnv): boolean {
+  const secret = env.POINTS_ADMIN_SECRET;
+  if (secret && request.headers.get('x-points-admin-secret') === secret) return true;
+  return localAdminTest(request, env);
+}
 
 export function tierByType(type: string): RedeemTier | undefined {
   return REDEEM_TIERS.find((t) => t.type === type);
@@ -92,7 +105,7 @@ export const DEFAULT_POINTS_RULES: PointsRules = {
   earnMonthlyCap: 500,
   expiryMonths: 12,
   redeemMonthlyLimit: 2,
-  signupBonusEnabled: true,
+  signupBonusEnabled: false,
   tiers: [
     { type: 'coupon5', cost: 100, minSpent: '30.00', amount: 5 },
     { type: 'coupon12', cost: 200, minSpent: '60.00', amount: 12 },
@@ -101,6 +114,22 @@ export const DEFAULT_POINTS_RULES: PointsRules = {
     { type: 'vote', cost: 100 },
   ],
 };
+
+export function effectiveTier(rules: PointsRules, type: string): RedeemTier | undefined {
+  const meta = tierByType(type);
+  const cfg = rules.tiers.find((tier) => tier.type === type);
+  if (!meta || !cfg) return undefined;
+  return {
+    ...meta,
+    cost: cfg.cost,
+    minSpent: cfg.minSpent ?? meta.minSpent,
+    amount: cfg.amount ?? meta.amount,
+  };
+}
+
+export function effectiveTiers(rules: PointsRules): RedeemTier[] {
+  return rules.tiers.map((tier) => effectiveTier(rules, tier.type)).filter((tier): tier is RedeemTier => Boolean(tier));
+}
 
 export const POINTS_CONFIG_KEY = 'config:points-rules';
 
@@ -149,14 +178,22 @@ export function sanitizeRulesPatch(patch: Partial<PointsRules> | null | undefine
   }
   if (typeof patch.signupBonusEnabled === 'boolean') out.signupBonusEnabled = patch.signupBonusEnabled;
   if (Array.isArray(patch.tiers)) {
-    const tiers = patch.tiers
-      .filter((t: { type?: unknown; cost?: unknown }) => typeof t?.type === 'string' && /^[a-z0-9]{2,20}$/.test(t.type) && Number.isFinite(Number(t.cost)) && Number(t.cost) > 0)
-      .map((t: { type: string; cost: number; minSpent?: string; amount?: number }) => ({
-        type: t.type,
-        cost: Math.floor(Number(t.cost)),
-        ...(t.minSpent !== undefined ? { minSpent: String(t.minSpent).slice(0, 12) } : {}),
-        ...(t.amount !== undefined ? { amount: Number(t.amount) } : {}),
-      }));
+    const allowedTypes = new Set(REDEEM_TIERS.map((tier) => tier.type));
+    const tiers = patch.tiers.flatMap((t) => {
+      const type = String(t?.type || '');
+      const cost = Number(t?.cost);
+      const minSpent = t?.minSpent !== undefined ? String(t.minSpent) : undefined;
+      const amount = t?.amount !== undefined ? Number(t.amount) : undefined;
+      if (!allowedTypes.has(type) || !Number.isInteger(cost) || cost < 1 || cost > 1000000) return [];
+      if (minSpent !== undefined && (!/^\d+(\.\d{1,2})?$/.test(minSpent) || Number(minSpent) > 1000000)) return [];
+      if (amount !== undefined && (!Number.isFinite(amount) || amount <= 0 || amount > 10000)) return [];
+      return [{
+        type,
+        cost,
+        ...(minSpent !== undefined ? { minSpent } : {}),
+        ...(amount !== undefined ? { amount } : {}),
+      }];
+    });
     if (tiers.length > 0) out.tiers = tiers;
   }
   return out;

@@ -28,7 +28,19 @@ export default function AccountOverviewPage() {
   const [socialUid, setSocialUid] = useState<string | null>(null);
 
   useEffect(() => {
-    socialMe().then((me) => setSocialUid(me.loggedIn ? me.uid ?? '' : null));
+    let alive = true;
+    const refresh = () => {
+      setSocialUid(null);
+      socialMe().then((me) => {
+        if (alive) setSocialUid(me.loggedIn ? me.uid ?? '' : null);
+      });
+    };
+    refresh();
+    window.addEventListener('mk-social-session-changed', refresh);
+    return () => {
+      alive = false;
+      window.removeEventListener('mk-social-session-changed', refresh);
+    };
   }, []);
 
   useEffect(() => {

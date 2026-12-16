@@ -62,8 +62,9 @@ scripts/_shots/
 # scenes 本地工作产物（对照图/审计报告，仅本地留存）
 /report/
 
-# Cloudflare 本地联调（密钥/状态，勿入库）
+# Cloudflare 本地联调（密钥/状态，勿入库；wrangler.toml 仅保存非秘密资源配置，随分支部署）
 .dev.vars
 .wrangler/
+wrangler.local.toml
 pnpm-lock.yaml
 pnpm-workspace.yaml

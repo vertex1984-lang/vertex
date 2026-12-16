@@ -3,13 +3,12 @@
 import { useEffect, useState } from 'react';
 import ProductCard from '@/components/ProductCard';
 import { v2url } from '@/lib/v2paths';
-import { pullFavoritesFromCloud } from '@/lib/favorites';
+import { pullSharedFavorites } from '@/lib/favorites';
 import { PRODUCTS_DATA, enrichProductsWithShopifyData, MakimooProduct } from '@/data/products';
 
 /**
- * 心愿单分享只读视图（批次 3 任务 5.1）：/wishlist/?w=<customerId>。
- * 公开路由（不在 /account/ 内，AccountGuard 不拦截）——接收人免登录即可看清单；
- * 数据 = makimoo-admin /api/wishlist 按 customerId 拉（x-review/wishlist token 模式）。
+ * 心愿单分享只读视图：/wishlist/?w=<shareId>（旧 customerId 链接兼容）。
+ * 接收人免登录；数据由主站 Pages Function 从 D1 只读返回。
  * 只读：不渲染管理操作；访客点卡片爱心只影响其本地收藏，不改分享者云端数据。
  */
 export default function SharedWishlistPage() {
@@ -24,7 +23,7 @@ export default function SharedWishlistPage() {
     }
     let cancelled = false;
     (async () => {
-      const handles = await pullFavoritesFromCloud(decodeURIComponent(w));
+      const handles = await pullSharedFavorites(decodeURIComponent(w));
       if (cancelled) return;
       if (!handles || handles.length === 0) {
         setMissing(true);

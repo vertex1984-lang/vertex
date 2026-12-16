@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
-import { readDb, writeDb } from '@/lib/db';
 import { REVIEWS_TARGET } from '@/lib/env';
+import { fetchPagesAdmin } from '@/lib/pages-admin';
+import type { ReviewRecord } from '@/lib/review';
 
 /**
  * 发布买家评价：只写 approved 到 vertex reviews.json（rejected/pending 不进产物——
@@ -9,8 +10,18 @@ import { REVIEWS_TARGET } from '@/lib/env';
  * vertex 侧重新构建后生效（静态导出构建期读取）。
  */
 export async function POST() {
-  const db = readDb();
-  const approved = db.reviews.filter((r) => r.status === 'approved');
+  let items: ReviewRecord[];
+  try {
+    const response = await fetchPagesAdmin('/api/admin/reviews');
+    const body = await response.json() as { items?: ReviewRecord[]; error?: string };
+    if (!response.ok || !Array.isArray(body.items)) {
+      return NextResponse.json({ ok: false, error: body.error || `Pages API ${response.status}` }, { status: response.ok ? 500 : response.status });
+    }
+    items = body.items;
+  } catch (error) {
+    return NextResponse.json({ ok: false, error: `读取 D1 评价失败：${(error as Error).message}` }, { status: 503 });
+  }
+  const approved = items.filter((review) => review.status === 'approved');
   // 空集合也允许发布（撤下全部前台评价，幂等自愈——与订单/促销发布同一口径）
 
   const monthOf = (iso?: string): string => {
@@ -42,7 +53,7 @@ export async function POST() {
   return NextResponse.json({
     ok: true,
     reviews: payload.reviews.length,
-    pendingRemaining: db.reviews.filter((r) => r.status === 'pending').length,
+    pendingRemaining: items.filter((review) => review.status === 'pending').length,
     target: REVIEWS_TARGET,
   });
 }

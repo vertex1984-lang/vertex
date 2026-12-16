@@ -6,6 +6,8 @@ import { v2url } from '@/lib/v2paths';
 import { resolveUrl } from '@/lib/paths';
 import ReferralCard from './ReferralCard';
 
+const POINTS_UI_ENABLED = process.env.NEXT_PUBLIC_POINTS_ENABLED === '1';
+
 /**
  * /account 轻账号区 + 四模块（2026-11-30 第二期块 5，方案 §四「/account 页扩展」）：
  * - 轻账号（magic link）：邮箱 → OTP → 登录；RESEND_API_KEY 留空时 devCode 内联显示（本地测试）
@@ -73,9 +75,11 @@ export default function AccountSocialModules() {
       return;
     }
     setMe({ loggedIn: true, email });
+    setLikedIds([]);
     setStep('email');
     setCode('');
     setDevCode('');
+    window.dispatchEvent(new Event('mk-social-session-changed'));
     // 登录成功即补记本地预点赞 + 拉点赞清单（完整版定稿口径）
     const pendingBefore = getPendingLikes().length;
     const remaining = await replayPendingLikes();
@@ -86,15 +90,14 @@ export default function AccountSocialModules() {
     } catch {
       // 静默
     }
-    if (remaining < pendingBefore) setMsg(`已为你补记 ${pendingBefore - remaining} 条预点赞`);
-    // 会话变化广播（2026-12-14 R6 修复）：MyOrdersBlock 等监听方重取登录态
-    window.dispatchEvent(new Event('mk-social-session-changed'));
+    if (remaining < pendingBefore) setMsg(`Added ${pendingBefore - remaining} saved like${pendingBefore - remaining === 1 ? '' : 's'} to your account`);
   }
 
   async function logout() {
-    await socialLogout();
+    setLikedIds([]);
     setMe({ loggedIn: false });
     window.dispatchEvent(new Event('mk-social-session-changed'));
+    await socialLogout();
   }
 
   return (
@@ -121,15 +124,19 @@ export default function AccountSocialModules() {
               <p className="text-sm font-semibold text-charcoal">Wishlist ♡</p>
               <p className="mt-0.5 text-xs text-charcoal-light">Items you saved — synced across devices.</p>
             </a>
-            <a href={v2url('/account/rewards/')} className="rounded-xl border border-warm-gray bg-white p-3 transition hover:border-brand/50">
-              <p className="text-sm font-semibold text-charcoal">Points & Rewards</p>
-              <p className="mt-0.5 text-xs text-charcoal-light">Your balance, reward codes and the points mall.</p>
-            </a>
+            {POINTS_UI_ENABLED && (
+              <>
+                <a href={v2url('/account/rewards/')} className="rounded-xl border border-warm-gray bg-white p-3 transition hover:border-brand/50">
+                  <p className="text-sm font-semibold text-charcoal">Points & Rewards</p>
+                  <p className="mt-0.5 text-xs text-charcoal-light">Your balance, reward codes and the points mall.</p>
+                </a>
+                <a href={v2url('/account/rewards/')} className="rounded-xl border border-warm-gray bg-white p-3 transition hover:border-brand/50">
+                  <p className="text-sm font-semibold text-charcoal">Coupon wallet 🎟️</p>
+                  <p className="mt-0.5 text-xs text-charcoal-light">Your reward codes and their terms.</p>
+                </a>
+              </>
+            )}
             <ReferralCard uid={me.uid} />
-            <a href={v2url('/account/rewards/')} className="rounded-xl border border-warm-gray bg-white p-3 transition hover:border-brand/50">
-              <p className="text-sm font-semibold text-charcoal">Coupon wallet 🎟️</p>
-              <p className="mt-0.5 text-xs text-charcoal-light">Your reward codes and their terms.</p>
-            </a>
           </div>
           {/* 我点赞的场景（2026-12-07 完整版定稿：登录才计数，此处为前台展示位） */}
           {likedIds.length > 0 && (
