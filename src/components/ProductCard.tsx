@@ -17,6 +17,7 @@ interface ProductCardProps {
   variant?: 'default' | 'featured';
   /** 覆盖详情页链接（v2 页面传入带 /v2 前缀的链接）；缺省走 classic 路径 */
   href?: string;
+  imageFit?: 'contain' | 'cover';
 }
 
 /** Bedding 卡片的展示标题：去掉材质词（Microfiber / 100% Linen 等，材质已有 Collections/Material 筛选承载）。
@@ -34,7 +35,7 @@ function displayTitle(p: MakimooProduct): string {
     .trim();
 }
 
-export default function ProductCard({ product, variant = 'default', href }: ProductCardProps) {
+export default function ProductCard({ product, variant = 'default', href, imageFit = 'contain' }: ProductCardProps) {
   const { toast } = useToast();
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [fav, setFav] = useState(false);
@@ -107,7 +108,7 @@ export default function ProductCard({ product, variant = 'default', href }: Prod
               width={image.width}
               height={image.height}
               loading="lazy"
-              className={`w-full h-full ${variant === 'featured' ? 'object-cover' : 'object-contain'} transition-transform duration-500 group-hover:scale-110 ${variant !== 'featured' && product.imageWhiteBg?.[0] ? 'p-2 sm:p-7' : ''}`}
+              className={`w-full h-full ${variant === 'featured' || imageFit === 'cover' ? 'object-cover' : 'object-contain'} transition-transform duration-500 group-hover:scale-110 ${variant !== 'featured' && imageFit !== 'cover' && product.imageWhiteBg?.[0] ? 'p-2 sm:p-7' : ''}`}
             />
           )}
           {/* 上线方案分层（2026-11-15）：S1 展示层正常陈列——不灰化、不加角标（技术清单 1.2 四态标准） */}

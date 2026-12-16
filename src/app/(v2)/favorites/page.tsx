@@ -91,7 +91,7 @@ export default function V2FavoritesPage() {
               const unavailable = p.hasShopifyData && !p.shopifyAvailable;
               return (
                 <div key={p.id} className={`relative ${unavailable ? 'opacity-60' : ''}`}>
-                  <ProductCard product={p} href={v2url(`/products/${p.handle}/`)} />
+                  <ProductCard product={p} href={v2url(`/products/${p.handle}/`)} imageFit="cover" />
                   {unavailable && (
                     <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-charcoal/80 text-cream text-[10px] font-semibold tracking-widest uppercase">
                       Unavailable

@@ -66,7 +66,7 @@ export default function SharedWishlistPage() {
         {products !== null && products.length > 0 && (
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 lg:gap-6">
             {products.map((p) => (
-              <ProductCard key={p.id} product={p} href={v2url(`/products/${p.handle}/`)} />
+              <ProductCard key={p.id} product={p} href={v2url(`/products/${p.handle}/`)} imageFit="cover" />
             ))}
           </div>
         )}
