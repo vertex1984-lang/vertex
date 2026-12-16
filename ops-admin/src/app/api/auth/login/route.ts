@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { login, SESSION_COOKIE } from '@/lib/auth';
 
+export async function GET(req: NextRequest) {
+  return NextResponse.redirect(new URL('/login', req.url));
+}
+
 export async function POST(req: NextRequest) {
   const { username, password } = await req.json().catch(() => ({}));
   if (!username || !password) {

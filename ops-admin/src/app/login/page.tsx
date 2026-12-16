@@ -20,8 +20,8 @@ export default function LoginPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });
-      if (res.redirected && new URL(res.url).hostname.endsWith('cloudflareaccess.com')) {
-        window.location.reload();
+      if (res.redirected && new URL(res.url).hostname.endsWith('.cloudflareaccess.com')) {
+        window.location.assign(res.url);
         return;
       }
       const data = await res.json().catch(() => ({}));
@@ -32,7 +32,9 @@ export default function LoginPage() {
       router.replace('/dashboard');
       router.refresh();
     } catch {
-      setError('安全验证或网络连接已中断，请刷新页面后重试。');
+      setError('正在重新验证安全会话…');
+      window.location.assign('/api/auth/login?access=reauth');
+      return;
     } finally {
       setLoading(false);
     }
