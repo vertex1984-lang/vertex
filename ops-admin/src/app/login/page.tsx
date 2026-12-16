@@ -18,8 +18,13 @@ export default function LoginPage() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        redirect: 'manual',
         body: JSON.stringify({ username, password }),
       });
+      if (res.type === 'opaqueredirect') {
+        window.location.assign('/api/auth/login?access=reauth');
+        return;
+      }
       if (res.redirected && new URL(res.url).hostname.endsWith('.cloudflareaccess.com')) {
         window.location.assign(res.url);
         return;
