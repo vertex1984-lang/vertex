@@ -14,19 +14,28 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError('');
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    });
-    const data = await res.json().catch(() => ({}));
-    setLoading(false);
-    if (!res.ok) {
-      setError(data.error || '登录失败');
-      return;
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      if (res.redirected && new URL(res.url).hostname.endsWith('cloudflareaccess.com')) {
+        window.location.reload();
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || '登录失败');
+        return;
+      }
+      router.replace('/dashboard');
+      router.refresh();
+    } catch {
+      setError('安全验证或网络连接已中断，请刷新页面后重试。');
+    } finally {
+      setLoading(false);
     }
-    router.replace('/dashboard');
-    router.refresh();
   }
 
   return (
