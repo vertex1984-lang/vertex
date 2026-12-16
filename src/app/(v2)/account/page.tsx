@@ -1,83 +1,90 @@
-'use client';
-
-import { useEffect, useState } from 'react';
 import { v2url } from '@/lib/v2paths';
+import { mergedLookbookItems } from '@/data/lookbook-hotspots';
 import AccountSocialModules from '@/components/v2/AccountSocialModules';
-import { useShopifyStatus } from '@/lib/use-shopify-status';
+import AccountOrdersSummary from '@/components/v2/AccountOrdersSummary';
+import AccountLikedScenes, { type LikedSceneMeta } from '@/components/v2/AccountLikedScenes';
+import AccountHeader from '@/components/v2/AccountHeader';
+import AccountFavoritesCard from '@/components/v2/AccountFavoritesCard';
+import { ACCOUNT_PORTAL_URL } from '@/lib/account-orders';
 
 /**
- * /account 概览（P0 2026-12-15 重写）：
- * - 唯一身份 = Shopify Customer Accounts（旧密码账号/OTP 轻账号均退役）
- * - 账号区（登录/登出/预点赞同步/异常态）由 AccountSocialModules 承担
- * - 订单/地址/退货保留在 Shopify 原生账号门户 account.makimoohome.com；
- *   订单摘要的 Customer Account API 化属 P1，本页不做
- * - 积分/券包/推荐：P1 只读占位，本期不启用任何发放/兑换
- * - ?logout=local（修复批 FAIL#5）：明示「本设备已退出，Shopify 统一退出未完成」
+ * /account 统一账号首页（P1 2026-12-15；缺口三 2026-12-16 改为服务端组件）：
+ * - 订单摘要：Customer Account API GraphQL（同源代理 + runtime discovery），逐单
+ *   statusPageUrl 深链；降级骨架可渲染、诚实提示
+ * - Scenes you liked：mine=1 权威列表 + mergedLookbookItems 服务端映射（可进场景页、可取消）
+ * - 地址/订单/退货 → Shopify 托管门户；favorites 卡片文案按登录态区分
+ * - 积分/券包/推荐：仅入口占位 + "未启用"诚实文案；评论/UGC：即将上线
+ * - Best Sellers / New Arrivals / Inspiration 内容位：登录态无关
+ * - ?logout=local：明示「本设备已退出，Shopify 统一退出未完成」
  */
 export default function AccountOverviewPage() {
-  const { status, loading } = useShopifyStatus();
-  const [localLogout, setLocalLogout] = useState(false);
-
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('logout') === 'local') setLocalLogout(true);
-  }, []);
+  // 服务端构建 imageId → 场景卡映射（mergedLookbookItems 依赖产品库，只能服务端用）
+  const scenesByImage: Record<string, LikedSceneMeta> = {};
+  for (const item of mergedLookbookItems()) {
+    if (item.image && !scenesByImage[item.image]) {
+      scenesByImage[item.image] = { href: item.href, image: item.image, alt: item.alt };
+    }
+  }
 
   return (
     <div className="space-y-8">
-      <section>
-        {loading ? (
-          <div className="h-7 w-1/2 animate-pulse rounded bg-warm-gray" />
-        ) : status?.loggedIn ? (
-          <>
-            <h1 className="font-serif text-2xl font-medium text-charcoal">
-              Welcome back{status.displayName ? `, ${status.displayName}` : ''}.
-            </h1>
-            <p className="mt-1 text-sm text-charcoal-light">Your Makimoo account, secured by Shopify.</p>
-          </>
-        ) : (
-          <>
-            <h1 className="font-serif text-2xl font-medium text-charcoal">Your account.</h1>
-            <p className="mt-1 text-sm text-charcoal-light">
-              Sign in with Shopify to sync likes and manage your account.
-            </p>
-          </>
-        )}
-        {localLogout && !status?.loggedIn && (
-          <p className="mt-3 rounded-xl bg-cream p-3 text-xs text-charcoal-light">
-            You have been signed out on this device. Shopify&apos;s unified sign-out did not complete — if you shared a
-            browser, also sign out of your Shopify account.
-          </p>
-        )}
-      </section>
+      <AccountHeader />
 
       <AccountSocialModules />
 
+      <AccountOrdersSummary />
+
+      <AccountLikedScenes scenesByImage={scenesByImage} />
+
       <section className="grid gap-3 sm:grid-cols-3">
         <a
-          href="https://account.makimoohome.com"
+          href={ACCOUNT_PORTAL_URL}
           className="rounded-2xl border border-warm-gray bg-white p-4 transition hover:border-brand/50"
         >
           <p className="text-sm font-semibold text-charcoal">Orders &amp; addresses</p>
           <p className="mt-0.5 text-xs text-charcoal-light">
-            Track orders, buy again, manage addresses and returns in your Shopify portal.
+            Manage addresses, full orders, returns and Buy again in your Shopify portal.
           </p>
         </a>
-        <a href={v2url('/favorites/')} className="rounded-2xl border border-warm-gray bg-white p-4 transition hover:border-brand/50">
-          <p className="text-sm font-semibold text-charcoal">Your favorites</p>
-          <p className="mt-0.5 text-xs text-charcoal-light">Saved on this device. Cloud sync is being rebuilt.</p>
-        </a>
+        <AccountFavoritesCard />
         <a href={v2url('/orders/track/')} className="rounded-2xl border border-warm-gray bg-white p-4 transition hover:border-brand/50">
           <p className="text-sm font-semibold text-charcoal">Track a pre-order</p>
           <p className="mt-0.5 text-xs text-charcoal-light">Follow your order from workshop to door, no sign-in needed.</p>
         </a>
       </section>
 
+      {/* 内容位：登录态无关，纯站内静态入口，身份降级不消失 */}
       <section>
-        <div className="rounded-2xl border border-dashed border-warm-gray bg-cream/60 p-4 opacity-80">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-charcoal">Keep exploring</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <a href={v2url('/best-sellers/')} className="rounded-2xl border border-warm-gray bg-cream/50 p-4 transition hover:border-brand/50">
+            <p className="text-sm font-semibold text-charcoal">Best Sellers</p>
+            <p className="mt-0.5 text-xs text-charcoal-light">Our most-loved pieces, tried and ready to ship.</p>
+          </a>
+          <a href={v2url('/new-arrivals/')} className="rounded-2xl border border-warm-gray bg-cream/50 p-4 transition hover:border-brand/50">
+            <p className="text-sm font-semibold text-charcoal">New Arrivals</p>
+            <p className="mt-0.5 text-xs text-charcoal-light">Fresh from the workshop — see what just landed.</p>
+          </a>
+          <a href={v2url('/inspiration/')} className="rounded-2xl border border-warm-gray bg-cream/50 p-4 transition hover:border-brand/50">
+            <p className="text-sm font-semibold text-charcoal">Inspiration</p>
+            <p className="mt-0.5 text-xs text-charcoal-light">Real rooms, shoppable looks, style ideas.</p>
+          </a>
+        </div>
+      </section>
+
+      {/* 占位入口：绝不接资金权益；诚实"未启用"文案 */}
+      <section className="grid gap-3 sm:grid-cols-2">
+        <a href={v2url('/account/rewards/')} className="rounded-2xl border border-dashed border-warm-gray bg-cream/60 p-4 opacity-80 transition hover:opacity-100">
           <p className="text-sm font-semibold text-charcoal-light">Rewards</p>
           <p className="mt-0.5 text-xs text-charcoal-light">
-            Points, coupons and referrals are being prepared — read-only preview in a later phase.
-            Nothing is issued or redeemed yet.
+            Points and coupons are being prepared — nothing is issued or redeemed yet.
+          </p>
+        </a>
+        <div className="rounded-2xl border border-dashed border-warm-gray bg-cream/60 p-4 opacity-80">
+          <p className="text-sm font-semibold text-charcoal-light">Referral perks &amp; reviews</p>
+          <p className="mt-0.5 text-xs text-charcoal-light">
+            Referral rewards are not enabled yet. Product reviews are moderated separately — community
+            features are coming soon.
           </p>
         </div>
       </section>

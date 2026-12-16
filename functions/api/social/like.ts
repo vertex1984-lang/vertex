@@ -35,6 +35,9 @@
 import { corsJson, corsPreflight, sameOriginGuard } from '../_cors';
 import { requestIp, type SocialEnv } from './_shared';
 import { resolveActorDetailed, type Actor, type ShopifyAuthEnv } from '../shopify-auth/_shopify-auth';
+// CONCERN-M5 集成（2026-12-16）：计数投影与迁移共用同一去重口径（已迁移旧 uid 排除）。
+// 仅计数投影调整——P0 身份/action journal/防重放/本人 liked 语义零改动。
+import { getExcludedLegacyOwners, reconcileLikeCountFor, addLikesIndex, removeLikesIndex, LIKES_INDEX_PREFIX } from '../social/_social-store';
 
 interface Env extends SocialEnv, ShopifyAuthEnv {}
 
@@ -65,17 +68,12 @@ async function writeCount(kv: KVNamespace, imageId: string, n: number): Promise<
   await kv.put(`likecnt:${imageId}`, String(Math.max(0, n)));
 }
 
-/** 计数投影精确重算：list 该图全部买家记录，last-writer-wins 覆盖。 */
+/** 计数投影精确重算（CONCERN-M5 共用口径）：list 该图全部买家记录，owner 前缀切片
+ * 精确比对（绝不 lastIndexOf 解析含 gid 键），已迁移旧 uid 排除（同逻辑买家计 1）；
+ * last-writer-wins 覆盖。 */
 async function reconcileLikeCount(kv: KVNamespace, imageId: string): Promise<number> {
-  let total = 0;
-  let cursor: string | undefined;
-  do {
-    const page = await kv.list({ prefix: `like:${imageId}:`, cursor, limit: 1000 });
-    total += page.keys.length;
-    cursor = page.list_complete ? undefined : page.cursor;
-  } while (cursor);
-  await writeCount(kv, imageId, total);
-  return total;
+  const excluded = await getExcludedLegacyOwners(kv);
+  return reconcileLikeCountFor(kv, imageId, excluded);
 }
 
 function intentKey(imageId: string, uid: string): string {
@@ -91,11 +89,13 @@ async function writeWatermark(kv: KVNamespace, imageId: string, uid: string, ts:
 }
 
 /** 记录迁移驱动投影增减；返回迁移后的最新投影计数。
- *  迁移前重查存在性：并发同动作写者只允许一个计数（修复批 FAIL#2 配套）。 */
+ *  迁移前重查存在性：并发同动作写者只允许一个计数（修复批 FAIL#2 配套）。
+ *  缺口三：写入同时维护买家侧场景索引 likes:{customerId}（提示用途，失败不阻断）。 */
 async function applyLike(kv: KVNamespace, imageId: string, actor: Actor): Promise<number> {
   const key = `like:${imageId}:${actor.id}`;
   if (await kv.get(key)) return readCount(kv, imageId); // 并发写者已落记录：不重复 +1
   await kv.put(key, '1');
+  await addLikesIndex(kv, actor.id, imageId);
   const count = (await readCount(kv, imageId)) + 1;
   await writeCount(kv, imageId, count);
   return count;
@@ -108,14 +108,39 @@ async function applyUnlike(kv: KVNamespace, imageId: string, actor: Actor): Prom
     return Math.max(0, current);
   }
   await kv.delete(key);
+  await removeLikesIndex(kv, actor.id, imageId);
   const count = (await readCount(kv, imageId)) - 1;
   await writeCount(kv, imageId, count);
   return Math.max(0, count);
 }
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
+  // 缺口三（2026-12-16）：?mine=1 → 本人点赞场景列表（仅 verified Shopify 会话）。
+  // 索引 likes:{customerId} 只是提示：逐项回查权威 like: 记录，多余项丢弃。
+  const url = new URL(request.url);
+  if (url.searchParams.get('mine') === '1') {
+    const blocked = sameOriginGuard(request); // 身份端点与写接口同口径（跨源 403）
+    if (blocked) return blocked;
+    if (!env.SOCIAL_KV) return corsJson({ ok: true, configured: false, loggedIn: false });
+    const { actor, degraded } = await resolveActorDetailed(request, env);
+    if (degraded) {
+      return corsJson({ ok: false, error: 'Service temporarily unavailable. Please retry.', retryable: true, loggedIn: false }, { status: 503 });
+    }
+    if (!actor) return corsJson({ ok: true, loggedIn: false });
+    try {
+      const idx = await env.SOCIAL_KV.get<string[]>(`${LIKES_INDEX_PREFIX}${actor.id}`, 'json');
+      const arr = Array.isArray(idx) ? idx : [];
+      const liked: string[] = [];
+      for (const imageId of arr) {
+        if (await env.SOCIAL_KV.get(`like:${imageId}:${actor.id}`)) liked.push(imageId);
+      }
+      return corsJson({ ok: true, loggedIn: true, liked });
+    } catch {
+      return corsJson({ ok: false, error: 'Service temporarily unavailable. Please retry.', retryable: true, loggedIn: true }, { status: 503 });
+    }
+  }
   if (!env.SOCIAL_KV) return corsJson({ ok: true, degraded: true, counts: {}, liked: {} });
-  const ids = (new URL(request.url).searchParams.get('ids') || '')
+  const ids = (url.searchParams.get('ids') || '')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean)
@@ -263,6 +288,7 @@ async function applyAuthenticatedLike(
         // 重放/刷新/callback 重放：只读当前态；done=liked 但记录缺失（曾部分崩溃）→ 修复
         if (prior.result === 'liked' && !(await kv.get(likeKey))) {
           await kv.put(likeKey, '1');
+          await addLikesIndex(kv, actor.id, imageId); // 缺口三：崩溃修复路径同步维护索引
           if (!prior.counted) {
             await writeCount(kv, imageId, (await readCount(kv, imageId)) + 1);
             prior.counted = true;
@@ -288,6 +314,7 @@ async function applyAuthenticatedLike(
       let count = await readCount(kv, imageId);
       if (!(await kv.get(likeKey))) {
         await kv.put(likeKey, '1');
+        await addLikesIndex(kv, actor.id, imageId); // 缺口三：中断续做路径同步维护索引
         if (!prior.counted) {
           count += 1;
           await writeCount(kv, imageId, count);

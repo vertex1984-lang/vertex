@@ -34,13 +34,26 @@ export default function AccountSocialModules() {
 
   useEffect(() => {
     reloadLists();
-    // 修复批 FAIL#5：本地降级登出路径（shopify:false → /account/?logout=local）必须明示
-    if (new URLSearchParams(window.location.search).get('logout') === 'local') {
-      setMessage('You have been signed out on this device. Shopify\u2019s unified sign-out did not complete — if you share this browser, also sign out of your Shopify account.');
-    }
+    // ?logout=local 明示已上移至 AccountHeader（缺口三：account 页拆分服务端/客户端）
     window.addEventListener('makimoo:pending-likes-changed', reloadLists);
     return () => window.removeEventListener('makimoo:pending-likes-changed', reloadLists);
   }, []);
+
+  // P3（2026-12-15）：verified 登录后触发一次旧社交数据迁移（幂等只读复制；
+  // 服务端 migratemap/migrationlog 去重，重复调用零副作用；绝不激活任何权益）
+  useEffect(() => {
+    if (status?.loggedIn !== true) return;
+    const flag = 'makimoo-p3-migrate-done';
+    try {
+      if (sessionStorage.getItem(flag)) return;
+      sessionStorage.setItem(flag, '1');
+    } catch {
+      return; // storage 不可用：跳过本次触发（服务端幂等保证无重复迁移风险）
+    }
+    void fetch('/api/social/migrate', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then((r) => r.json().catch(() => null))
+      .catch(() => null); // 失败静默：下次登录重试；迁移失败不影响账号页可用性
+  }, [status?.loggedIn]);
 
   useEffect(() => {
     reloadLists();

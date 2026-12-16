@@ -1,21 +1,23 @@
 'use client';
 
 import AccountGuard from '@/components/v2/AccountGuard';
+import AccountOrdersSummary from '@/components/v2/AccountOrdersSummary';
 import { v2url } from '@/lib/v2paths';
 
 /**
- * /account/orders（P0 2026-12-15 重写）：订单列表/详情/Buy again 保留在 Shopify
- * 原生账号门户（account.makimoohome.com），不在本站用 Storefront token 复刻。
- * Customer Account API 订单摘要接入属 P1。预售查单（免登录）入口保留。
+ * /account/orders（P1 2026-12-15）：订单摘要 = Customer Account API GraphQL 同源代理
+ * （AccountOrdersSummary，降级诚实）；完整订单/跟踪/Buy again 保留在 Shopify 原生
+ * 账号门户。预售查单（免登录）入口保留。
  */
 export default function AccountOrdersPage() {
   return (
     <AccountGuard>
       <div className="space-y-5">
+        <AccountOrdersSummary />
         <div className="rounded-2xl border border-warm-gray bg-white p-6">
-          <h2 className="text-base font-bold text-charcoal">Your orders</h2>
+          <h2 className="text-base font-bold text-charcoal">Full order history</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-charcoal-light">
-            Order history, tracking, cancellations, returns and Buy again live in your secure
+            Order details, tracking, cancellations, returns and Buy again live in your secure
             Shopify account portal — same sign-in, no extra password.
           </p>
           <a

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import V2CarouselRow from './V2CarouselRow';
 import V2ImageHotspots from './V2ImageHotspots';
 import V2LikeHeart, { toggleLike, useLikeCounts } from './V2LikeHeart';
@@ -41,6 +41,17 @@ export default function V2InspirationRoomRow({
   const merged = { ...hookCounts.counts, ...local.counts };
   const mergedLiked = { ...hookCounts.liked, ...local.liked };
   const [hint, setHint] = useState('');
+
+  // 预防性加固 CONCERN-D（2026-12-16）：bfcache 恢复（pageshow persisted）时本地
+  // liked/counts map 可能属于上一会话身份——立即清空本地覆盖层，回落服务端权威基线
+  // （本人 ❤ 实时口径不受影响；单次清空，无请求循环）。
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setLocal({ counts: {}, liked: {} });
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
 
   async function handleToggle(imageId: string) {
     // P0：先取 verified Shopify 会话。游客 = 本地预点赞（24h TTL），登录后由

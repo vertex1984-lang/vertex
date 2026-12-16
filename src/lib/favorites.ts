@@ -37,27 +37,53 @@ export function pruneFavorites(keep: (id: string) => boolean): string[] {
 }
 
 /* ============================================================================
- * 心愿单云同步（P0 2026-12-15 退役）：旧 /api/wishlist 以「调用方传 customerId +
- * 共享 x-wishlist-token」授权，任何访客可伪造/读写他人 wl:{customerId}，不满足
- * P0 买家身份底线，服务端已整体返回 410。以下为安全 no-op 兼容层：
- * 本地收藏（makimoo-favorites）完全保留；云端 buyer-scoped 心愿单待 P2 评审重建。
+ * 心愿单云同步（P2 2026-12-15 重建，customerId 键化）：
+ * - 旧 /api/wishlist（410）已封死，永不复活；旧 wl:* 数据不迁移（单独评审项）。
+ * - 新端点 /api/social/wishlist：verified Shopify 会话（同源），逐项键
+ *   wishlist:{customerId}:{handle}（并发合并不丢项）。
+ * - 本地 favorites 仍是离线权威；登录后提供幂等合并（本地 → 云端），绝不静默覆盖。
+ * - 游客/降级：保持纯本机（下方各函数按诚实降级返回）。
  * ========================================================================== */
 
-/** @deprecated P0：云端心愿单已退役，永远返回 null（调用方按「云不可达」保持本地） */
-export async function pullFavoritesFromCloud(_customerId: string): Promise<string[] | null> {
-  void _customerId;
-  return null;
+/** 云端心愿单读取（登录态）；游客/故障 → null（调用方保持本地） */
+export async function pullFavoritesFromCloud(): Promise<string[] | null> {
+  try {
+    const r = await fetch('/api/social/wishlist', { credentials: 'same-origin', cache: 'no-store' });
+    if (!r.ok) return null;
+    const j = (await r.json()) as { loggedIn?: boolean; wishlist?: { handles?: string[] } };
+    return j.loggedIn && Array.isArray(j.wishlist?.handles) ? j.wishlist!.handles : null;
+  } catch {
+    return null;
+  }
 }
 
-/** @deprecated P0：不再向任何云端写入心愿单 */
-export async function pushFavoritesToCloud(_customerId: string, _ids: string[]): Promise<boolean> {
-  void _customerId;
-  void _ids;
-  return false;
+/** 幂等合并本地收藏 → 云端（逐项键，部分失败 503+failedHandles 整体重试即收敛）；
+ *  每批最多 1000 项（端点单请求边界），本地超过 1000 项时顺序分批，绝不静默截断；
+ *  全部批次成功后拉回云端全量；任一批失败 → null，已写批次由下次幂等重试收敛。 */
+export async function mergeFavoritesToCloud(localIds: string[]): Promise<string[] | null> {
+  try {
+    for (let i = 0; i < localIds.length; i += 1000) {
+      const r = await fetch('/api/social/wishlist', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ merge: localIds.slice(i, i + 1000) }),
+      });
+      if (!r.ok) return null; // 503（含部分失败）：调用方保持本地，可整体重试（逐项幂等收敛）
+      const j = (await r.json()) as { ok?: boolean; loggedIn?: boolean; truncated?: boolean };
+      if (!(j.ok && j.loggedIn) || j.truncated) return null; // 截断绝非同步成功
+    }
+    return await pullFavoritesFromCloud();
+  } catch {
+    return null;
+  }
 }
 
-/** @deprecated P0：云同步关闭，返回本地列表（不写回、不广播、不联网） */
-export async function syncFavoritesWithCloud(_customerId: string): Promise<string[]> {
-  void _customerId;
-  return getFavorites();
+/** 登录后同步：本地 → 云端幂等合并，再拉云端全量（含其他设备条目，只并集不删除本地） */
+export async function syncFavoritesWithCloud(): Promise<{ cloud: string[]; merged: boolean }> {
+  const local = getFavorites();
+  const result = await mergeFavoritesToCloud(local);
+  if (!result) return { cloud: local, merged: false }; // 降级：保持本地
+  const set = new Set([...local, ...result]);
+  return { cloud: Array.from(set), merged: true };
 }
