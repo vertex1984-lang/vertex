@@ -27,7 +27,7 @@ database_id = "00000000-0000-0000-0000-000000000000"
 kv_namespaces = [
   { binding = "WISHLIST_KV", id = "c79e4614e2464075a1b73a86cd4572bd" },
   { binding = "ORDER_STATUS_KV", id = "94afe8a5106e40fb8e52a5d5ea205962" },
-  { binding = "SOCIAL_KV", id = "7eaab3a877f64d77959188f7f761da07" },
+  { binding = "SOCIAL_KV", id = "500c7f1234b0492d8c725725d07f8143" },
 ]
 d1_databases = [
   { binding = "SOCIAL_D1", database_name = "makimoo-social-preview", database_id = "bd029135-cb7e-4478-a781-32075cd2b150" },
