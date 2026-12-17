@@ -16,7 +16,7 @@ export const onRequestOptions: PagesFunction = async () => corsPreflight();
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (!pointsEnabled(env)) return corsJson({ ok: false, disabled: true, error: 'Points & rewards are currently unavailable' });
-  const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET);
+  const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET, env);
   if (!session) return corsJson({ ok: false, error: 'Sign in required', needLogin: true }, { status: 401 });
   if (!env.SOCIAL_D1) return corsJson({ ok: false, degraded: true, error: 'Points & rewards are temporarily unavailable' });
 
@@ -35,7 +35,16 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!pointsEnabled(env)) return corsJson({ ok: false, disabled: true, error: 'Points & rewards are currently unavailable' });
-  const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET);
+  // 2026-12-17 统一账号合并（lead + 策划窗口拍板）：买家侧积分写入暂停，等店主落地
+  // uid→customerId 映射（店主文档 P2）。verifySessionCookie 垫片返回的 uid 现在是 Shopify
+  // customerId（数字 ID），直接写 D1 会与店主的映射撞车。店主接入映射后删除下面这一行即恢复。
+  // GET 只读不受影响；points-admin / points/earn 走 admin secret，属店主管理操作，不在本门范围。
+  return corsJson(
+    { ok: false, disabled: true, error: 'Points redemption is temporarily unavailable while account migration is in progress.' },
+    { status: 503 },
+  );
+  // eslint-disable-next-line no-unreachable
+  const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET, env);
   if (!session) return corsJson({ ok: false, error: 'Sign in required', needLogin: true }, { status: 401 });
   if (!env.SOCIAL_D1) return corsJson({ ok: false, degraded: true, error: 'Points & rewards are temporarily unavailable' });
 

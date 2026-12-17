@@ -34,7 +34,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const email = String(body?.email || '').trim().toLowerCase();
   if (!uid && email) uid = await emailToUid(email);
   if (!uid) {
-    const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET);
+    const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET, env);
     if (session) uid = session.uid;
   }
   if (!uid) return corsJson({ ok: false, error: 'uid or email required' }, { status: 400 });

@@ -19,6 +19,7 @@ import { trackBeginCheckout, GaItem } from '@/lib/gtag';
 import { trackMetaCheckout } from '@/lib/meta-pixel';
 import { PreorderLineNote } from '@/components/v2/PreorderBox';
 import { validateCheckout } from '@/lib/checkout-guard';
+import { getCheckoutCart } from '@/lib/checkout-identity';
 import { useToast } from '@/components/Toast';
 import PayIcons from '@/components/v2/PayIcons';
 import SignInPrompt from '@/components/v2/SignInPrompt';
@@ -73,7 +74,10 @@ export default function MiniCart() {
     const win = window.open('', '_blank');
     win?.document.write('<p style="font-family:sans-serif;padding:2rem">Redirecting to checkout…</p>');
     // ② 前置校验（getShopifyCart 内建自愈：坏 cartId 自动清理）
-    const guard = await validateCheckout(() => getShopifyCart() as Promise<ShopifyCart | null>);
+    //   P2：登录买家经服务端重设 buyerIdentity 并重取 checkoutUrl（getCheckoutCart 包装，
+    //   游客零额外请求路径不变；降级时保留现有 checkoutUrl 兜底）。重取结果用于实际跳转。
+    const freshCart = await getCheckoutCart(() => getShopifyCart() as Promise<ShopifyCart | null>) as ShopifyCart | null;
+    const guard = await validateCheckout(async () => freshCart);
     if (guard.ok) {
       // ③ GA4：begin_checkout 只在「校验成功、即将跳转」时发（从 onClick 开头搬家到位）
       const items: GaItem[] = shopifyCart.lines.edges.map(({ node: line }) => ({
@@ -85,11 +89,13 @@ export default function MiniCart() {
       trackBeginCheckout(parseFloat(shopifyCart.cost.subtotalAmount.amount) || 0, items);
       // Meta Pixel: InitiateCheckout（与 GA4 同点同源；T2 校验成功分支才到这里）
       trackMetaCheckout(parseFloat(shopifyCart.cost.subtotalAmount.amount) || 0, items);
-      // ④ 占位窗改址（占位窗被拦截器误杀的兜底：退回直接 open）
+      // ④ 占位窗改址（占位窗被拦截器误杀的兜底：退回直接 open）；
+      //   P2：优先使用服务端重取的 checkoutUrl（防陈旧），重取失败回退现有值
+      const targetUrl = freshCart?.checkoutUrl || shopifyCart.checkoutUrl;
       if (win) {
-        win.location.href = shopifyCart.checkoutUrl;
+        win.location.href = targetUrl;
       } else {
-        window.open(shopifyCart.checkoutUrl, '_blank');
+        window.open(targetUrl, '_blank');
       }
       setGuardBusy(false);
       return;

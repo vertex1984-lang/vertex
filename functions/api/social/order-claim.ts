@@ -23,7 +23,7 @@ const GENERIC = 'Order not found — please check the order number and the email
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const kv = env.SOCIAL_KV;
   if (!kv) return corsJson({ ok: false, error: 'Coming soon — this feature is being set up' }, { status: 200 });
-  const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET);
+  const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET, env);
   if (!session) return corsJson({ ok: false, error: 'Sign in required', needLogin: true }, { status: 401 });
 
   const body = (await request.json().catch(() => null)) as { orderTail?: unknown; email?: unknown; code?: unknown } | null;

@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Inspiration 图卡点赞（2026-12-07 完整版定稿：登录才计数）。
- * 未登录点击 → 本地预点（localStorage mk-social-pending-likes，心形即亮 +1 预览）
- * + 行级轻提示「登录后计入」（/account 登录引导）；登录后 replayPendingLikes() 自动补记。
- * 服务端降级（SOCIAL_KV 缺失）时提示「功能配置中」，心形照常渲染不阻塞页面。
+ * Inspiration 图卡点赞（P0 2026-12-15 重写交互口径）。
+ * imageId 口径 = 场景图路径（静态稳定）；登录点赞/取消 = POST /api/social/like
+ * 显式 desired state（liked:boolean，绝不依赖 toggle 重放）；未登录点击 =
+ * savePendingLike 本地预点赞（24h TTL、登录后 source=prelogin 定向重放），
+ * 绝不用 toggle 重放。服务端降级时提示可重试，心形照常渲染不阻塞页面。
  */
 
 const SOCIAL_API = process.env.NEXT_PUBLIC_SOCIAL_API || '/api/social';
@@ -16,10 +17,10 @@ export interface LikeState {
   liked: Record<string, boolean>;
 }
 
-/** 行级批量拉计数（一次 GET 带全部 imageId，避免逐卡请求） */
+/** 行级批量拉计数（一次 GET 逗号分隔全部 imageId，与服务端 ids 解析口径一致） */
 export function useLikeCounts(ids: string[]): LikeState {
   const [state, setState] = useState<LikeState>({ counts: {}, liked: {} });
-  const key = ids.join(','); // 2026-12-10 修复：原 join('|') 与服务端 split(',') 不匹配，批量计数/liked 恒为空（刷新丢点赞态的根因）
+  const key = ids.join(',');
   useEffect(() => {
     if (!key) return;
     let alive = true;
@@ -38,12 +39,13 @@ export function useLikeCounts(ids: string[]): LikeState {
 
 export type LikeToggleResult = { ok: true; liked: boolean; count: number } | { ok: false; error: string; needLogin?: boolean };
 
-export async function toggleLike(imageId: string): Promise<LikeToggleResult> {
+/** 登录态直达：显式传 desired liked（省略时服务端保留 toggle，仅供旧调用方兼容） */
+export async function toggleLike(imageId: string, liked?: boolean): Promise<LikeToggleResult> {
   try {
     const res = await fetch(`${SOCIAL_API}/like`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ imageId }),
+      body: JSON.stringify({ imageId, ...(typeof liked === 'boolean' ? { liked } : {}) }),
     });
     const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; liked?: boolean; count?: number; needLogin?: boolean };
     if (!res.ok || json.ok !== true) {
@@ -55,31 +57,28 @@ export async function toggleLike(imageId: string): Promise<LikeToggleResult> {
   }
 }
 
-/** 图卡右下角心形（纯展示，点击回调由父行统一处理提示/状态）；pos 可覆盖定位（三期：场景详情页大图用 top-3 right-3） */
+/** 图卡右下角心形（纯展示，点击回调由父行统一处理提示/状态） */
 export default function V2LikeHeart({
   imageId,
   count,
   liked,
   onToggle,
-  pos = 'bottom-3 right-3',
 }: {
   imageId: string;
   count: number;
   liked: boolean;
   onToggle: (imageId: string) => void;
-  /** 定位类（Tailwind），默认卡片右下角 */
-  pos?: string;
 }) {
   return (
     <button
       type="button"
-      aria-label={liked ? 'Unlike this scene' : 'Like this scene'}
+      aria-label={liked ? '取消点赞' : '点赞'}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         onToggle(imageId);
       }}
-      className={`absolute ${pos} z-20 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur transition ${
+      className={`absolute bottom-3 right-3 z-20 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur transition ${
         liked
           ? 'border-brand bg-white text-brand'
           : 'border-white bg-white/95 text-charcoal hover:border-brand/60 hover:text-brand'

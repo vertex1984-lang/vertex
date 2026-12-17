@@ -1,20 +1,21 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { getCustomerToken } from '@/lib/customer';
-import { resolveUrl } from '@/lib/paths';
 
 /**
  * 写评价弹层（2026-10-10 用户定；2026-11-12 批次 3 评价闭环接入真实提交）：
  * 星级（必填）+ 标题（可选）+ 内容（必填）+ 昵称（可选，缺省 Anonymous）。
- * 提交 = POST 主站 /api/reviews → D1 pending；VPS Admin 审核并发布后上墙。
+ * 提交 = POST makimoo-admin /api/reviews（x-review-token 共享密钥，同 wishlist 模式）→
+ * 状态 pending → admin /reviews 审核通过并发布后上墙；成功帧提示
  * "Thanks — your review will appear after moderation."
  * 晒图（5.2 占位）：上传按钮位 disabled + "Coming soon"（真实上传等对象存储/返券闸门 A）。
  * 形态：桌面居中弹层 / 移动端底部抽屉；ESC + 遮罩点击关闭，关闭即重置。
  */
 
-const REVIEW_API = '/api/reviews';
+/** 与 makimoo-admin REVIEW_TOKEN 同值（演示版写死；正式版换环境变量并评审鉴权方案） */
+const REVIEW_API = process.env.NEXT_PUBLIC_REVIEWS_API || 'http://localhost:4200/api/reviews';
+const REVIEW_TOKEN = process.env.NEXT_PUBLIC_REVIEW_TOKEN || 'makimoo-review-demo-token';
 
 interface ReviewFormModalProps {
   open: boolean;
@@ -78,15 +79,8 @@ export default function ReviewFormModal({ open, onClose, productTitle, handle }:
   const [busy, setBusy] = useState(false);
   const [submitErr, setSubmitErr] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  // 有会话时仅携带 Shopify token，由 Functions 核验并读取账号身份。
-  const [hasSession, setHasSession] = useState(false);
-  const requestIdRef = useRef('');
-
-  useEffect(() => {
-    if (!open) return;
-    requestIdRef.current = crypto.randomUUID();
-    setHasSession(Boolean(getCustomerToken()));
-  }, [open]);
+  // P0：评价保持匿名 pending 流程；旧「登录邮箱随评价提交送券」耦合已移除
+  // （邮箱不再是买家身份依据，奖励发放在 P1 前一律不启用）。
 
   // ESC 关闭 + 背景滚动锁（QuickViewModal 同款）
   useEffect(() => {
@@ -136,10 +130,7 @@ export default function ReviewFormModal({ open, onClose, productTitle, handle }:
     try {
       const res = await fetch(REVIEW_API, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(getCustomerToken() ? { Authorization: `Bearer ${getCustomerToken()!.accessToken}` } : {}),
-        },
+        headers: { 'Content-Type': 'application/json', 'x-review-token': REVIEW_TOKEN },
         body: JSON.stringify({
           handle: resolvedHandle,
           productTitle: productTitle || undefined,
@@ -147,7 +138,6 @@ export default function ReviewFormModal({ open, onClose, productTitle, handle }:
           title: title.trim() || undefined,
           text: content.trim(),
           author: author.trim() || undefined,
-          requestId: requestIdRef.current,
         }),
       });
       if (!res.ok) {
@@ -189,11 +179,6 @@ export default function ReviewFormModal({ open, onClose, productTitle, handle }:
             </div>
             <p className="text-base font-bold text-charcoal">Thanks — your review will appear after moderation.</p>
             <p className="mt-2 text-xs text-charcoal-light">You can close this window now.</p>
-            {hasSession && (
-              <p className="mt-3 text-xs font-semibold text-brand">
-                Signed in — this review is linked to your account.
-              </p>
-            )}
           </div>
         ) : (
           <>
@@ -202,18 +187,6 @@ export default function ReviewFormModal({ open, onClose, productTitle, handle }:
               <h3 className="text-lg font-extrabold tracking-tight text-charcoal mt-1">
                 {productTitle ? `Review: ${productTitle}` : 'Write a Review'}
               </h3>
-              {/* 登录入口仅用于关联账号；匿名评价流程不变 */}
-              {!hasSession && (
-                <p className="mt-1 text-xs text-charcoal-light">
-                  <a
-                    href={resolveUrl(`/login/?redirect=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname + window.location.search : '')}`)}
-                    className="font-semibold text-brand hover:underline underline-offset-2"
-                  >
-                    Sign in
-                  </a>{' '}
-                  before reviewing to link it to your account.
-                </p>
-              )}
             </div>
 
             <div className="px-6 pb-6 pt-2 space-y-5">

@@ -41,7 +41,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   let uid = String(body?.uid || '');
   if (!uid && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(uidOrEmail)) uid = await emailToUid(uidOrEmail);
   if (!uid) {
-    const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET);
+    const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET, env);
     if (session) uid = session.uid;
   }
   const delta = Math.floor(Number(body?.delta || 0));

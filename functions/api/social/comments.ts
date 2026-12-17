@@ -95,7 +95,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (text.length > MAX_LEN) return corsJson({ ok: false, error: 'Reviews are limited to 500 characters' }, { status: 400 });
   if (!env.SOCIAL_KV) return corsJson({ ok: false, error: 'Coming soon — this feature is being set up' }, { status: 200 });
 
-  const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET);
+  const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET, env);
   if (!session) {
     return corsJson({ ok: false, error: 'Sign in to post a review', needLogin: true }, { status: 401 });
   }

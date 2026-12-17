@@ -18,7 +18,7 @@ function validEmail(e: string): boolean {
 }
 
 async function sessionUid(request: Request, env: Env): Promise<string | null> {
-  const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET);
+  const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET, env);
   return session?.uid ?? null;
 }
 

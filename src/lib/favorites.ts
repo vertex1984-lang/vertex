@@ -1,5 +1,3 @@
-import { getCustomerToken } from './customer';
-
 const FAVORITES_KEY = 'makimoo-favorites';
 const WISHLIST_API = '/api/wishlist';
 
@@ -39,20 +37,15 @@ export interface CloudWishlist {
   synced: boolean;
 }
 
-function authorizationHeader(): Record<string, string> {
-  const token = getCustomerToken();
-  return token ? { Authorization: `Bearer ${token.accessToken}` } : {};
-}
-
 export async function pullFavoritesFromCloud(): Promise<CloudWishlist | null> {
-  if (!getCustomerToken()) return null;
   try {
+    // 鉴权走 cookie 会话（HttpOnly，token 只在服务端 KV），浏览器不接触 token；
+    // 401（未登录/会话失效）= 诚实降级：返回 null，前端保持本地心愿单。
     const response = await fetch(WISHLIST_API, {
       cache: 'no-store',
       credentials: 'same-origin',
-      headers: authorizationHeader(),
     });
-    if (!response.ok) return null;
+    if (response.status === 401 || !response.ok) return null;
     const body = await response.json() as { handles?: string[]; shareId?: string };
     return {
       handles: Array.isArray(body.handles) ? body.handles : [],
@@ -76,15 +69,15 @@ export async function pullSharedFavorites(share: string): Promise<string[] | nul
 }
 
 export async function pushFavoritesToCloud(ids: string[]): Promise<{ ok: boolean; shareId?: string }> {
-  if (!getCustomerToken()) return { ok: false };
   try {
+    // 鉴权走 cookie 会话；401（未登录/会话失效）= 诚实失败，不静默假装成功
     const response = await fetch(WISHLIST_API, {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', ...authorizationHeader() },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ handles: ids }),
     });
-    if (!response.ok) return { ok: false };
+    if (response.status === 401 || !response.ok) return { ok: false };
     const body = await response.json() as { ok?: boolean; shareId?: string };
     return { ok: body.ok === true, shareId: body.shareId };
   } catch {

@@ -5,52 +5,49 @@ import ProductCard from '@/components/ProductCard';
 import { v2url } from '@/lib/v2paths';
 import { pruneFavorites, syncFavoritesWithCloud } from '@/lib/favorites';
 import { PRODUCTS_DATA, enrichProductsWithShopifyData, MakimooProduct } from '@/data/products';
-import { useCustomer } from '@/lib/use-customer';
-import AccountGuard from '@/components/v2/AccountGuard';
+import { useShopifyStatus } from '@/lib/use-shopify-status';
 
 /**
- * /account/wishlist：登录态心愿单 = 本地 localStorage 与主站 D1
- * /api/wishlist（Shopify 会话鉴权）「拉取合并 → 本地 → 覆盖回写」后的并集视图。
+ * /account/wishlist：心愿单 = 本地 localStorage 与主站 D1
+ * /api/wishlist（cookie 会话鉴权，浏览器不接触 token）「拉取合并 → 本地 → 覆盖回写」后的并集视图。
  * 渲染口径与游客 /favorites/ 页一致（ProductCard 网格，爱心移除后回写 D1）。
- * 守卫 2026-12-08 从 account/layout 下沉：本子页需 Shopify 顾客态，游客 → /login。
+ * 登录态判定 2026-12-17 改用 useShopifyStatus()（统一账号 cookie 会话）：
+ * 登录才触发云端同步；游客只显示本机心愿单 + 登录提示，绝不触发上云请求。
  */
 export default function AccountWishlistPage() {
-  return (
-    <AccountGuard>
-      <AccountWishlistInner />
-    </AccountGuard>
-  );
-}
-
-function AccountWishlistInner() {
-  const { profile, loading } = useCustomer();
+  const { status, loading } = useShopifyStatus();
+  const loggedIn = status?.loggedIn === true;
   const [products, setProducts] = useState<MakimooProduct[] | null>(null);
   const [syncMsg, setSyncMsg] = useState('');
   const [shareId, setShareId] = useState('');
 
   useEffect(() => {
-    if (loading || !profile) return;
+    if (loading) return;
     let cancelled = false;
     const run = async () => {
-      // 云合并（本地为主，云端并入；失败保持本地）
-      const synced = await syncFavoritesWithCloud();
-      if (cancelled) return;
-      setShareId(synced.shareId || '');
-      const enriched = enrichProductsWithShopifyData(PRODUCTS_DATA);
-      const inCatalog = new Set(enriched.map((p) => p.id));
-      const kept = pruneFavorites((id) => inCatalog.has(id)).slice().reverse();
-      setProducts(kept.map((id) => enriched.find((p) => p.id === id)).filter((p): p is MakimooProduct => Boolean(p)));
-      setSyncMsg(synced.synced ? 'Synced to your account.' : 'Saved on this device. Cloud sync is temporarily unavailable.');
+      if (loggedIn) {
+        // 云合并（本地为主，云端并入；失败保持本地）——仅登录态执行
+        const synced = await syncFavoritesWithCloud();
+        if (cancelled) return;
+        setShareId(synced.shareId || '');
+        setSyncMsg(
+          synced.synced
+            ? 'Synced to your account.'
+            : 'Saved on this device. Cloud sync is temporarily unavailable.'
+        );
+      } else {
+        // 游客：本机心愿单 + 诚实提示，绝不请求云端
+        setShareId('');
+        setSyncMsg('Saved on this device. Sign in to sync your wishlist to your account.');
+      }
+      renderLocal();
     };
     run();
     const refresh = () => {
       if (cancelled) return;
-      const enriched = enrichProductsWithShopifyData(PRODUCTS_DATA);
-      const inCatalog = new Set(enriched.map((p) => p.id));
-      const kept = pruneFavorites((id) => inCatalog.has(id)).slice().reverse();
-      setProducts(kept.map((id) => enriched.find((p) => p.id === id)).filter((p): p is MakimooProduct => Boolean(p)));
-      // 本地变化（爱心移除）→ 推云端
-      void pushQuiet(kept);
+      renderLocal();
+      // 本地变化（爱心移除）→ 登录态才推云端
+      if (loggedIn) void pushQuiet();
     };
     window.addEventListener('makimoo:favorites-updated', refresh);
     window.addEventListener('storage', refresh);
@@ -60,24 +57,25 @@ function AccountWishlistInner() {
       window.removeEventListener('storage', refresh);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, profile?.id]);
+  }, [loading, loggedIn]);
 
-  if (loading || !profile) {
-    return (
-      <div className="animate-pulse space-y-4">
-        <div className="h-6 bg-warm-gray rounded w-1/3" />
-        <div className="h-40 bg-warm-gray rounded-2xl" />
-      </div>
-    );
+  function renderLocal() {
+    const enriched = enrichProductsWithShopifyData(PRODUCTS_DATA);
+    const inCatalog = new Set(enriched.map((p) => p.id));
+    const kept = pruneFavorites((id) => inCatalog.has(id)).slice().reverse();
+    setProducts(kept.map((id) => enriched.find((p) => p.id === id)).filter((p): p is MakimooProduct => Boolean(p)));
   }
 
   const count = products?.length ?? 0;
 
   /** 复制随机 shareId 的公开只读链接；旧 customerId 链接由接口兼容 */
   async function copyShareLink() {
-    if (!profile) return;
     if (!shareId) {
-      setSyncMsg('Cloud sync is unavailable. Your list is saved on this device; please try sharing again later.');
+      setSyncMsg(
+        loggedIn
+          ? 'Cloud sync is unavailable. Your list is saved on this device; please try sharing again later.'
+          : 'Sign in to sync your wishlist to your account before sharing it.'
+      );
       return;
     }
     const link = `${window.location.origin}${v2url('/wishlist/')}?w=${encodeURIComponent(shareId)}`;
@@ -90,9 +88,10 @@ function AccountWishlistInner() {
     }
   }
 
-  async function pushQuiet(ids: string[]) {
+  async function pushQuiet() {
     const { pushFavoritesToCloud } = await import('@/lib/favorites');
-    const saved = await pushFavoritesToCloud(ids.slice().reverse());
+    const { getFavorites } = await import('@/lib/favorites');
+    const saved = await pushFavoritesToCloud(getFavorites().slice().reverse());
     if (saved.shareId) setShareId(saved.shareId);
     if (!saved.ok) setSyncMsg('Saved on this device. Cloud sync is temporarily unavailable.');
   }
@@ -114,7 +113,11 @@ function AccountWishlistInner() {
       {products === null ? null : products.length === 0 ? (
         <div className="rounded-2xl border border-warm-gray bg-white p-8 text-center">
           <h3 className="text-lg font-bold text-charcoal mb-2">Your wishlist is empty</h3>
-          <p className="text-xs text-charcoal-light mb-5">Tap the heart on any product to save it here — synced to your account.</p>
+          <p className="text-xs text-charcoal-light mb-5">
+            {loggedIn
+              ? 'Tap the heart on any product to save it here — synced to your account.'
+              : 'Tap the heart on any product to save it here. Sign in to sync it to your account.'}
+          </p>
           <a href={v2url('/categories/')} className="inline-block px-7 py-2.5 rounded-full border-2 border-brand text-brand text-xs font-semibold uppercase tracking-wide transition hover:bg-brand hover:text-cream">
             Discover products
           </a>

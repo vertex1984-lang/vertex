@@ -16,7 +16,7 @@ import {
   type TrackedOrder,
 } from '@/lib/track';
 import { trackPreorderTimelineView } from '@/lib/gtag';
-import { getCustomerToken } from '@/lib/customer';
+import { hasShopifySessionHint } from '@/lib/shopify-auth';
 import { resolveUrl } from '@/lib/paths';
 
 type Phase = 'idle' | 'checking' | 'hit' | 'miss';
@@ -73,7 +73,7 @@ export default function OrdersTrackClient() {
       if (hit) {
         setOrder(hit);
         setPhase('hit');
-        setNudge(!getCustomerToken()); // 游客才展示建号引导（已登录零打扰）
+        setNudge(!hasShopifySessionHint()); // 游客才展示建号引导（仅展示判定，非鉴权）
         trackPreorderTimelineView({ result: 'hit', milestone_count: hit.milestones.filter((m) => m.at).length });
       } else {
         setOrder(null);

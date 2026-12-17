@@ -152,7 +152,7 @@ async function fetchOrdersByEmails(env: Env, emails: string[]): Promise<{ orders
 }
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
-  const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET);
+  const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET, env);
   if (!session) return corsJson({ ok: false, error: 'Sign in required', needLogin: true }, { status: 401 });
 
   const url = new URL(request.url);

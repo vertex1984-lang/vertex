@@ -1,6 +1,23 @@
-import { getCustomerToken } from './customer';
+/* ============================================================================
+ * 游客心愿单捕获触发（批次 5 心愿单选品，2026-11-17 设计书任务 4）：
+ * 未登录用户新增收藏时，弹捕获面板（WishlistCaptureModal 监听本 lib 派发的事件）——
+ * A 路引导注册（本地收藏注册后自动上云，syncFavoritesWithCloud 现成），
+ * B 路留 email + 营销许可 → admin /api/wishlist-capture 台账（选品数据闭环）。
+ *
+ * 触发三条件（设计书硬约束，同时满足）：新增收藏（调用方保证）∧ 未登录 ∧ 冷却期外。
+ * 冷却：localStorage mk-wl-capture-cooldown 记到期时间戳，30 天内不再弹——
+ * 收藏功能本身不受影响（只是不弹面板）。诚实原则：面板文案不承诺上架日期。
+ *
+ * 鉴权：**复用 x-wishlist-token**（不新增令牌——CORS 铁律三次踩坑的教训，
+ * cors.ts Allow-Headers 已含，零回归风险）。演示版直连 :4200，正式版 env 可配。
+ * ========================================================================== */
 
-const CAPTURE_API = '/api/wishlist-capture';
+import { hasShopifySessionHint } from './shopify-auth';
+
+const CAPTURE_API =
+  process.env.NEXT_PUBLIC_WISHLIST_CAPTURE_API || 'http://localhost:4200/api/wishlist-capture';
+/** 与 vertex favorites.ts / makimoo-admin WISHLIST_TOKEN 同值（演示版写死；正式版换环境变量） */
+const WISHLIST_TOKEN = process.env.NEXT_PUBLIC_WISHLIST_TOKEN || 'makimoo-wishlist-demo-token';
 
 const COOLDOWN_KEY = 'mk-wl-capture-cooldown';
 const COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000; // 30 天
@@ -38,12 +55,12 @@ export function setCaptureCooldown(): void {
  */
 export function maybeTriggerCapture(info: CaptureProductInfo): void {
   if (typeof window === 'undefined') return;
-  if (getCustomerToken() !== null) return; // 登录态：收藏直接走云同步，不打扰
+  if (hasShopifySessionHint()) return; // 有 Shopify 会话迹象：不打扰（仅展示判定，非鉴权）
   if (isCaptureCoolingDown()) return; // 冷却：只收藏，不弹面板
   window.dispatchEvent(new CustomEvent(WISHLIST_CAPTURE_EVENT, { detail: info }));
 }
 
-/** B 路提交：email + 营销许可写入主站 D1；失败由调用方保留输入并提示重试 */
+/** B 路提交：email + 营销许可落 admin 台账。失败返回 ok:false（调用方展示错误，不伪装成功） */
 export async function submitCapture(
   productId: string,
   email: string,
@@ -52,8 +69,8 @@ export async function submitCapture(
   try {
     const r = await fetch(CAPTURE_API, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ productId, email: email.trim(), marketingConsent, requestId: crypto.randomUUID() }),
+      headers: { 'Content-Type': 'application/json', 'x-wishlist-token': WISHLIST_TOKEN },
+      body: JSON.stringify({ productId, email: email.trim(), marketingConsent }),
     });
     if (!r.ok) return { ok: false };
     const j = (await r.json()) as { ok?: boolean; duplicate?: boolean };

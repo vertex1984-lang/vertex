@@ -12,7 +12,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const kv = env.SOCIAL_KV;
   if (!kv) return corsJson({ ok: false, error: 'Coming soon — this feature is being set up' }, { status: 200 });
   const uid = await (async () => {
-    const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET);
+    const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET, env);
     return session?.uid ?? null;
   })();
   if (!uid) return corsJson({ ok: false, error: 'Sign in required', needLogin: true }, { status: 401 });

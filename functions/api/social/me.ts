@@ -1,17 +1,23 @@
 /**
- * GET /api/social/me —— 当前轻账号会话（第二期轻账号）。
- * 返回 { loggedIn, uid?, email? }；未登录也返回 200（前端静默判断，避免控制台噪音）。
- * SOCIAL_JWT_SECRET 留空 = 会话体系降级，恒 loggedIn:false。
+ * GET /api/social/me —— 社交身份（P0：仅 verified Shopify customerId）。
+ * 未登录：loggedIn:false；发现旧 mk_session cookie 即清除（旧 JWT 不再鉴权）。
+ * 登录：返回 customerId/email/provider=shopify（token 永不下发）。
  */
 import { corsJson, corsPreflight } from '../_cors';
-import { verifySessionCookie, type SocialEnv } from './_shared';
+import { clearSessionCookieHeader, hasLegacySessionCookie, type SocialEnv } from './_shared';
+import { resolveActor, type ShopifyAuthEnv } from '../shopify-auth/_shopify-auth';
 
-interface Env extends SocialEnv {}
+interface Env extends SocialEnv, ShopifyAuthEnv {}
 
-export const onRequestOptions: PagesFunction = async () => corsPreflight();
+export const onRequestOptions: PagesFunction<Env> = () => corsPreflight();
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
-  const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET);
-  if (!session) return corsJson({ ok: true, loggedIn: false });
-  return corsJson({ ok: true, loggedIn: true, uid: session.uid, email: session.email });
+  const actor = await resolveActor(request, env);
+  if (actor) {
+    return corsJson({ loggedIn: true, provider: 'shopify', customerId: actor.customerId, email: actor.email });
+  }
+  return corsJson(
+    { loggedIn: false },
+    hasLegacySessionCookie(request) ? { headers: { 'Set-Cookie': clearSessionCookieHeader() } } : undefined
+  );
 };
