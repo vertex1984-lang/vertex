@@ -263,6 +263,7 @@ async function testCallback() {
   ok(SID_RE.test(sid || ''), 'SID 为 43 位不透明值（非 JWT）');
   const sess = await kv.get(`shsess:${sid}`, 'json');
   ok(!!sess && sess.customerId === CID_A && sess.accessToken === 'at-1' && !!sess.idToken, '会话含 verified customerId + 服务端 token/idToken');
+  ok(mock.graphqlCalls.at(-1)?.headers?.Authorization === 'at-1', 'Customer Account API Authorization 使用原始 accessToken（无 Bearer 前缀）');
   ok(cookies.some((c) => c.includes('mk_shopify_session=') && c.includes('HttpOnly') && c.includes('Secure') && c.includes('SameSite=Lax')), '会话 cookie HttpOnly/Secure/SameSite=Lax');
   ok(await kv.get(`oauth:hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh`) === null, 'state 已消费（一次性）');
   const authmap = await kv.get(`authmap:${CID_A}`, 'json');

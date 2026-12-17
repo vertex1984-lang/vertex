@@ -452,7 +452,7 @@ export interface ShopifyCustomer {
 export async function fetchShopifyCustomer(graphqlApi: string, accessToken: string): Promise<ShopifyCustomer> {
   const res = await fetch(graphqlApi, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}`, 'User-Agent': OUTBOUND_UA },
+    headers: { 'Content-Type': 'application/json', Authorization: accessToken, 'User-Agent': OUTBOUND_UA },
     body: JSON.stringify({
       query: 'query { customer { id displayName firstName lastName emailAddress { emailAddress } } }',
     }),

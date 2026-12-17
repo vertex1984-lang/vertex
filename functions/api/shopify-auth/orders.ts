@@ -67,7 +67,7 @@ export async function fetchOrderSummaries(
 ): Promise<OrderSummary[]> {
   const res = await fetch(graphqlApi, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}`, 'User-Agent': OUTBOUND_UA },
+    headers: { 'Content-Type': 'application/json', Authorization: accessToken, 'User-Agent': OUTBOUND_UA },
     body: JSON.stringify({ query: ORDERS_QUERY, variables: { first } }),
   });
   let data = (await res.json().catch(() => null)) as any;
@@ -78,7 +78,7 @@ export async function fetchOrderSummaries(
   if (!res.ok || errMsgs.some((m) => m.includes('statusPageUrl'))) {
     const res2 = await fetch(graphqlApi, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}`, 'User-Agent': OUTBOUND_UA },
+      headers: { 'Content-Type': 'application/json', Authorization: accessToken, 'User-Agent': OUTBOUND_UA },
       body: JSON.stringify({ query: ORDERS_QUERY_NO_STATUS, variables: { first } }),
     });
     data = (await res2.json().catch(() => null)) as any;

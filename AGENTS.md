@@ -391,4 +391,6 @@ Next.js 14 静态导出站点（`output: export` → `out/`）。数据源三方
 
 - 2026-12-17（OAuth 回调安全诊断）：Preview 真实登录返回 `auth=failed`，Wrangler tail 多次连接超时，因此在 callback 的失败跳转中追加静态 `reason=discovery|token|id-token|customer|session`，不包含授权码、Token 或买家信息；原 `auth=failed` 口径保持不变，nonce 失败断言已覆盖 `reason=id-token`。统一账号 263 组测试及 TypeScript 通过。
 
+- 2026-12-17（Customer Account API Authorization 修正）：真实回调定位到 `reason=customer`，对照此前实测成功的 `headless-store-ins-customer-auth-test`，Customer Account API 的 `Authorization` 必须直接传原始 accessToken，协作者实现误加 `Bearer` 前缀。修正 `fetchShopifyCustomer` 1 处及订单查询 2 处，新增请求头防回归断言；统一账号 264 组测试及 TypeScript 通过。
+
 - 2026-12-17（旧买家迁移身份映射与对账完成）：`scripts/migrate-buyer-api-to-d1.mjs` 新增 `--identity-map`，只把映射文件确认的 16 位旧 uid 合并到 Shopify Customer GID；既有 GID/数字 ID 和其他 customerId 原样保留，未映射旧 uid 默认阻止 apply，仅在显式 `--skip-unmapped-uids` 时跳过。dry-run 输出身份分类、合并、去重和跳过数量；apply 合并自然键重复记录，并通过 `GET /api/admin/buyer-migration` 读取写入前后 counts，核对 expected/received/delta/after。新增 `scripts/buyer-migration-tool-test.mjs` 5 组端到端测试全部通过，原有买家 API 17 组回归全部通过；TypeScript 和生产构建通过，临时测试数据已清理。本次代码改动尚未提交或部署。
