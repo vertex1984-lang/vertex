@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { shopifyLogout } from '@/lib/shopify-auth';
 import { v2url } from '@/lib/v2paths';
 
 /**
  * 账户子导航（P0 2026-12-15 重写）：Overview / Orders / Rewards / Addresses / Profile /
- * Wishlist + Sign out。仅在 AccountGuard 放行（Shopify 已登录）后渲染。
+ * Wishlist + Sign out。移动端激活标签自动居中，右侧仍有内容时显示滑动提示。
  * Sign out = POST /api/shopify-auth/logout（同源校验）→ 返回 logoutUrl 跳转
  * （Shopify 统一登出；降级时本地登出落 /account/?logout=local）。
  */
@@ -23,8 +23,28 @@ const ITEMS = [
 
 export default function AccountNav() {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState('');
+  const [showMore, setShowMore] = useState(false);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const update = () => setShowMore(nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 8);
+    const frame = requestAnimationFrame(() => {
+      nav.querySelector<HTMLElement>('[data-active="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+      update();
+    });
+    nav.addEventListener('scroll', update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(nav);
+    return () => {
+      cancelAnimationFrame(frame);
+      nav.removeEventListener('scroll', update);
+      observer.disconnect();
+    };
+  }, [pathname]);
 
   async function signOut() {
     if (signingOut) return;
@@ -41,14 +61,15 @@ export default function AccountNav() {
   }
 
   return (
-    <div className="border-b border-warm-gray">
-      <nav className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Account">
+    <div className="relative border-b border-warm-gray">
+      <nav ref={navRef} className="flex items-center gap-1 overflow-x-auto pr-10 lg:pr-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0" aria-label="Account">
         {ITEMS.map((item) => {
           const active = pathname === item.href || (item.href !== '/account/' && pathname.startsWith(item.href));
           return (
             <Link
               key={item.href}
               href={v2url(item.href)}
+              data-active={active}
               className={`relative whitespace-nowrap px-3.5 py-3 text-sm font-medium transition-colors ${
                 active ? 'text-brand' : 'text-charcoal-light hover:text-charcoal'
               }`}
@@ -66,6 +87,16 @@ export default function AccountNav() {
           {signingOut ? 'Signing out…' : 'Sign out'}
         </button>
       </nav>
+      {showMore && (
+        <button
+          type="button"
+          aria-label="Scroll account tabs right"
+          onClick={() => navRef.current?.scrollBy({ left: (navRef.current.clientWidth || 300) * 0.75, behavior: 'smooth' })}
+          className="absolute inset-y-0 right-0 z-10 flex w-16 items-center justify-end bg-gradient-to-l from-off-white via-off-white/95 to-transparent pr-1 text-2xl text-brand lg:hidden"
+        >
+          <span aria-hidden="true">›</span>
+        </button>
+      )}
       {error && <p className="pb-2 text-xs text-red-600">{error}</p>}
     </div>
   );

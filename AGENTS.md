@@ -393,6 +393,8 @@ Next.js 14 静态导出站点（`output: export` → `out/`）。数据源三方
 
 - 2026-12-17（Customer Account API Authorization 修正）：真实回调定位到 `reason=customer`，对照此前实测成功的 `headless-store-ins-customer-auth-test`，Customer Account API 的 `Authorization` 必须直接传原始 accessToken，协作者实现误加 `Bearer` 前缀。修正 `fetchShopifyCustomer` 1 处及订单查询 2 处，新增请求头防回归断言；统一账号 264 组测试及 TypeScript 通过。修复提交 `af3ebae` 已部署；真实第一买家登录、订单查询和云端心愿通过，第二买家订单与 D1 心愿记录隔离（删除后两账号分别为 3/1 件）通过，Sign out 后 `loggedIn:false` 且 Preview KV 无活动会话。
 
+- 2026-12-17（移动端账号标签滑动可用性，用户反馈）：`AccountNav` 激活标签自动 `scrollIntoView` 居中，右侧仍有内容时显示渐隐箭头，点击可滑动；所有标签 `shrink-0` 保持自然宽度，避免 flex 压缩导致无法形成滚动区。统一账号 265 组测试、TypeScript 和生产构建通过；375px 截图已确认 Wishlist 自动定位，初始页右侧提示待用户移动端复验。
+
 - 2026-12-17（`/favorites` 重复入口移除，用户定）：删除 `src/app/(v2)/favorites/` 与仅供该页使用的 `WishlistGrid.tsx`，个人心愿统一 `/account/wishlist/`；`WishlistCaptureModal` 链接与相关注释同步更新，`src/lib/favorites.ts`、D1 API 和公开分享页 `/wishlist/` 保留。测试静态守卫改为断言旧路由和组件不存在；统一账号 264 组测试、TypeScript 和生产构建通过，旧 `out/favorites` 已清理。
 
 - 2026-12-17（旧买家迁移身份映射与对账完成）：`scripts/migrate-buyer-api-to-d1.mjs` 新增 `--identity-map`，只把映射文件确认的 16 位旧 uid 合并到 Shopify Customer GID；既有 GID/数字 ID 和其他 customerId 原样保留，未映射旧 uid 默认阻止 apply，仅在显式 `--skip-unmapped-uids` 时跳过。dry-run 输出身份分类、合并、去重和跳过数量；apply 合并自然键重复记录，并通过 `GET /api/admin/buyer-migration` 读取写入前后 counts，核对 expected/received/delta/after。新增 `scripts/buyer-migration-tool-test.mjs` 5 组端到端测试全部通过，原有买家 API 17 组回归全部通过；TypeScript 和生产构建通过，临时测试数据已清理。本次代码改动尚未提交或部署。
