@@ -14,8 +14,11 @@
  *   Shopify 可能以 userErrors 拒绝。本端点诚实透出 userErrors
  *   （buyerIdentityApplied:false），前端照常以重取的 checkoutUrl 游客结账兜底；
  *   差异的最终实测属 H 阶段（真实凭证）。
- * - Storefront endpoint = `https://{SHOPIFY_SHOP_DOMAIN}/api/{version}/graphql.json`：
- *   shop 来自 env（非硬编码）；版本 env `SHOPIFY_API_VERSION` 可覆盖
+ * - Storefront endpoint = `https://{shop}/api/{version}/graphql.json`：
+ *   shop 优先取 `SHOPIFY_SHOP_DOMAIN`，未配置时复用现有
+ *   `NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN`；Storefront token 同样兼容服务端与现有
+ *   `NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN` 两种 env 名。
+ *   版本 env `SHOPIFY_API_VERSION` 可覆盖
  *   （默认 2025-07，Cart buyerIdentity 字段完整；2026-12-17 与店主统一为同一 env，
  *   店主不要重复配置）。
  * - 游客/降级：200 + loggedIn:false / degraded，绝不 500、绝不死循环；游客结账完整保留。
@@ -25,10 +28,20 @@ import { OUTBOUND_UA, readShopifySessionDetailed, type ShopifyAuthEnv } from './
 
 interface Env extends ShopifyAuthEnv {
   SHOPIFY_STOREFRONT_ACCESS_TOKEN?: string; // Storefront public token（服务端持有）
+  NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN?: string;
+  NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN?: string;
   SHOPIFY_API_VERSION?: string; // 与店主共用同一 env 名（2026-12-17 统一）
 }
 
 const DEFAULT_STOREFRONT_VERSION = '2025-07';
+
+function shopDomain(env: Env): string {
+  return (env.SHOPIFY_SHOP_DOMAIN || env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN || '').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+}
+
+function storefrontToken(env: Env): string {
+  return env.SHOPIFY_STOREFRONT_ACCESS_TOKEN || env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN || '';
+}
 
 interface StorefrontCart {
   checkoutUrl?: string;
@@ -36,12 +49,12 @@ interface StorefrontCart {
 
 async function storefrontGraphQL(env: Env, query: string, variables: Record<string, unknown>): Promise<any> {
   const version = env.SHOPIFY_API_VERSION || DEFAULT_STOREFRONT_VERSION;
-  const url = `https://${env.SHOPIFY_SHOP_DOMAIN}/api/${version}/graphql.json`;
+  const url = `https://${shopDomain(env)}/api/${version}/graphql.json`;
   const res = await fetch(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-Shopify-Storefront-Access-Token': env.SHOPIFY_STOREFRONT_ACCESS_TOKEN || '',
+      'X-Shopify-Storefront-Access-Token': storefrontToken(env),
       'User-Agent': OUTBOUND_UA,
     },
     body: JSON.stringify({ query, variables }),
@@ -59,7 +72,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!cartId) return corsJson({ ok: false, error: 'Missing cartId' }, { status: 400 });
 
   // 游客：游客结账完整保留——前端直接使用现有 checkoutUrl，无需本端点
-  if (!env.SOCIAL_KV || !env.SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID || !env.SHOPIFY_SHOP_DOMAIN) {
+  if (!env.SOCIAL_KV || !env.SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID || !shopDomain(env)) {
     return corsJson({ ok: true, loggedIn: false, configured: false });
   }
   const r = await readShopifySessionDetailed(request, env, { refresh: true });
@@ -67,7 +80,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return corsJson({ ok: true, loggedIn: false, degraded: true }); // 身份降级：购物车/结账照常（游客兜底）
   }
   if (r.status !== 'ok') return corsJson({ ok: true, loggedIn: false });
-  if (!env.SHOPIFY_STOREFRONT_ACCESS_TOKEN) {
+  if (!storefrontToken(env)) {
     // Storefront token 未配置：身份降级不阻断结账，回退现有 checkoutUrl
     return corsJson({ ok: true, loggedIn: true, buyerIdentityApplied: false, degraded: true, reason: 'storefront-unconfigured' });
   }

@@ -906,6 +906,17 @@ async function testP2P3() {
   ok(!JSON.stringify(j).includes('at-old') && !JSON.stringify(j).includes(CID_A), 'checkout 响应不泄露 token/customerId');
   ok(mock.graphqlCalls.some((c) => String(c.body).includes('cartBuyerIdentityUpdate')), 'checkout 调用 cartBuyerIdentityUpdate');
   ok(mock.graphqlCalls.every((c) => (c.headers && (c.headers['User-Agent'] || '')) !== undefined), 'Storefront 调用带 UA');
+  const aliasCheckoutEnv = {
+    ...checkoutEnv,
+    SHOPIFY_SHOP_DOMAIN: undefined,
+    SHOPIFY_STOREFRONT_ACCESS_TOKEN: undefined,
+    NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN: 'https://shop.test/',
+    NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN: 'alias-storefront-token',
+  };
+  const aliasCallStart = mock.graphqlCalls.length;
+  res = await post(checkoutFn.onRequestPost, `${ORIGIN}/api/shopify-auth/checkout`, { cartId: 'gid://shopify/Cart/alias' }, cookieA, ORIGIN, aliasCheckoutEnv);
+  j = await res.json();
+  ok(res.status === 200 && j.loggedIn === true && j.buyerIdentityApplied === true && mock.graphqlCalls.slice(aliasCallStart).every((c) => c.headers?.['X-Shopify-Storefront-Access-Token'] === 'alias-storefront-token'), 'checkout 复用 NEXT_PUBLIC Shopify 配置并规范 shop domain');
   // API 形态差异：真实 CA token 可能被拒 → userErrors 诚实透出 + 仍给最新 URL（游客兜底）
   mock.storefrontMode = 'usererrors';
   res = await post(checkoutFn.onRequestPost, `${ORIGIN}/api/shopify-auth/checkout`, { cartId: 'gid://shopify/Cart/c2' }, cookieA, ORIGIN, checkoutEnv);
