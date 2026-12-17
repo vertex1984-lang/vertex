@@ -27,7 +27,29 @@ function identifier(value: unknown, field: string): string {
   return id;
 }
 
+async function migrationCounts(db: D1Database): Promise<Record<string, number> | null> {
+  return db.prepare(`
+    SELECT
+      (SELECT COUNT(*) FROM wishlists) AS wishlists,
+      (SELECT COUNT(*) FROM wishlist_items) AS wishlist_items,
+      (SELECT COUNT(*) FROM wishlist_captures) AS captures,
+      (SELECT COUNT(*) FROM reviews WHERE status != 'deleted') AS reviews,
+      (SELECT COUNT(*) FROM subscriptions WHERE status = 'active') AS subscriptions
+  `).first<Record<string, number>>();
+}
+
 export const onRequestOptions: PagesFunction = async () => corsPreflight();
+
+export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
+  try {
+    if (env.MIGRATION_ENABLED !== '1') return corsJson({ ok: false, error: 'Migration is disabled' }, { status: 403 });
+    if (!await adminAuthorized(request, env)) return corsJson({ ok: false, error: 'Not authorized' }, { status: 401 });
+    if (!env.SOCIAL_D1) return corsJson({ ok: false, error: 'D1 is unavailable' }, { status: 503 });
+    return corsJson({ ok: true, counts: await migrationCounts(env.SOCIAL_D1) });
+  } catch (error) {
+    return publicError(error, 'Migration count check failed');
+  }
+};
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try {
@@ -152,14 +174,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       metadata: { wishlists: wishlists.length, wishlistItems: itemCount, captures: captures.length, reviews: reviews.length, subscriptions: subscriptions.length },
     }));
     await db.batch(statements);
-    const counts = await db.prepare(`
-      SELECT
-        (SELECT COUNT(*) FROM wishlists) AS wishlists,
-        (SELECT COUNT(*) FROM wishlist_items) AS wishlist_items,
-        (SELECT COUNT(*) FROM wishlist_captures) AS captures,
-        (SELECT COUNT(*) FROM reviews WHERE status != 'deleted') AS reviews,
-        (SELECT COUNT(*) FROM subscriptions WHERE status = 'active') AS subscriptions
-    `).first<Record<string, number>>();
+    const counts = await migrationCounts(db);
     return corsJson({ ok: true, received: { wishlists: wishlists.length, wishlistItems: itemCount, captures: captures.length, reviews: reviews.length, subscriptions: subscriptions.length }, counts });
   } catch (error) {
     return publicError(error, 'Migration failed');

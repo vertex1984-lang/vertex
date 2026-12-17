@@ -23,22 +23,24 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   } | null;
 
   if (String(body?.op || '') === 'log') {
-    const uidOrEmail = String(body?.uidOrEmail || body?.uid || '').trim().toLowerCase();
-    let uid = /^[0-9a-f]{16}$/.test(uidOrEmail) ? uidOrEmail : '';
+    const uidOrEmail = String(body?.uidOrEmail || body?.uid || '').trim();
+    let uid = /^gid:\/\/shopify\/Customer\/\d+$/.test(uidOrEmail) || /^\d+$/.test(uidOrEmail) ? uidOrEmail : '';
+    if (!uid && /^[0-9a-f]{16}$/i.test(uidOrEmail)) uid = uidOrEmail.toLowerCase();
     if (!uid && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(uidOrEmail)) uid = await emailToUid(uidOrEmail);
-    if (!uid) return corsJson({ ok: false, error: 'Enter a valid uid or email address' }, { status: 400 });
+    if (!uid) return corsJson({ ok: false, error: 'Enter a valid customerId, uid or email address' }, { status: 400 });
     const entries = await listLedger(env.SOCIAL_D1, uid, 10000);
     return corsJson({
       ok: true,
       uid,
-      entries: entries.map((entry, index) => ({ key: `${uid}:${index}`, uidPrefix: uid.slice(0, 8), delta: entry.delta, reason: entry.reason, ts: entry.ts })),
+      entries: entries.map((entry, index) => ({ key: `${uid}:${index}`, uidPrefix: uid.startsWith('gid://') ? uid.split('/').pop() : uid.slice(0, 8), delta: entry.delta, reason: entry.reason, ts: entry.ts })),
       storage: 'd1',
     });
   }
 
   if (!pointsEnabled(env)) return corsJson({ ok: false, disabled: true, error: 'Points are currently unavailable' });
-  const uidOrEmail = String(body?.uidOrEmail || '').trim().toLowerCase();
-  let uid = String(body?.uid || '');
+  const uidOrEmail = String(body?.uidOrEmail || '').trim();
+  let uid = String(body?.uid || '').trim();
+  if (!uid && (/^gid:\/\/shopify\/Customer\/\d+$/.test(uidOrEmail) || /^\d+$/.test(uidOrEmail))) uid = uidOrEmail;
   if (!uid && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(uidOrEmail)) uid = await emailToUid(uidOrEmail);
   if (!uid) {
     const session = await verifySessionCookie(request, env.SOCIAL_JWT_SECRET, env);

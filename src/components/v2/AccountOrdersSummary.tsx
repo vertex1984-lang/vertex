@@ -61,7 +61,7 @@ export default function AccountOrdersSummary() {
       setUnavailable(false);
       setCustomerId(status.customerId || null);
     }
-  }, [status?.loggedIn]);
+  }, [status]);
 
   // bfcache 恢复（pageshow persisted）：重新核验身份 + 刷新账号数据（单次触发，非循环）
   useEffect(() => {

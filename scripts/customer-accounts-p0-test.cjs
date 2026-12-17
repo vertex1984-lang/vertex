@@ -607,6 +607,35 @@ async function testRetired() {
     const j = await res.json();
     ok(res.status === 503 && j.ok === false, `wishlist ${m} 无 D1 → 503 unavailable`);
   }
+  const d1 = {
+    prepare() {
+      return {
+        bind() {
+          return {
+            first: async () => ({ share_id: 'share-a' }),
+            all: async () => ({ results: [{ product_id: 'handle-a' }] }),
+          };
+        },
+      };
+    },
+  };
+  const cookieSid = 'r'.repeat(43);
+  seedSession(kv, cookieSid, CID_A);
+  let cookieRes = await wishlistFn.onRequestGet({
+    request: req(`${ORIGIN}/api/wishlist`, { cookie: `mk_shopify_session=${cookieSid}` }),
+    env: { ...env, SOCIAL_D1: d1 },
+  });
+  let cookieJson = await cookieRes.json();
+  ok(cookieRes.status === 200 && cookieJson.handles[0] === 'handle-a' && cookieJson.shareId === 'share-a', '店主 wishlist 接受统一 cookie 会话');
+  seedSession(kv, cookieSid, CID_A, { expiresAt: Date.now() + 1000 });
+  mock.tokenMode = '500';
+  cookieRes = await wishlistFn.onRequestGet({
+    request: req(`${ORIGIN}/api/wishlist`, { cookie: `mk_shopify_session=${cookieSid}` }),
+    env: { ...env, SOCIAL_D1: d1 },
+  });
+  cookieJson = await cookieRes.json();
+  ok(cookieRes.status === 503 && cookieJson.ok === false && (await kv.get(`shsess:${cookieSid}`, 'json')) !== null, '店主 wishlist 会话临时故障 → 503 且保留会话');
+  mock.tokenMode = 'ok';
   const authReq = require(path.join(ROOT, 'functions/api/social/auth-request.ts'));
   const res = await authReq.onRequestPost({ request: req(`${ORIGIN}/api/social/auth-request`, { method: 'POST', origin: ORIGIN, body: { email: 'a@example.com' } }), env });
   ok(res.status === 410, 'OTP auth-request → 410');

@@ -1,4 +1,5 @@
 import { corsJson } from './_cors';
+import { readVerifiedSessionDetailed } from './_session';
 
 export interface BuyerApiEnv {
   SOCIAL_D1?: D1Database;
@@ -92,6 +93,14 @@ function bearerToken(request: Request): string {
 }
 
 export async function verifyBuyer(request: Request, env: BuyerApiEnv): Promise<BuyerVerification> {
+  const unified = await readVerifiedSessionDetailed(request, env);
+  if (unified.status === 'degraded') return { status: 'unavailable' };
+  if (unified.status === 'ok') {
+    const { customerId, email } = unified.session;
+    if (!customerId || !email) return { status: 'invalid' };
+    return { status: 'ok', buyer: { customerId, email: email.trim().toLowerCase() } };
+  }
+
   const token = bearerToken(request);
   if (!token) return { status: 'missing' };
   if (env.LOCAL_BUYER_TEST_ENABLED === '1' && isLoopback(request)) {

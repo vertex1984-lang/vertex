@@ -3,18 +3,20 @@ import assert from 'node:assert/strict';
 
 const base = (process.env.BASE_URL || 'http://127.0.0.1:8795').replace(/\/$/, '');
 const adminSecret = process.env.PAGES_ADMIN_API_SECRET || 'buyer-test-admin-secret';
+const pointsAdminSecret = process.env.POINTS_ADMIN_SECRET || 'buyer-test-points-secret';
 const run = Date.now().toString(36);
 const buyerA = 'local:buyer-a';
 const buyerB = 'local:buyer-b';
 let passed = 0;
 
-async function api(path, { method = 'GET', body, token, admin = false, ip } = {}) {
+async function api(path, { method = 'GET', body, token, admin = false, pointsAdmin = false, ip } = {}) {
   const response = await fetch(`${base}${path}`, {
     method,
     headers: {
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(admin ? { 'x-admin-api-secret': adminSecret } : {}),
+      ...(pointsAdmin ? { 'x-points-admin-secret': pointsAdminSecret } : {}),
       ...(ip ? { 'cf-connecting-ip': ip } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -79,6 +81,98 @@ assert.deepEqual(result.body.handles, [productA, productB]);
 result = await api(`/api/wishlist?share=${encodeURIComponent(buyerA)}`);
 assert.deepEqual(result.body.handles, [productA, productB]);
 ok('random share ID and legacy customerId share links are read-only');
+
+const incremental = Array.from({ length: 20 }, (_, index) => `makimoo-TEST-${run}-I${index}`);
+const additions = await Promise.all(incremental.map((handle) => api('/api/wishlist', {
+  method: 'POST',
+  token: buyerA,
+  ip: '198.51.100.20',
+  body: { op: 'add', handle },
+})));
+assert.ok(additions.every((entry) => entry.status === 200 && entry.body.op === 'add' && entry.body.shareId === shareId), JSON.stringify(additions.find((entry) => entry.status !== 200)?.body));
+result = await api('/api/wishlist', { token: buyerA });
+assert.equal(result.body.handles.length, 22);
+assert.deepEqual(new Set(result.body.handles), new Set([productA, productB, ...incremental]));
+ok('20 concurrent incremental additions preserve every item');
+
+result = await api('/api/wishlist', {
+  method: 'POST',
+  token: buyerA,
+  ip: '198.51.100.21',
+  body: { op: 'add', handle: productA.toLowerCase() },
+});
+assert.equal(result.status, 200, JSON.stringify(result.body));
+assert.equal(result.body.count, 22);
+assert.equal(result.body.shareId, shareId);
+result = await api('/api/wishlist', { token: buyerA });
+assert.equal(result.body.handles.length, 22);
+ok('repeated case-insensitive additions are idempotent');
+
+const buyerOnly = `makimoo-TEST-${run}-OTHER`;
+result = await api('/api/wishlist', {
+  method: 'POST',
+  token: buyerB,
+  ip: '198.51.100.22',
+  body: { op: 'add', handle: buyerOnly },
+});
+assert.equal(result.status, 200, JSON.stringify(result.body));
+for (let attempt = 0; attempt < 2; attempt += 1) {
+  result = await api('/api/wishlist', {
+    method: 'POST',
+    token: buyerA,
+    ip: '198.51.100.23',
+    body: { op: 'remove', handle: productA },
+  });
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  assert.equal(result.body.op, 'remove');
+  assert.equal(result.body.count, 21);
+}
+result = await api('/api/wishlist', { token: buyerA });
+assert.equal(result.body.handles.length, 21);
+assert.ok(!result.body.handles.includes(productA));
+assert.ok(result.body.handles.includes(productB));
+result = await api('/api/wishlist', { token: buyerB });
+assert.deepEqual(result.body.handles, [buyerOnly]);
+ok('incremental removals are idempotent and buyer accounts stay isolated');
+
+result = await api('/api/wishlist', { method: 'POST', token: buyerA, body: { op: 'delete', handle: productB } });
+assert.equal(result.status, 400);
+result = await api('/api/wishlist', { method: 'POST', token: buyerA, body: { op: 'add', handle: productB, handles: [] } });
+assert.equal(result.status, 400);
+result = await api('/api/wishlist', { method: 'POST', token: buyerA, body: { op: 'add' } });
+assert.equal(result.status, 400);
+result = await api('/api/wishlist', { token: buyerA });
+assert.equal(result.body.handles.length, 21);
+ok('incremental input validation rejects invalid or mixed writes without mutation');
+
+const maxHandles = Array.from({ length: 500 }, (_, index) => `p${index}`);
+result = await api('/api/wishlist', {
+  method: 'POST',
+  token: 'local:buyer-c',
+  ip: '198.51.100.24',
+  body: { handles: maxHandles },
+});
+assert.equal(result.status, 200, JSON.stringify(result.body));
+assert.equal(result.body.count, 500);
+result = await api('/api/wishlist', {
+  method: 'POST',
+  token: 'local:buyer-c',
+  ip: '198.51.100.24',
+  body: { op: 'add', handle: 'p500' },
+});
+assert.equal(result.status, 400, JSON.stringify(result.body));
+result = await api('/api/wishlist', {
+  method: 'POST',
+  token: 'local:buyer-c',
+  ip: '198.51.100.24',
+  body: { op: 'add', handle: 'p0' },
+});
+assert.equal(result.status, 200, JSON.stringify(result.body));
+assert.equal(result.body.count, 500);
+result = await api('/api/wishlist', { token: 'local:buyer-c' });
+assert.equal(result.body.handles.length, 500);
+assert.ok(!result.body.handles.includes('p500'));
+ok('incremental additions enforce the 500-item limit while duplicate additions stay idempotent');
 
 const reviewRequest = `review-${run}`;
 result = await api('/api/reviews', {
@@ -181,5 +275,14 @@ assert.equal(result.status, 200);
 assert.ok(result.body.items.some((item) => item.action === 'review.approve' && item.entityId === reviewId));
 assert.ok(result.body.items.some((item) => item.action === 'migration.buyer_public_api'));
 ok('public writes, moderation and migration have audit records');
+
+result = await api('/api/social/points-admin', {
+  method: 'POST',
+  pointsAdmin: true,
+  body: { op: 'log', uidOrEmail: 'gid://shopify/Customer/9001' },
+});
+assert.equal(result.status, 200, JSON.stringify(result.body));
+assert.equal(result.body.uid, 'gid://shopify/Customer/9001');
+ok('points admin ledger query accepts a unified Shopify customerId');
 
 console.log(`All buyer API tests passed: ${passed}`);
