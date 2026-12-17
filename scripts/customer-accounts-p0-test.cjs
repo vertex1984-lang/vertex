@@ -303,7 +303,7 @@ async function testCallback() {
   const existing = 'b'.repeat(43);
   seedSession(kv, existing, CID_B);
   const badNonce = await callbackFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/callback?code=good-code&state=ooooooooooooooooooooooooooooooooooooooooooo&iss=${encodeURIComponent(SHOP)}`, { cookie: `mk_oauth_state=ooooooooooooooooooooooooooooooooooooooooooo; mk_shopify_session=${existing}` }), env });
-  ok(badNonce.status === 302 && String(badNonce.headers.get('Location')).includes('auth=failed'), 'nonce 错误 → auth=failed');
+  ok(badNonce.status === 302 && String(badNonce.headers.get('Location')).includes('auth=failed') && String(badNonce.headers.get('Location')).includes('reason=id-token'), 'nonce 错误 → auth=failed + reason=id-token');
   ok((await kv.get(`shsess:${existing}`, 'json'))?.customerId === CID_B, '失败 callback 保留既有有效会话（不混买家）');
   mock.nonce = rec2.nonce;
 }

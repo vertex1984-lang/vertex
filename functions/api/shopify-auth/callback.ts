@@ -53,6 +53,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     );
   }
 
+  let stage: 'discovery' | 'token' | 'id-token' | 'customer' | 'session' = 'discovery';
   try {
     const disc = await shopifyDiscovery(env);
     // mix-up 防护：授权响应 iss 参数必须与 discovery issuer 完全一致；
@@ -70,15 +71,19 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
         { status: 400, setCookies: [clearOauthStateCookieHeader()] }
       );
     }
+    stage = 'token';
     const tok = await shopifyTokenRequest(env, disc.token_endpoint, {
       grant_type: 'authorization_code',
       code,
       redirect_uri: `${rec.origin}/api/shopify-auth/callback`,
       code_verifier: rec.verifier,
     });
+    stage = 'id-token';
     await verifyIdToken(env, disc, tok.id_token, rec.nonce);
+    stage = 'customer';
     const customer = await fetchShopifyCustomer(disc.graphql_api, tok.access_token!);
     const now = Date.now();
+    stage = 'session';
     const sid = await createShopifySession(env, {
       customerId: customer.id,
       email: customer.email,
@@ -101,7 +106,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       clearSessionCookieHeader(), // 旧 JWT 会话 cookie 一并清除
     ]);
   } catch (e) {
-    console.error('shopify-auth callback failed:', (e as Error).message); // 不记录 code/token
-    return fail('failed');
+    console.error(`shopify-auth callback failed at ${stage}:`, (e as Error).message); // 不记录 code/token
+    return redirect(`${origin}/account/?auth=failed&reason=${stage}`, [clearOauthStateCookieHeader()]);
   }
 };
