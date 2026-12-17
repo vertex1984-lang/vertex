@@ -8,7 +8,7 @@ import { trackAddToWishlist } from '@/lib/gtag';
 /**
  * PDP 收藏按钮（批次 5 设计书任务 3，2026-11-17）：心形 + Save/Saved。
  * - 与 PLP 卡片同一 localStorage key（makimoo-favorites）+ 同一广播事件（makimoo:favorites-updated），
- *   状态全站互通（Header 角标、/favorites/ 页、卡片心形自动同步）
+ *   状态全站互通（Header 角标、/account/wishlist/ 页、卡片心形自动同步）
  * - 新增收藏时触发游客捕获判定（maybeTriggerCapture：未登录 ∧ 冷却外 → 弹 WishlistCaptureModal）
  * - S2 款贴在风险逆转行旁（CTA 附近），S1/Coming Soon 款在 NotifyMe 订阅框旁——同一组件两个挂点
  */

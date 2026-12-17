@@ -126,7 +126,7 @@ export default function WishlistCaptureModal() {
             {/* A 路（修复批 #9）：云同步已退役（/api/wishlist 410）——不再承诺
                 "sync across devices"，与账号页/wishlist 页口径一致：本机保存 */}
             <a
-              href="/favorites/"
+              href="/account/wishlist/"
               className="flex items-center justify-center w-full h-12 rounded-full bg-brand text-cream text-sm font-semibold transition hover:bg-brand-dark active:scale-[0.98]"
             >
               Favorites are saved on this device

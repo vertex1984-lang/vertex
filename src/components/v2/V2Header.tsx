@@ -545,7 +545,7 @@ export default function V2Header({ catStyles = {} }: V2HeaderProps) {
               </svg>
             </a>
 
-            {/* 收藏入口已于 2026-10-12 移除（用户定：导航栏不再有心愿单入口）；/favorites/ 页面与 lib/favorites 保留磁盘备用 */}
+            {/* 收藏入口已于 2026-10-12 移除（用户定：导航栏不再有心愿单入口）；心愿统一在 /account/wishlist/ 查看 */}
 
             <button
               onClick={openMiniCart}

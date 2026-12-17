@@ -10,7 +10,7 @@ import { useShopifyStatus } from '@/lib/use-shopify-status';
 /**
  * /account/wishlist：心愿单 = 本地 localStorage 与主站 D1
  * /api/wishlist（cookie 会话鉴权，浏览器不接触 token）「拉取合并 → 本地 → 覆盖回写」后的并集视图。
- * 渲染口径与游客 /favorites/ 页一致（ProductCard 网格，爱心移除后回写 D1）。
+ * 全站统一使用本页展示心愿（ProductCard 网格，登录时爱心移除后回写 D1）。
  * 登录态判定 2026-12-17 改用 useShopifyStatus()（统一账号 cookie 会话）：
  * 登录才触发云端同步；游客只显示本机心愿单 + 登录提示，绝不触发上云请求。
  */

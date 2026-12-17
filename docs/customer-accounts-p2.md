@@ -17,7 +17,7 @@
 | `wishlist:{customerId}:{handle}` | 新端点 `functions/api/social/wishlist.ts`：预防性加固后采用逐项键（避免并发合并丢更新）；GET 完整分页读本人；POST `{merge}` 幂等合并、`{remove}` 显式删除；游客 200 `loggedIn:false` 保持本机；身份降级 503 retryable。与已退役旧 `/api/wishlist`（410）完全独立，`wl:*` 不读取不迁移 |
 | `pointslog / ent / referral / ugc` | 仅键结构与数据访问层（`_social-store.ts` key builders + read/write），零发放/兑换/奖励逻辑；UI 维持 P1 "not enabled" 口径 |
 
-前端：`src/lib/favorites.ts` 云同步升级（pull/merge/sync，全部同源端点）；`/favorites` 页登录后显式 "Sync to my account" 合并引导（本机 → 云端幂等合并后拉回全量并集，只增不删，绝不静默覆盖；游客零改动）。最终 lead 源码审计补齐浏览器侧全量边界：本地 ID 按每批最多 1000 条顺序发送，不再静默 `slice(0, 500)`；任一批失败、响应异常或 `truncated:true` 均停止并返回失败，全部批次成功后才拉回云端全量；已成功的批次依靠服务端逐项幂等安全重试。迁移触发入口 `AccountSocialModules`（P3，见 p3 文档）。
+前端：`src/lib/favorites.ts` 云同步升级（pull/merge/sync，全部同源端点）；个人心愿统一使用 `/account/wishlist`，登录后自动合并（本机 → 云端幂等合并后拉回全量并集，只增不删，绝不静默覆盖；游客零改动）。`/favorites` 及重复 `WishlistGrid` 已于 2026-12-17 按用户决定移除。迁移触发入口 `AccountSocialModules`（P3，见 p3 文档）。
 
 ### 2b. Checkout buyerIdentity
 
@@ -49,7 +49,7 @@
 | `functions/api/shopify-auth/checkout.ts` | **P2** | 新增 |
 | `src/lib/favorites.ts` | **P2** | 修改：云同步层升级（本地收藏逻辑未动） |
 | `src/lib/checkout-identity.ts` | **P2** | 新增 |
-| `src/app/(v2)/favorites/page.tsx` | **P2** | 修改：登录合并引导 |
+| `src/app/(v2)/favorites/page.tsx` | **P2** | 后续于 2026-12-17 删除：重复入口，统一 `/account/wishlist` |
 | `src/app/(v2)/cart/page.tsx`、`src/components/MiniCart.tsx` | **P2** | 修改：checkout 跳转改用重取 URL（仅结算跳转点） |
 | `src/components/v2/AccountSocialModules.tsx` | **P2+P3** | P1 已有 logout=local 提示（P1 批次改动）；本批追加 P3 迁移触发 effect |
 

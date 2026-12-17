@@ -1360,13 +1360,14 @@ async function testGapLikes() {
   ok(rF.status === 503 && jF.retryable === true, 'mine KV 读故障 → 503 retryable');
 
   // 静态守卫（页面组件无法在 node 渲染）
-  const favSrc = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/favorites/page.tsx'), 'utf8');
+  const favoritesRouteExists = fs.existsSync(path.join(ROOT, 'src/app/(v2)/favorites'));
+  const wishlistGridExists = fs.existsSync(path.join(ROOT, 'src/components/v2/WishlistGrid.tsx'));
   const awlSrc = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/account/wishlist/page.tsx'), 'utf8');
-  ok(favSrc.includes('<WishlistGrid />'), '缺口二：/favorites 共用 WishlistGrid');
+  ok(!favoritesRouteExists && !wishlistGridExists, '重复 /favorites 路由和 WishlistGrid 组件已移除');
   // 2026-12-17 D1 合并批：/account/wishlist 取店主页面结构，登录判定改 cookie 会话 hook
   ok(awlSrc.includes('useShopifyStatus') && awlSrc.includes('syncFavoritesWithCloud') && !awlSrc.includes('useCustomer') && !awlSrc.includes('AccountGuard'), 'D1 合并批：/account/wishlist 用 useShopifyStatus 判登录（useCustomer/AccountGuard 已移除）');
   ok(!fs.readFileSync(path.join(ROOT, 'src/lib/favorites.ts'), 'utf8').includes('getCustomerToken'), 'D1 合并批：favorites.ts 不再读顾客 token（纯 cookie 会话）');
-  ok(!favSrc.includes('后续版本回归') && !awlSrc.includes('后续版本回归'), '缺口二：过时“后续版本回归”文案已删除');
+  ok(!awlSrc.includes('后续版本回归'), '缺口二：过时“后续版本回归”文案已删除');
   const regSrc = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/register/page.tsx'), 'utf8');
   ok(regSrc.includes('Shopify account — no password needed') && !regSrc.includes('just an email'), '缺口二：/register 描述改为 Shopify 登录口径');
   const accSrc = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/account/page.tsx'), 'utf8');
