@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { shopifyLogout } from '@/lib/shopify-auth';
+import { useShopifyStatus } from '@/lib/use-shopify-status';
 import { v2url } from '@/lib/v2paths';
 
 /**
@@ -23,6 +24,7 @@ const ITEMS = [
 
 export default function AccountNav() {
   const pathname = usePathname();
+  const { status } = useShopifyStatus();
   const navRef = useRef<HTMLElement>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState('');
@@ -79,13 +81,15 @@ export default function AccountNav() {
             </Link>
           );
         })}
-        <button
-          onClick={signOut}
-          disabled={signingOut}
-          className="ml-auto whitespace-nowrap px-3.5 py-3 text-sm font-medium text-charcoal-light hover:text-red-600 transition disabled:opacity-50"
-        >
-          {signingOut ? 'Signing out…' : 'Sign out'}
-        </button>
+        {status?.loggedIn && (
+          <button
+            onClick={signOut}
+            disabled={signingOut}
+            className="ml-auto whitespace-nowrap px-3.5 py-3 text-sm font-medium text-charcoal-light hover:text-red-600 transition disabled:opacity-50"
+          >
+            {signingOut ? 'Signing out…' : 'Sign out'}
+          </button>
+        )}
       </nav>
       {showMore && (
         <button

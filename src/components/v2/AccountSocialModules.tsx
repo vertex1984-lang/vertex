@@ -8,14 +8,13 @@ import {
   getPendingLikes,
   reconfirmPendingLikes,
   shopifyLoginUrl,
-  shopifyLogout,
   type PendingLike,
 } from '@/lib/shopify-auth';
 import { useShopifyStatus } from '@/lib/use-shopify-status';
 
 /**
  * /account 账号区（P0 2026-12-15 重写，替换旧 OTP 轻账号区）：
- * - Shopify 登录态（email/displayName）+ Sign out（POST 同源 → Shopify 统一登出）
+ * - Shopify 登录态展示 email/displayName；唯一 Sign out 由 AccountNav 提供
  * - 游客：Sign in with Shopify；unconfigured / unavailable+Retry / auth 错误 全覆盖
  * - 预点赞闭环：待同步数量、同步结果、跨身份 blocked（显式重确认）、
  *   ≥24h expired（显式「Like again」生成新动作；绝不自动复活）
@@ -24,7 +23,6 @@ export default function AccountSocialModules() {
   const { status, loading, refresh, lastFlush } = useShopifyStatus();
   const [pending, setPending] = useState<PendingLike[]>([]);
   const [expired, setExpired] = useState<PendingLike[]>([]);
-  const [signingOut, setSigningOut] = useState(false);
   const [message, setMessage] = useState('');
 
   const reloadLists = () => {
@@ -75,18 +73,6 @@ export default function AccountSocialModules() {
     reloadLists();
   }
 
-  async function signOut() {
-    if (signingOut) return;
-    setSigningOut(true);
-    const r = await shopifyLogout();
-    if (!r.ok) {
-      setMessage(r.error || 'Sign-out failed. Please retry.');
-      setSigningOut(false);
-      return;
-    }
-    window.location.href = r.logoutUrl || '/account/?logout=local';
-  }
-
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-warm-gray bg-white p-5">
@@ -109,20 +95,11 @@ export default function AccountSocialModules() {
         ) : status && !status.configured ? (
           <p className="text-sm text-charcoal-light">Account sign-in is being set up. Please check back soon.</p>
         ) : status?.loggedIn ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold text-charcoal">
-                {status.displayName || 'Signed in'}
-              </p>
-              {status.email && <p className="mt-0.5 text-xs text-charcoal-light">{status.email}</p>}
-            </div>
-            <button
-              onClick={signOut}
-              disabled={signingOut}
-              className="rounded-full border border-warm-gray px-4 py-1.5 text-xs font-semibold text-charcoal-light transition hover:border-brand/50 hover:text-brand disabled:opacity-50"
-            >
-              {signingOut ? 'Signing out…' : 'Sign out'}
-            </button>
+          <div>
+            <p className="text-sm font-semibold text-charcoal">
+              {status.displayName || 'Signed in'}
+            </p>
+            {status.email && <p className="mt-0.5 text-xs text-charcoal-light">{status.email}</p>}
           </div>
         ) : (
           <div>
