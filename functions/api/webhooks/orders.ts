@@ -17,6 +17,7 @@ interface Env extends SocialEnv {
 
 interface OrderPayload {
   id?: number | string;
+  order_id?: number | string;
   email?: string;
   name?: string;
   current_total_price?: string;
@@ -31,6 +32,7 @@ interface OrderPayload {
   refunds?: Array<{
     transactions?: Array<{ id?: number | string; kind?: string; amount?: string }>;
   }>;
+  transactions?: Array<{ id?: number | string; kind?: string; amount?: string }>;
 }
 
 async function hmacOk(request: Request, raw: string, env: Env): Promise<boolean> {
@@ -62,7 +64,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!(await hmacOk(request, raw, env))) return new Response('Unauthorized', { status: 401 });
   if (!pointsEnabled(env) || env.ORDER_WEBHOOKS_ENABLED !== '1' || !env.SOCIAL_D1) return new Response('ok');
 
-  const topic = request.headers.get('x-shopify-topic') || '';
+  const shopifyTopic = request.headers.get('x-shopify-topic') || '';
+  const topic = shopifyTopic === 'refunds/create' ? 'orders/refunded' : shopifyTopic;
   if (!['orders/paid', 'orders/cancelled', 'orders/refunded'].includes(topic)) return new Response('ok');
   if (topic !== 'orders/paid' && env.ORDER_WEBHOOK_REVOCATION_ENABLED !== '1') return new Response('ok');
 
@@ -74,34 +77,59 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
   const eventId = request.headers.get('x-shopify-webhook-id') || '';
   if (!eventId) return new Response('Missing X-Shopify-Webhook-Id', { status: 400 });
-  if (!body.id) return new Response('Missing order ID', { status: 400 });
+  const orderId = String(shopifyTopic === 'refunds/create' ? body.order_id || '' : body.id || '');
+  if (!orderId) return new Response('Missing order ID', { status: 400 });
 
+  const existingOrder = shopifyTopic === 'refunds/create'
+    ? await env.SOCIAL_D1.prepare('SELECT * FROM shop_orders WHERE id = ?').bind(orderId).first<{
+        customer_id: string | null;
+        order_name: string | null;
+        total_cents: number;
+        refunded_cents: number;
+        currency_code: string;
+        financial_status: string | null;
+        fulfillment_status: string | null;
+      }>()
+    : undefined;
+  const existingEvent = shopifyTopic === 'refunds/create'
+    ? await env.SOCIAL_D1.prepare('SELECT id FROM webhook_events WHERE id = ?').bind(eventId).first()
+    : undefined;
   const email = String(body.email || '').trim().toLowerCase();
-  const customerId = await uidForEmail(env.SOCIAL_KV, email);
-  const totalCents = moneyToCents(body.current_total_price ?? body.total_price);
+  const customerId = (await uidForEmail(env.SOCIAL_KV, email)) ?? existingOrder?.customer_id ?? null;
+  const payloadTotalCents = moneyToCents(body.current_total_price ?? body.total_price);
+  const totalCents = payloadTotalCents > 0 ? payloadTotalCents : Number(existingOrder?.total_cents || 0);
   const refundTransactions = new Map<string, string>();
-  for (const refund of body.refunds ?? []) {
-    for (const transaction of refund.transactions ?? []) {
+  const transactionGroups = [
+    ...(body.refunds ?? []).map((refund) => refund.transactions ?? []),
+    ...(shopifyTopic === 'refunds/create' ? [body.transactions ?? []] : []),
+  ];
+  for (const transactions of transactionGroups) {
+    for (const transaction of transactions) {
       if (String(transaction.kind || '').toLowerCase() === 'refund') {
         refundTransactions.set(String(transaction.id || crypto.randomUUID()), String(transaction.amount || '0'));
       }
     }
   }
+  const eventRefundCents = [...refundTransactions.values()].reduce((sum, amount) => sum + moneyToCents(amount), 0);
   const refundedCents = topic === 'orders/cancelled'
     ? totalCents
-    : [...refundTransactions.values()].reduce((sum, amount) => sum + moneyToCents(amount), 0);
+    : shopifyTopic === 'refunds/create'
+      ? existingEvent
+        ? Number(existingOrder?.refunded_cents || 0)
+        : Number(existingOrder?.refunded_cents || 0) + eventRefundCents
+      : eventRefundCents;
   const input = {
     eventId,
     topic: topic as 'orders/paid' | 'orders/cancelled' | 'orders/refunded',
-    orderId: String(body.id),
+    orderId,
     customerId,
-    orderName: body.name,
+    orderName: body.name ?? existingOrder?.order_name ?? undefined,
     totalCents,
     refundedCents,
-    currencyCode: body.current_total_price_set?.shopMoney?.currencyCode ?? body.currency ?? 'USD',
-    financialStatus: body.financial_status,
-    fulfillmentStatus: body.display_fulfillment_status ?? body.fulfillment_status,
-    orderCreatedAt: body.created_at ? Date.parse(body.created_at) : undefined,
+    currencyCode: body.current_total_price_set?.shopMoney?.currencyCode ?? body.currency ?? existingOrder?.currency_code ?? 'USD',
+    financialStatus: body.financial_status ?? existingOrder?.financial_status ?? undefined,
+    fulfillmentStatus: body.display_fulfillment_status ?? body.fulfillment_status ?? existingOrder?.fulfillment_status ?? undefined,
+    orderCreatedAt: shopifyTopic !== 'refunds/create' && body.created_at ? Date.parse(body.created_at) : undefined,
     discountCodes: (body.discount_codes ?? []).map((entry) => String(entry.code || '').trim().toUpperCase()).filter(Boolean),
     payloadHash: await payloadHash(raw),
   };

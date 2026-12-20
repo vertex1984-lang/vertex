@@ -3,7 +3,7 @@
  * Shopify webhook 订阅注册（R7/R8，部署后在生产地址执行一次）。
  * 用法：node scripts/webhook-register.mjs <productionBase> [API secret key]
  *   productionBase 例：https://makimoohome.com；secret = 应用 API Secret key（webhook 签名验证用，会同时写入 CF env SHOPIFY_WEBHOOK_SECRET）。
- * 订阅：orders/paid、orders/cancelled、orders/refunded → {productionBase}/api/webhooks/orders
+ * 订阅：ORDERS_PAID、ORDERS_CANCELLED、REFUNDS_CREATE → {productionBase}/api/webhooks/orders
  * 幂等：重复创建同 topic+address 会返回 userError（可忽略/换 address 前先查）。
  */
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ const t = await (await fetch('https://' + vars.SHOPIFY_ADMIN_SHOP + '/admin/oaut
 })).json();
 const H = { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': t.access_token };
 const address = `${base.replace(/\/$/, '')}/api/webhooks/orders`;
-for (const topic of ['orders/paid', 'orders/cancelled', 'orders/refunded']) {
+for (const topic of ['ORDERS_PAID', 'ORDERS_CANCELLED', 'REFUNDS_CREATE']) {
   const res = await (await fetch('https://' + vars.SHOPIFY_ADMIN_SHOP + '/admin/api/2025-01/graphql.json', {
     method: 'POST', headers: H,
     body: JSON.stringify({

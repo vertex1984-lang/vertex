@@ -194,11 +194,11 @@ export async function createFreeShippingCode(
 export async function deleteDiscountCode(env: ShopifyEnv, id: string): Promise<{ ok: boolean; errors?: string[] }> {
   const r = await adminGraphQL(
     env,
-    `mutation($id: ID!) { discountCodeDelete(id: $id) { deletedCodeDiscountIds userErrors { field message } } }`,
+    `mutation($id: ID!) { discountCodeDelete(id: $id) { deletedCodeDiscountId userErrors { field message } } }`,
     { id }
   );
   if (!r.ok) return { ok: false, errors: r.errors };
-  const data = r.data as { discountCodeDelete?: { deletedCodeDiscountIds?: string[]; userErrors?: Array<{ message: string }> } };
+  const data = r.data as { discountCodeDelete?: { deletedCodeDiscountId?: string; userErrors?: Array<{ message: string }> } };
   const errs = data.discountCodeDelete?.userErrors?.map((e) => e.message) ?? [];
   return errs.length > 0 ? { ok: false, errors: errs } : { ok: true };
 }
