@@ -1536,11 +1536,14 @@ async function testRewardsEntry() {
   });
   const summaryJson = await summary.json();
   ok(summaryJson.ok === true && summaryJson.balance === 0 && summaryJson.uid === CID_A.slice(0, 8), 'Rewards GET 使用统一会话并返回 D1 概览');
+  ok(summaryJson.tiers.every((tier) => !/[\u3400-\u9fff]/.test(`${tier.title} ${tier.desc}`)), 'Rewards 档位标题与描述均为英文');
   const customerQueries = bindings.slice(-4);
   ok(customerQueries.length === 4 && customerQueries.every((entry) => entry.args[0] === CID_A), '余额、流水、权益和月限均绑定完整 Shopify Customer GID');
 
   const rewardsSrc = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/account/rewards/RewardsClient.tsx'), 'utf8');
   ok(rewardsSrc.includes('NEXT_PUBLIC_POINTS_ENABLED') && rewardsSrc.includes('Sign in with Shopify') && !rewardsSrc.includes('Sign in with email'), 'Rewards 页面受前端显式开关控制并引导 Shopify 登录');
+  const aftersaleSrc = fs.readFileSync(path.join(ROOT, 'functions/api/social/_orders-d1.ts'), 'utf8');
+  ok(aftersaleSrc.includes("(entitlement.kind === 'coupon' || entitlement.kind === 'freeship')"), '取消未使用的 coupon 与 freeship 均进入 Shopify 停券流程');
 }
 
 (async () => {

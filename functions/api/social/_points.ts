@@ -23,7 +23,7 @@ export interface RedeemTier {
 export const REDEEM_TIERS: RedeemTier[] = [
   { type: 'coupon5', cost: 100, title: '$5 off coupon', desc: '$5 off your order · orders $30+', kind: 'coupon', minSpent: '30.00', amount: 5 },
   { type: 'coupon12', cost: 200, title: '$12 off coupon', desc: '$12 off your order · orders $60+', kind: 'coupon', minSpent: '60.00', amount: 12 },
-  { type: 'freeship', cost: 80, title: 'Free shipping', desc: 'Free standard shipping on one order (2026-12-13 领导确认默认值 80 分)', kind: 'freeship' },
+  { type: 'freeship', cost: 80, title: 'Free shipping', desc: 'Free standard shipping on one order', kind: 'freeship' },
   { type: 'gift', cost: 500, title: 'Gift with order', desc: 'Matching pillowcase / storage bag, shipped with your order (1 per order)', kind: 'gift' },
   { type: 'vote', cost: 100, title: 'Wishlist boost', desc: '+5 wanted votes for a wishlist item', kind: 'vote' },
 ];

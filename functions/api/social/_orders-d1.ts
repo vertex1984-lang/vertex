@@ -205,7 +205,7 @@ export async function processOrderAftersale(
       pending.set(entitlement.id, entitlement.shopify_discount_node_id);
       continue;
     }
-    if (entitlement.status === 'active' && entitlement.kind === 'coupon' && full) {
+    if (entitlement.status === 'active' && (entitlement.kind === 'coupon' || entitlement.kind === 'freeship') && full) {
       statements.push(db.prepare(`
         UPDATE entitlements SET status = 'revocation_pending', order_id = ?, refunded_at = ?, refund_cents = ?, updated_at = ?
         WHERE id = ? AND status = 'active'
