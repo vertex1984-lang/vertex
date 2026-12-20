@@ -1,13 +1,9 @@
 /**
  * 积分商城配置与数据助手（2026-12-11 积分兑换落地批，规则口径=领导 12.8 拍板，不可改）。
  *
- * KV key（SOCIAL_KV）：
- *   pointslog:{uid}:{ts}:{rand} = { delta, reason, ts }     —— 积分流水（delta 可正可负）
- *   ent:{uid}:{entId}           = 权益记录（type/title/code/minSpent/status/createdAt/…）
- *   redeemrate:{uid}:{yyyymm}   = 当月已兑换次数
- *
- * 现有 KV 账目仅供隔离测试。POINTS_ENABLED 未显式设为 1 时，所有发分和兑换入口关闭。
- * KV 读改写不具备事务性，正式启用前必须完成 D1 事务化和积分批次到期改造。
+ * SOCIAL_KV 仅保存规则配置；积分批次、流水、兑换和权益以 SOCIAL_D1 为唯一账目。
+ * POINTS_ENABLED 未显式设为 1 时，所有发分和兑换入口关闭。
+ * 买家页面另需显式设置 NEXT_PUBLIC_POINTS_ENABLED=1。
  */
 
 export interface RedeemTier {

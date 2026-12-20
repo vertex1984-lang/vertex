@@ -230,6 +230,7 @@ const commentFn = require(path.join(ROOT, 'functions/api/social/comment.ts'));
 const socialWishlistFn = require(path.join(ROOT, 'functions/api/social/wishlist.ts'));
 const migrateFn = require(path.join(ROOT, 'functions/api/social/migrate.ts'));
 const sessionLib = require(path.join(ROOT, 'functions/api/_session.ts'));
+const pointsFn = require(path.join(ROOT, 'functions/api/social/points.ts'));
 
 const SID_RE = /^[A-Za-z0-9_-]{43}$/;
 function seedSession(kv, sid, customerId, over = {}) {
@@ -1477,6 +1478,71 @@ async function testUnifiedSession() {
   }
 }
 
+async function testRewardsEntry() {
+  section('Rewards 正式入口：Shopify GID、开关、同源与兑换路由');
+  auth.resetAuthCachesForTest();
+  mock.tokenMode = 'ok';
+  const kv = new MockKV();
+  const sid = 'p'.repeat(43);
+  seedSession(kv, sid, CID_A);
+  const cookie = `mk_shopify_session=${sid}`;
+  const baseEnv = { ...makeEnv(kv), POINTS_ENABLED: '1' };
+
+  const disabled = await pointsFn.onRequestPost({
+    request: req(`${ORIGIN}/api/social/points`, { method: 'POST', body: { tier: 'coupon5' } }),
+    env: makeEnv(kv),
+  });
+  const disabledJson = await disabled.json();
+  ok(disabledJson.ok === false && disabledJson.disabled === true, '积分总开关默认关闭');
+
+  const noLogin = await pointsFn.onRequestPost({
+    request: req(`${ORIGIN}/api/social/points`, { method: 'POST', origin: ORIGIN, body: { tier: 'coupon5' } }),
+    env: baseEnv,
+  });
+  ok(noLogin.status === 401, '兑换无统一会话 → 401');
+
+  const bindings = [];
+  const db = {
+    batch: async () => [],
+    prepare(sql) {
+      return {
+        bind(...args) {
+          bindings.push({ sql, args });
+          return {
+            first: async () => sql.includes('AS balance') ? { balance: 0 } : null,
+            all: async () => ({ results: [] }),
+          };
+        },
+      };
+    },
+  };
+  const env = { ...baseEnv, SOCIAL_D1: db };
+  const cross = await pointsFn.onRequestPost({
+    request: req(`${ORIGIN}/api/social/points`, { method: 'POST', cookie, origin: 'https://evil.example', body: { tier: 'coupon5' } }),
+    env,
+  });
+  ok(cross.status === 403, '兑换跨源请求 → 403');
+
+  const unknown = await pointsFn.onRequestPost({
+    request: req(`${ORIGIN}/api/social/points`, { method: 'POST', cookie, origin: ORIGIN, body: { tier: 'unknown' } }),
+    env,
+  });
+  const unknownJson = await unknown.json();
+  ok(unknown.status === 400 && unknownJson.error === 'Unknown reward tier', '临时 503 已移除，非法档位进入正式校验');
+
+  const summary = await pointsFn.onRequestGet({
+    request: req(`${ORIGIN}/api/social/points`, { cookie }),
+    env,
+  });
+  const summaryJson = await summary.json();
+  ok(summaryJson.ok === true && summaryJson.balance === 0 && summaryJson.uid === CID_A.slice(0, 8), 'Rewards GET 使用统一会话并返回 D1 概览');
+  const customerQueries = bindings.slice(-4);
+  ok(customerQueries.length === 4 && customerQueries.every((entry) => entry.args[0] === CID_A), '余额、流水、权益和月限均绑定完整 Shopify Customer GID');
+
+  const rewardsSrc = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/account/rewards/RewardsClient.tsx'), 'utf8');
+  ok(rewardsSrc.includes('NEXT_PUBLIC_POINTS_ENABLED') && rewardsSrc.includes('Sign in with Shopify') && !rewardsSrc.includes('Sign in with email'), 'Rewards 页面受前端显式开关控制并引导 Shopify 登录');
+}
+
 (async () => {
   try {
     await testCallback();
@@ -1489,6 +1555,7 @@ async function testUnifiedSession() {
     await testGapLikes();
     await testRetired();
     await testUnifiedSession();
+    await testRewardsEntry();
     await testFrontendQueue();
   } catch (e) {
     failed++;

@@ -13,11 +13,12 @@ import { ACCOUNT_PORTAL_URL } from '@/lib/account-orders';
  *   statusPageUrl 深链；降级骨架可渲染、诚实提示
  * - Scenes you liked：mine=1 权威列表 + mergedLookbookItems 服务端映射（可进场景页、可取消）
  * - 地址/订单/退货 → Shopify 托管门户；favorites 卡片文案按登录态区分
- * - 积分/券包/推荐：仅入口占位 + "未启用"诚实文案；评论/UGC：即将上线
+ * - 积分/券包：按 NEXT_PUBLIC_POINTS_ENABLED 显示正式入口或未启用文案；推荐：未启用
  * - Best Sellers / New Arrivals / Inspiration 内容位：登录态无关
  * - ?logout=local：明示「本设备已退出，Shopify 统一退出未完成」
  */
 export default function AccountOverviewPage() {
+  const pointsEnabled = process.env.NEXT_PUBLIC_POINTS_ENABLED === '1';
   // 服务端构建 imageId → 场景卡映射（mergedLookbookItems 依赖产品库，只能服务端用）
   const scenesByImage: Record<string, LikedSceneMeta> = {};
   for (const item of mergedLookbookItems()) {
@@ -72,12 +73,13 @@ export default function AccountOverviewPage() {
         </div>
       </section>
 
-      {/* 占位入口：绝不接资金权益；诚实"未启用"文案 */}
       <section className="grid gap-3 sm:grid-cols-2">
-        <a href={v2url('/account/rewards/')} className="rounded-2xl border border-dashed border-warm-gray bg-cream/60 p-4 opacity-80 transition hover:opacity-100">
-          <p className="text-sm font-semibold text-charcoal-light">Rewards</p>
+        <a href={v2url('/account/rewards/')} className={`rounded-2xl border bg-cream/60 p-4 transition hover:border-brand/50 ${pointsEnabled ? 'border-warm-gray' : 'border-dashed border-warm-gray opacity-80 hover:opacity-100'}`}>
+          <p className={`text-sm font-semibold ${pointsEnabled ? 'text-charcoal' : 'text-charcoal-light'}`}>Rewards</p>
           <p className="mt-0.5 text-xs text-charcoal-light">
-            Points and coupons are being prepared — nothing is issued or redeemed yet.
+            {pointsEnabled
+              ? 'View your points, redeem rewards and find your discount codes.'
+              : 'Points and coupons are being prepared — nothing is issued or redeemed yet.'}
           </p>
         </a>
         <div className="rounded-2xl border border-dashed border-warm-gray bg-cream/60 p-4 opacity-80">
