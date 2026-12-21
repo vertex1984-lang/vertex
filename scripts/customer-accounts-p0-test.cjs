@@ -231,6 +231,7 @@ const socialWishlistFn = require(path.join(ROOT, 'functions/api/social/wishlist.
 const migrateFn = require(path.join(ROOT, 'functions/api/social/migrate.ts'));
 const sessionLib = require(path.join(ROOT, 'functions/api/_session.ts'));
 const pointsFn = require(path.join(ROOT, 'functions/api/social/points.ts'));
+const shopifyLib = require(path.join(ROOT, 'functions/api/social/_shopify.ts'));
 
 const SID_RE = /^[A-Za-z0-9_-]{43}$/;
 function seedSession(kv, sid, customerId, over = {}) {
@@ -1537,6 +1538,7 @@ async function testRewardsEntry() {
   const summaryJson = await summary.json();
   ok(summaryJson.ok === true && summaryJson.balance === 0 && summaryJson.uid === CID_A.slice(0, 8), 'Rewards GET 使用统一会话并返回 D1 概览');
   ok(summaryJson.tiers.every((tier) => !/[\u3400-\u9fff]/.test(`${tier.title} ${tier.desc}`)), 'Rewards 档位标题与描述均为英文');
+  ok(summaryJson.tiers.find((tier) => tier.type === 'freeship')?.desc.includes("below $49 that doesn't already qualify"), '免邮档位提示满 $49 订单无需使用');
   const customerQueries = bindings.slice(-4);
   ok(customerQueries.length === 4 && customerQueries.every((entry) => entry.args[0] === CID_A), '余额、流水、权益和月限均绑定完整 Shopify Customer GID');
 
@@ -1544,6 +1546,51 @@ async function testRewardsEntry() {
   ok(rewardsSrc.includes('NEXT_PUBLIC_POINTS_ENABLED') && rewardsSrc.includes('Sign in with Shopify') && !rewardsSrc.includes('Sign in with email'), 'Rewards 页面受前端显式开关控制并引导 Shopify 登录');
   const aftersaleSrc = fs.readFileSync(path.join(ROOT, 'functions/api/social/_orders-d1.ts'), 'utf8');
   ok(aftersaleSrc.includes("(entitlement.kind === 'coupon' || entitlement.kind === 'freeship')"), '取消未使用的 coupon 与 freeship 均进入 Shopify 停券流程');
+}
+
+async function testRewardsDiscountEligibility() {
+  section('Rewards 折扣券：仅兑换买家可用');
+  const realFetch = global.fetch;
+  const variables = [];
+  try {
+    global.fetch = async (url, init = {}) => {
+      const u = String(url);
+      if (u === 'https://shop.test/admin/oauth/access_token') {
+        return jsonRes({ access_token: 'admin-test-token', expires_in: 86400 });
+      }
+      if (u === 'https://shop.test/admin/api/2025-01/graphql.json') {
+        const payload = JSON.parse(init.body);
+        variables.push(payload.variables);
+        if (payload.query.includes('discountCodeBasicCreate')) {
+          return jsonRes({ data: { discountCodeBasicCreate: { codeDiscountNode: { id: 'gid://shopify/DiscountCodeNode/basic' }, userErrors: [] } } });
+        }
+        if (payload.query.includes('discountCodeFreeShippingCreate')) {
+          return jsonRes({ data: { discountCodeFreeShippingCreate: { codeDiscountNode: { id: 'gid://shopify/DiscountCodeNode/shipping' }, userErrors: [] } } });
+        }
+      }
+      throw new Error(`unmocked Admin fetch: ${u}`);
+    };
+    const env = {
+      SHOPIFY_ADMIN_SHOP: 'shop.test',
+      SHOPIFY_ADMIN_CLIENT_ID: 'admin-client',
+      SHOPIFY_ADMIN_CLIENT_SECRET: 'admin-secret',
+    };
+    const fixed = await shopifyLib.createFixedDiscountCode(env, {
+      code: 'TEST-COUPON', amount: 5, minSpent: '30.00', title: 'Test coupon', customerId: CID_A,
+    });
+    const free = await shopifyLib.createFreeShippingCode(env, {
+      code: 'TEST-FREESHIP', title: 'Test free shipping', customerId: CID_A,
+    });
+    ok(fixed.ok === true && free.ok === true && variables.length === 2, 'coupon 与 freeship 均成功调用 Shopify 创建接口');
+    const fixedContext = variables[0].basicCodeDiscount.context;
+    const freeContext = variables[1].freeShippingCodeDiscount.context;
+    ok(JSON.stringify(fixedContext) === JSON.stringify({ customers: { add: [CID_A] } }) && !JSON.stringify(fixedContext).includes(CID_B), '$5 券 context 只包含兑换买家 A，不包含买家 B');
+    ok(JSON.stringify(freeContext) === JSON.stringify({ customers: { add: [CID_A] } }) && !JSON.stringify(freeContext).includes(CID_B), '免邮券 context 只包含兑换买家 A，不包含买家 B');
+    const pointsSrc = fs.readFileSync(path.join(ROOT, 'functions/api/social/points.ts'), 'utf8');
+    ok((pointsSrc.match(/customerId: session\.uid/g) || []).length >= 2, '正式兑换路由把统一会话的完整 Customer GID 传给两种建券函数');
+  } finally {
+    global.fetch = realFetch;
+  }
 }
 
 (async () => {
@@ -1559,6 +1606,7 @@ async function testRewardsEntry() {
     await testRetired();
     await testUnifiedSession();
     await testRewardsEntry();
+    await testRewardsDiscountEligibility();
     await testFrontendQueue();
   } catch (e) {
     failed++;

@@ -85,8 +85,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         amount: entitlement.amount ?? tier.amount ?? 5,
         minSpent: entitlement.minSpent ?? tier.minSpent,
         title,
+        customerId: session.uid,
       })
-    : await createFreeShippingCode(env, { code: entitlement.code!, title });
+    : await createFreeShippingCode(env, { code: entitlement.code!, title, customerId: session.uid });
   if (!generated.ok || !generated.result?.nodeId) {
     const message = generated.errors?.[0] || 'Shopify did not return a discount node ID';
     await failRedemption(env.SOCIAL_D1, reserved.requestDbId, message);

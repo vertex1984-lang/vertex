@@ -106,10 +106,10 @@ export interface DiscountResult {
   nodeId: string;
 }
 
-/** 生成固定金额折扣码（minSpent 门槛、组合全关、每人 1 次、90 天有效期） */
+/** 生成固定金额折扣码（仅限兑换买家、minSpent 门槛、组合全关、每人 1 次、90 天有效期） */
 export async function createFixedDiscountCode(
   env: ShopifyEnv,
-  opts: { code: string; amount: number; minSpent?: string; title: string }
+  opts: { code: string; amount: number; minSpent?: string; title: string; customerId: string }
 ): Promise<{ ok: boolean; errors?: string[]; result?: DiscountResult }> {
   const startsAt = new Date();
   const endsAt = new Date(Date.now() + 90 * 24 * 3600 * 1000);
@@ -134,7 +134,7 @@ export async function createFixedDiscountCode(
         value: { discountAmount: { amount: opts.amount, appliesOnEachItem: false } },
         items: { all: true },
       },
-      context: { all: 'ALL' },
+      context: { customers: { add: [opts.customerId] } },
       appliesOncePerCustomer: true,
       usageLimit: 1,
     },
@@ -151,10 +151,10 @@ export async function createFixedDiscountCode(
   return { ok: true, result: { code: opts.code, kind: 'coupon', nodeId: data.discountCodeBasicCreate.codeDiscountNode.id } };
 }
 
-/** 生成免邮折扣码（组合全关、每人 1 次、90 天有效期） */
+/** 生成免邮折扣码（仅限兑换买家、组合全关、每人 1 次、90 天有效期） */
 export async function createFreeShippingCode(
   env: ShopifyEnv,
-  opts: { code: string; title: string }
+  opts: { code: string; title: string; customerId: string }
 ): Promise<{ ok: boolean; errors?: string[]; result?: DiscountResult }> {
   const startsAt = new Date();
   const endsAt = new Date(Date.now() + 90 * 24 * 3600 * 1000);
@@ -173,7 +173,7 @@ export async function createFreeShippingCode(
       endsAt: endsAt.toISOString(),
       combinesWith: { productDiscounts: false, orderDiscounts: false, shippingDiscounts: false },
       destination: { all: true },
-      context: { all: 'ALL' },
+      context: { customers: { add: [opts.customerId] } },
       appliesOncePerCustomer: true,
       usageLimit: 1,
     },
