@@ -46,7 +46,7 @@ export default function AccountNav() {
       nav.removeEventListener('scroll', update);
       observer.disconnect();
     };
-  }, [pathname]);
+  }, [pathname, status?.loggedIn]);
 
   async function signOut() {
     if (signingOut) return;

@@ -1384,6 +1384,7 @@ async function testGapLikes() {
   const accountNavSrc = fs.readFileSync(path.join(ROOT, 'src/components/v2/AccountNav.tsx'), 'utf8');
   const accountSocialSrc = fs.readFileSync(path.join(ROOT, 'src/components/v2/AccountSocialModules.tsx'), 'utf8');
   ok(accountNavSrc.includes('scrollIntoView') && accountNavSrc.includes('Scroll account tabs right'), '移动端账号标签自动定位并提供右侧滑动提示');
+  ok(accountNavSrc.includes('[pathname, status?.loggedIn]'), '登录状态加载后重新居中激活标签并刷新右侧滑动提示');
   ok(accountNavSrc.includes('useShopifyStatus') && accountNavSrc.includes('status?.loggedIn &&'), '账号导航仅在 Shopify 已登录时显示唯一退出入口');
   ok(!accountSocialSrc.includes('shopifyLogout') && !accountSocialSrc.includes('Signing out'), '账号信息卡移除重复 Sign out，仅保留买家身份');
   const regSrc = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/register/page.tsx'), 'utf8');
