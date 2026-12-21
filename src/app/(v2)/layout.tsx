@@ -4,6 +4,7 @@ import BackToTop from "@/components/BackToTop";
 import MiniCart from "@/components/MiniCart";
 import ChatWidget from "@/components/ChatWidget";
 import ScrollRestoration from "@/components/v2/ScrollRestoration";
+import RefCapture from "@/components/v2/RefCapture";
 import { Suspense } from "react";
 import { stylesByCategory } from "@/data/style-tagged";
 import { beddingMaterialSubs } from "@/lib/bedding-nav-subs";
@@ -32,6 +33,8 @@ export default function V2Layout({
       <Suspense fallback={null}>
         <ScrollRestoration />
       </Suspense>
+      {/* 推荐归因首触捕获（2026-12-13 收口批 R6：?ref={uid} → 30 天首触 cookie） */}
+      <RefCapture />
     </div>
   );
 }

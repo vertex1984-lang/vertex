@@ -1,16 +1,14 @@
 import type { Metadata } from 'next';
 import RewardsClient from './RewardsClient';
-import AccountGuard from '@/components/v2/AccountGuard';
 
-/** /account/rewards 静态壳（T2 My Rewards；守卫 2026-12-08 起由本页 AccountGuard 提供） */
+/**
+ * /account/rewards ——「My Points & Rewards」积分商城。
+ * 账号口径 = verified Shopify Customer GID；完整功能需显式开启 NEXT_PUBLIC_POINTS_ENABLED。
+ */
 export const metadata: Metadata = {
-  title: 'My Rewards',
+  title: 'My Points & Rewards',
 };
 
 export default function RewardsPage() {
-  return (
-    <AccountGuard>
-      <RewardsClient />
-    </AccountGuard>
-  );
+  return <RewardsClient />;
 }

@@ -38,3 +38,6 @@ export const CF_ACCOUNT_ID = process.env.CF_ACCOUNT_ID || '29c026769c78d66267d0e
 export const CF_KV_ORDER_STATUS_ID = process.env.CF_KV_ORDER_STATUS_ID || '94afe8a5106e40fb8e52a5d5ea205962';
 /** Cloudflare API token（需 Workers KV Storage 编辑权限，无默认值，服务器/本地 .env 配置） */
 export const CF_API_TOKEN = process.env.CF_API_TOKEN || '';
+/** Cloudflare 管理 API（Pages Functions＋D1；仅 VPS 服务端持有密钥） */
+export const PAGES_ADMIN_API_BASE = process.env.PAGES_ADMIN_API_BASE || '';
+export const PAGES_ADMIN_API_SECRET = process.env.PAGES_ADMIN_API_SECRET || '';

@@ -11,7 +11,7 @@ import { v2url } from '@/lib/v2paths';
  * V2WishCard —— 心愿解锁卡（2026-11-27，/drop-home 心愿区与 /next-drops 专区页共用）。
  * Concept 徽章 + 心愿进度条（与预售 claimed 同一视觉语言）+ Want it。
  * 2026-11-28 用户定：Want it 与产品卡心形统一行为——接 favorites 设施
- * （localStorage + 广播事件，/favorites 页可见），点按不再只是跳 PDP；
+ * （localStorage + 广播事件，/account/wishlist 页可见），点按不再只是跳 PDP；
  * 正式版（二期）接后端真实计数与邮箱收集。卡身是 <a>，按钮须 preventDefault + stopPropagation。
  */
 export default function V2WishCard({ wish, product }: { wish: WishItem; product: MakimooProduct }) {

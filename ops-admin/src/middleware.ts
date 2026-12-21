@@ -7,11 +7,11 @@ export async function middleware(req: NextRequest) {
   const session = await verifySession(token);
   const isAuthPage = pathname.startsWith('/login');
   const isAuthApi = pathname.startsWith('/api/auth/');
-  // 心愿单云接口（批次 2）：调用方是 vertex 买家浏览器（无 admin 会话），
-  // 不走本中间件，接口内部以 x-wishlist-token 共享密钥自保（见 api/wishlist/route.ts）。
-  // ⚠ 前缀 startsWith 同时覆盖 /api/wishlist-capture（批次 5 游客留资，2026-11-17）——
-  // 若把这里收窄成精确匹配，必须把新路径显式加进放行清单，否则捕获面板提交会 302 到登录页
+  // 买家写接口仅放行到 Pages 的兼容代理；管理读取和审核仍要求 admin 会话。
   const isWishlistApi = pathname.startsWith('/api/wishlist');
+  const isPublicWishlist =
+    (pathname === '/api/wishlist' && (req.method === 'POST' || req.nextUrl.searchParams.has('customerId'))) ||
+    (pathname === '/api/wishlist-capture' && req.method === 'POST');
   // 评价提交（批次 3）：仅放行买家 POST（x-review-token 自保）；
   // 同路径的 GET/PATCH/DELETE 为后台审核操作，仍走会话保护
   const isPublicReviewSubmit = pathname === '/api/reviews' && req.method === 'POST';
@@ -33,7 +33,7 @@ export async function middleware(req: NextRequest) {
 
   if (!session) {
     if (
-      isAuthPage || isAuthApi || isWishlistApi ||
+      isAuthPage || isAuthApi || isPublicWishlist ||
       isPublicReviewSubmit || isPublicNotifySubmit || isPublicRewards || isBuyerApiPreflight
     ) {
       return NextResponse.next();

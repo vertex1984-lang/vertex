@@ -23,6 +23,9 @@ import { useToast } from '@/components/Toast';
 import { resolveUrl, shopifyImageUrl } from '@/lib/paths';
 import { v2url } from '@/lib/v2paths';
 import { preorderOf } from '@/data/preorder';
+import V2LikeHeart from './V2LikeHeart';
+import { useSocialLikeState } from './useSocialLikes';
+import SceneComments from './SceneComments';
 
 type SceneCard = Pick<
   SceneViewData,
@@ -57,6 +60,10 @@ export default function SceneView({
   const [addingOne, setAddingOne] = useState(false);
 
   const active = scene.hotspots.find((h) => hkey(h) === activeKey) ?? null;
+
+  // 社交三期（2026-12-08 需求1）：详情页大图点赞——imageId = 场景图路径，与 /drop-home、
+  // /inspiration 同口径，三页计数互通；未登录预点引导 / SOCIAAL_KV 降级均由共享 hook 处理。
+  const like = useSocialLikeState([scene.heroImage]);
 
   const selectedItems = useMemo(
     () => scene.hotspots.filter((h) => selected.has(hkey(h))),
@@ -185,6 +192,13 @@ const hasUnpriced = pricedItems.length < selectedItems.length;
             className={`block w-full h-auto select-none ${scene.heroWide ? '' : 'lg:w-auto lg:h-full'}`}
             draggable={false}
           />
+          {/* 社交三期：大图右下角点赞（V2LikeHeart 无 pos prop，位置组件内固定） */}
+          <V2LikeHeart
+            imageId={scene.heroImage}
+            count={like.counts[scene.heroImage] || 0}
+            liked={like.liked[scene.heroImage] === true}
+            onToggle={like.toggle}
+          />
           {scene.hotspots.map((h) => (
             <button
               key={hkey(h)}
@@ -281,6 +295,27 @@ const hasUnpriced = pricedItems.length < selectedItems.length;
           ))}
         </ul>
       </section>
+
+      {/* 社交三期（2026-12-08 需求2）：场景评价区（倒序 load more / 登录可写 / 每人每场景 1 条） */}
+      {like.hint && (
+        // 悬浮 toast（2026-12-08 用户定）：fixed 钉视口底部；登录引导类常驻带 ×
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 flex w-fit max-w-[92vw] items-center rounded-lg bg-charcoal/90 px-4 py-1.5 text-xs text-white shadow-lg">
+          {like.hint}
+          {like.hint.includes('Sign in') && (
+            <a href={v2url('/account/')} className="ml-2 font-semibold text-brand underline underline-offset-2">
+              Sign in
+            </a>
+          )}
+          <button
+            onClick={like.dismissHint}
+            aria-label="Dismiss"
+            className="ml-2 text-white/60 transition hover:text-white"
+          >
+            ×
+          </button>
+        </div>
+      )}
+      <SceneComments scene={scene.slug} />
 
       {/* 换风格切换 */}
       {otherScenes.length > 0 && (

@@ -14,19 +14,35 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError('');
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    });
-    const data = await res.json().catch(() => ({}));
-    setLoading(false);
-    if (!res.ok) {
-      setError(data.error || '登录失败');
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        redirect: 'manual',
+        body: JSON.stringify({ username, password }),
+      });
+      if (res.type === 'opaqueredirect') {
+        window.location.assign('/api/auth/login?access=reauth');
+        return;
+      }
+      if (res.redirected && new URL(res.url).hostname.endsWith('.cloudflareaccess.com')) {
+        window.location.assign(res.url);
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || '登录失败');
+        return;
+      }
+      router.replace('/dashboard');
+      router.refresh();
+    } catch {
+      setError('正在重新验证安全会话…');
+      window.location.assign('/api/auth/login?access=reauth');
       return;
+    } finally {
+      setLoading(false);
     }
-    router.replace('/dashboard');
-    router.refresh();
   }
 
   return (

@@ -106,7 +106,7 @@ export default function GroupProductCard({
     (parseFloat(saleCompareAt) || 0) > (parseFloat(price) || 0);
 
   // Want it 心形（仅 Concept 卡渲染，见下方按钮）：与 PDP 收藏同一 localStorage + 广播事件，
-  // 收藏值 = 组代表产品 id（与 PdpFavoriteButton / /favorites 页目录口径一致）
+  // 收藏值 = 组代表产品 id（与 PdpFavoriteButton / /account/wishlist 页目录口径一致）
   const [fav, setFav] = useState(false);
   useEffect(() => {
     if (!isConcept) return;

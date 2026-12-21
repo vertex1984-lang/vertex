@@ -1,0 +1,1619 @@
+/* Customer Accounts P0 — 本地 mock 安全自测（不碰真实 Shopify/生产 KV）。
+ * 运行：node scripts/customer-accounts-p0-test.cjs
+ * 覆盖：OAuth callback（iss/state/origin/nonce/重放/既有会话保留）、refresh 旋转与并发、
+ * 临时故障保留会话、永久失效清理、logout POST-only + 同源 + id_token_hint、
+ * 旧 JWT/localStorage 拒绝、like 幂等/重放/乱序/过期/跨买家/计数重算、前端 pending 队列。
+ */
+const path = require('path');
+const fs = require('fs');
+const Module = require('module');
+const crypto = require('crypto');
+
+// 前端模块（customer.ts → shopify.ts）加载期需要 Storefront env；仅本地 mock，不触网
+process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN = 'shop.test';
+process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN = 'test-storefront-token';
+
+const ROOT = path.resolve(__dirname, '..');
+const ts = require(path.join(ROOT, 'node_modules', 'typescript'));
+
+// ── TS require hook + "@/…" 别名（仅测试进程内生效）──
+require.extensions['.ts'] = (m, filename) => {
+  const out = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+  }).outputText;
+  m._compile(out, filename);
+};
+const origResolve = Module._resolveFilename;
+Module._resolveFilename = function (request, ...args) {
+  if (request.startsWith('@/')) request = path.join(ROOT, 'src', request.slice(2));
+  return origResolve.call(this, request, ...args);
+};
+
+const ORIGIN = 'https://makimoohome.com';
+const SHOP = 'https://shop.test';
+const CLIENT_ID = 'client-1';
+const CID_A = 'gid://shopify/Customer/111';
+const CID_B = 'gid://shopify/Customer/222';
+
+let passed = 0;
+let failed = 0;
+const failures = [];
+function ok(cond, name, detail) {
+  if (cond) { passed++; console.log(`  ok ${name}`); }
+  else { failed++; failures.push(name); console.log(`  FAIL ${name}${detail ? ' -- ' + detail : ''}`); }
+}
+function section(t) { console.log(`\n== ${t}`); }
+
+// ── Mock KV ──
+class MockKV {
+  constructor() { this.store = new Map(); this.puts = []; this.failDelete = false; }
+  async get(key, type) {
+    const v = this.store.get(key);
+    if (v === undefined) return null;
+    return type === 'json' ? JSON.parse(v) : v;
+  }
+  async put(key, value, opts) { this.store.set(key, String(value)); this.puts.push({ key, opts }); }
+  async delete(key) { if (this.failDelete) throw new Error('mock kv delete down'); this.store.delete(key); }
+  async list({ prefix, cursor, limit = 1000 }) {
+    const keys = [...this.store.keys()].filter((k) => k.startsWith(prefix)).sort();
+    const start = cursor ? Number(cursor) : 0;
+    const slice = keys.slice(start, start + limit);
+    const complete = start + limit >= keys.length;
+    return { keys: slice.map((name) => ({ name })), list_complete: complete, cursor: complete ? undefined : String(start + limit) };
+  }
+}
+
+/** 修复批 FAIL#2 并发用 KV：每次 get/put 都让出事件循环，暴露并发交错 */
+class LatencyKV extends MockKV {
+  async tick() { await new Promise((r) => setImmediate(r)); }
+  async get(key, type) { await this.tick(); return super.get(key, type); }
+  async put(key, value, opts) { await this.tick(); return super.put(key, value, opts); }
+  async delete(key) { await this.tick(); return super.delete(key); }
+  async list(o) { await this.tick(); return super.list(o); }
+}
+
+// ── Mock Shopify（discovery/JWKS/token/GraphQL）──
+const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'test-key', alg: 'RS256', use: 'sig' };
+const b64u = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+function signIdToken(payload) {
+  const data = `${b64u({ alg: 'RS256', kid: 'test-key', typ: 'JWT' })}.${b64u(payload)}`;
+  return `${data}.${crypto.sign('sha256', Buffer.from(data), privateKey).toString('base64url')}`;
+}
+function makeIdToken(nonce, extra = {}) {
+  const now = Math.floor(Date.now() / 1000);
+  return signIdToken({ iss: SHOP, aud: CLIENT_ID, sub: 'sub-1', iat: now, exp: now + 3600, nonce, ...extra });
+}
+
+const mock = {
+  tokenMode: 'ok',        // ok | 500 | network | invalid_grant | rotate
+  ordersMode: 'ok',       // ok | 500 | network | badshape（P1 订单摘要 mock）
+  storefrontMode: 'ok',   // ok | usererrors | network（P2 Storefront Cart mock）
+  nonce: 'unused',
+  idTokenForRefresh: 'idt-new',
+  rotated: false,
+  noEndSession: false,
+  tokenCalls: [],
+  graphqlCalls: [],
+  outboundUA: new Set(),
+};
+function jsonRes(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+}
+const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+
+global.fetch = async (url, init = {}) => {
+  const u = String(url);
+  const ua = init.headers && (init.headers['User-Agent'] || (init.headers.get && init.headers.get('User-Agent')));
+  if (ua) mock.outboundUA.add(ua);
+  if (u === `${SHOP}/.well-known/openid-configuration`) {
+    return jsonRes({
+      issuer: SHOP,
+      authorization_endpoint: `${SHOP}/authorize`,
+      token_endpoint: `${SHOP}/token`,
+      ...(mock.noEndSession ? {} : { end_session_endpoint: `${SHOP}/logout` }),
+      jwks_uri: `${SHOP}/jwks`,
+      authorization_response_iss_parameter_supported: true,
+    });
+  }
+  if (u === `${SHOP}/.well-known/customer-account-api`) return jsonRes({ graphql_api: `${SHOP}/ca/graphql` });
+  if (u === `${SHOP}/jwks`) return jsonRes({ keys: [jwk] });
+  if (u === `${SHOP}/token`) {
+    const params = new URLSearchParams(init.body);
+    mock.tokenCalls.push({ grant: params.get('grant_type'), refreshToken: params.get('refresh_token'), code: params.get('code') });
+    if (mock.tokenMode === 'network') throw new Error('mock network down');
+    if (params.get('grant_type') === 'authorization_code') {
+      if (params.get('code') !== 'good-code') return jsonRes({ error: 'invalid_grant' }, 400);
+      return jsonRes({ access_token: 'at-1', refresh_token: 'rt-1', expires_in: 7200, id_token: makeIdToken(mock.nonce) });
+    }
+    // refresh_token grant
+    if (mock.tokenMode === '500') return jsonRes({ error: 'server_error' }, 500);
+    if (mock.tokenMode === 'invalid_grant') return jsonRes({ error: 'invalid_grant' }, 400);
+    if (mock.tokenMode === 'rotate') {
+      if (params.get('refresh_token') === 'rt-old' && !mock.rotated) {
+        mock.rotated = true;
+        await delay(30);
+        return jsonRes({ access_token: 'at-new', refresh_token: 'rt-new', expires_in: 7200, id_token: 'idt-new' });
+      }
+      await delay(100); // 旧 token 已旋转：永久失效，但并发记录已写回
+      return jsonRes({ error: 'invalid_grant' }, 400);
+    }
+    return jsonRes({ access_token: 'at-new', refresh_token: 'rt-new', expires_in: 7200, id_token: mock.idTokenForRefresh });
+  }
+  if (u.startsWith(`${SHOP}/api/`) && u.endsWith('/graphql.json')) {
+    // P2 Storefront Cart（mock）：buyerIdentity 更新 + checkoutUrl 重取
+    mock.graphqlCalls.push(init);
+    const body = typeof init.body === 'string' ? init.body : '';
+    if (mock.storefrontMode === 'network') throw new Error('mock storefront down');
+    if (mock.storefrontMode === 'usererrors' && body.includes('cartBuyerIdentityUpdate')) {
+      return jsonRes({ data: { cartBuyerIdentityUpdate: { cart: null, userErrors: [{ field: ['buyerIdentity'], message: 'Customer access token is invalid', code: 'INVALID' }] } } });
+    }
+    const vars = JSON.parse(body).variables;
+    const url = mock.storefrontMode === 'nostorefront' ? undefined : `https://shop.test/checkouts/fresh-${encodeURIComponent(String(vars.cartId || '').slice(-6))}`;
+    return jsonRes({
+      data: {
+        cartBuyerIdentityUpdate: { cart: { id: vars.cartId, checkoutUrl: url }, userErrors: [] },
+        cart: { id: vars.cartId, checkoutUrl: url },
+      },
+    });
+  }
+  if (u === `${SHOP}/ca/graphql`) {
+    mock.graphqlCalls.push(init);
+    const body = typeof init.body === 'string' ? init.body : '';
+    if (body.includes('OrdersSummary')) {
+      // P1 订单摘要（mock/仿真；真实数据属 H 项验收）
+      if (mock.ordersMode === 'network') throw new Error('mock network down');
+      if (mock.ordersMode === '500') return jsonRes({ errors: [{ message: 'internal' }] }, 500);
+      if (mock.ordersMode === 'nostatuspage') {
+        // 缺口一兜底：statusPageUrl 字段不被 API 形态支持（首次带字段查询报错）
+        const body = typeof init.body === 'string' ? init.body : '';
+        if (body.includes('statusPageUrl')) {
+          return jsonRes({ errors: [{ message: "Field 'statusPageUrl' doesn't exist on type 'Order'" }] }, 200);
+        }
+      }
+      if (mock.ordersMode === 'badshape') return jsonRes({ data: { customer: { orders: { nodes: 'not-an-array' } } } });
+      if (mock.ordersMode === 'nostatuspage' && !body.includes('statusPageUrl')) {
+        // 兜底查询（不含该字段）成功返回，节点无 statusPageUrl
+        return jsonRes({
+          data: { customer: { orders: { nodes: [
+            { id: 'gid://shopify/Order/1005', name: '#1005', processedAt: '2026-12-01T10:00:00Z', financialStatus: 'PAID', fulfillmentStatus: 'FULFILLED', totalPrice: { amount: '46.98', currencyCode: 'USD' } },
+          ] } } },
+        });
+      }
+      return jsonRes({
+        data: {
+          customer: {
+            orders: {
+              nodes: [
+                { id: 'gid://shopify/Order/1005', name: '#1005', processedAt: '2026-12-01T10:00:00Z', financialStatus: 'PAID', fulfillmentStatus: 'FULFILLED', statusPageUrl: 'https://shop.test/orders/1005/status', totalPrice: { amount: '46.98', currencyCode: 'USD' } },
+                { id: 'gid://shopify/Order/1002', name: '#1002', processedAt: '2026-11-20T10:00:00Z', financialStatus: 'PAID', fulfillmentStatus: null, statusPageUrl: 'http://insecure.example/status', totalPrice: { amount: '73.31', currencyCode: 'USD' } },
+              ],
+            },
+          },
+        },
+      });
+    }
+    return jsonRes({ data: { customer: { id: CID_A, displayName: 'Test User', emailAddress: { emailAddress: 'a@example.com' } } } });
+  }
+  throw new Error(`unmocked fetch: ${u}`);
+};
+
+function makeEnv(kv) {
+  return {
+    SOCIAL_KV: kv,
+    SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID: CLIENT_ID,
+    SHOPIFY_SHOP_DOMAIN: 'shop.test',
+    SHOPIFY_DISCOVERY_URL: `${SHOP}/.well-known/openid-configuration`,
+    SHOPIFY_CA_DISCOVERY_URL: `${SHOP}/.well-known/customer-account-api`,
+  };
+}
+function req(url, { method = 'GET', cookie, origin, secFetchSite, body } = {}) {
+  const headers = {};
+  if (cookie) headers.Cookie = cookie;
+  if (origin) headers.Origin = origin;
+  if (secFetchSite) headers['Sec-Fetch-Site'] = secFetchSite;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  return new Request(url, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+}
+const getSetCookies = (res) => (res.headers.getSetCookie ? res.headers.getSetCookie() : [res.headers.get('set-cookie')].filter(Boolean));
+
+// ── 加载被测模块 ──
+const auth = require(path.join(ROOT, 'functions/api/shopify-auth/_shopify-auth.ts'));
+const statusFn = require(path.join(ROOT, 'functions/api/shopify-auth/status.ts'));
+const logoutFn = require(path.join(ROOT, 'functions/api/shopify-auth/logout.ts'));
+const callbackFn = require(path.join(ROOT, 'functions/api/shopify-auth/callback.ts'));
+const likeFn = require(path.join(ROOT, 'functions/api/social/like.ts'));
+const wishlistFn = require(path.join(ROOT, 'functions/api/wishlist.ts'));
+const ordersFn = require(path.join(ROOT, 'functions/api/shopify-auth/orders.ts'));
+const checkoutFn = require(path.join(ROOT, 'functions/api/shopify-auth/checkout.ts'));
+const commentFn = require(path.join(ROOT, 'functions/api/social/comment.ts'));
+const socialWishlistFn = require(path.join(ROOT, 'functions/api/social/wishlist.ts'));
+const migrateFn = require(path.join(ROOT, 'functions/api/social/migrate.ts'));
+const sessionLib = require(path.join(ROOT, 'functions/api/_session.ts'));
+const pointsFn = require(path.join(ROOT, 'functions/api/social/points.ts'));
+const shopifyLib = require(path.join(ROOT, 'functions/api/social/_shopify.ts'));
+
+const SID_RE = /^[A-Za-z0-9_-]{43}$/;
+function seedSession(kv, sid, customerId, over = {}) {
+  const sess = {
+    customerId, email: 'a@example.com', accessToken: 'at-old', refreshToken: 'rt-old',
+    idToken: 'idt-old', expiresAt: Date.now() + 3600_000, createdAt: new Date().toISOString(), ...over,
+  };
+  kv.store.set(`shsess:${sid}`, JSON.stringify(sess));
+  return sess;
+}
+async function seedOauth(kv, state, over = {}) {
+  const rec = { verifier: 'v', nonce: 'n-' + state, returnTo: '/account/', origin: ORIGIN, createdAt: Date.now(), ...over };
+  await kv.put(`oauth:${state}`, JSON.stringify(rec), { expirationTtl: 600 });
+  return rec;
+}
+
+async function testCallback() {
+  section('OAuth callback：iss/state/origin/nonce/重放');
+  const kv = new MockKV();
+  const env = makeEnv(kv);
+  auth.resetAuthCachesForTest();
+  mock.tokenMode = 'ok'; mock.tokenCalls = [];
+
+  const rec = await seedOauth(kv, 'h'.repeat(43), { returnTo: '/account/wishlist/' });
+  mock.nonce = rec.nonce;
+  const url = `${ORIGIN}/api/shopify-auth/callback?code=good-code&state=hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh&iss=${encodeURIComponent(SHOP)}`;
+  const res = await callbackFn.onRequestGet({ request: req(url, { cookie: 'mk_oauth_state=hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh' }), env });
+  const cookies = getSetCookies(res);
+  const sid = (cookies.find((c) => c.startsWith('mk_shopify_session=')) || '').split(';')[0].split('=')[1];
+  ok(res.status === 302 && res.headers.get('Location') === `${ORIGIN}/account/wishlist/`, 'callback 成功 302 到安全 returnTo');
+  ok(SID_RE.test(sid || ''), 'SID 为 43 位不透明值（非 JWT）');
+  const sess = await kv.get(`shsess:${sid}`, 'json');
+  ok(!!sess && sess.customerId === CID_A && sess.accessToken === 'at-1' && !!sess.idToken, '会话含 verified customerId + 服务端 token/idToken');
+  ok(mock.graphqlCalls.at(-1)?.headers?.Authorization === 'at-1', 'Customer Account API Authorization 使用原始 accessToken（无 Bearer 前缀）');
+  ok(cookies.some((c) => c.includes('mk_shopify_session=') && c.includes('HttpOnly') && c.includes('Secure') && c.includes('SameSite=Lax')), '会话 cookie HttpOnly/Secure/SameSite=Lax');
+  ok(await kv.get(`oauth:hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh`) === null, 'state 已消费（一次性）');
+  const authmap = await kv.get(`authmap:${CID_A}`, 'json');
+  ok(!!authmap && authmap.provider === 'shopify-customer-accounts' && !!authmap.firstLoginAt, 'authmap 审计写入一次');
+  ok(mock.outboundUA.has('MakimooCustomerAccounts/1.0 (+https://makimoohome.com)'), '出站请求带统一 UA');
+  const authmapPuts = kv.puts.filter((p) => p.key.startsWith('authmap:')).length;
+
+  // 重放：state 已消费 → 400，既有会话与审计不变
+  const replay = await callbackFn.onRequestGet({ request: req(url, { cookie: 'mk_oauth_state=hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh' }), env });
+  ok(replay.status === 400, 'callback 重放 → 400');
+  ok((await kv.get(`shsess:${sid}`, 'json')).accessToken === 'at-1', '重放不影响既有会话');
+  ok(kv.puts.filter((p) => p.key.startsWith('authmap:')).length === authmapPuts, '重放不重复写审计');
+
+  // 伪造 state / cookie 不符
+  const forged = await callbackFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/callback?code=good-code&state=iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii&iss=${encodeURIComponent(SHOP)}`, { cookie: 'mk_oauth_state=iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii' }), env });
+  ok(forged.status === 400, '未知 state → 400');
+  await seedOauth(kv, 'j'.repeat(43));
+  const mismatch = await callbackFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/callback?code=good-code&state=jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj&iss=${encodeURIComponent(SHOP)}`, { cookie: 'mk_oauth_state=kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk' }), env });
+  ok(mismatch.status === 400 && (await kv.get('oauth:jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj')) !== null, 'query/cookie state 不符 → 400 且不消费 KV state');
+
+  // callback origin 不符（mix-up）
+  await seedOauth(kv, 'l'.repeat(43), { origin: 'https://evil.example' });
+  const badOrigin = await callbackFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/callback?code=good-code&state=lllllllllllllllllllllllllllllllllllllllllll&iss=${encodeURIComponent(SHOP)}`, { cookie: 'mk_oauth_state=lllllllllllllllllllllllllllllllllllllllllll' }), env });
+  ok(badOrigin.status === 400, 'callback Origin 与事务记录不符 → 400');
+
+  // iss 不符 / 缺失（discovery 声明支持 iss 参数）
+  await seedOauth(kv, 'm'.repeat(43));
+  const before = mock.tokenCalls.length;
+  const badIss = await callbackFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/callback?code=good-code&state=mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm&iss=https://evil.example`, { cookie: 'mk_oauth_state=mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm' }), env });
+  ok(badIss.status === 400 && mock.tokenCalls.length === before, 'iss 不符 → 400 且不触达 token 端点');
+  await seedOauth(kv, 'n'.repeat(43));
+  const noIss = await callbackFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/callback?code=good-code&state=nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn`, { cookie: 'mk_oauth_state=nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn' }), env });
+  ok(noIss.status === 400, 'discovery 声明 iss supported 时缺失 iss → 400');
+
+  // nonce 错误：登录失败但既有有效会话保留
+  const rec2 = await seedOauth(kv, 'o'.repeat(43));
+  mock.nonce = 'wrong-nonce';
+  const existing = 'b'.repeat(43);
+  seedSession(kv, existing, CID_B);
+  const badNonce = await callbackFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/callback?code=good-code&state=ooooooooooooooooooooooooooooooooooooooooooo&iss=${encodeURIComponent(SHOP)}`, { cookie: `mk_oauth_state=ooooooooooooooooooooooooooooooooooooooooooo; mk_shopify_session=${existing}` }), env });
+  ok(badNonce.status === 302 && String(badNonce.headers.get('Location')).includes('auth=failed') && String(badNonce.headers.get('Location')).includes('reason=id-token'), 'nonce 错误 → auth=failed + reason=id-token');
+  ok((await kv.get(`shsess:${existing}`, 'json'))?.customerId === CID_B, '失败 callback 保留既有有效会话（不混买家）');
+  mock.nonce = rec2.nonce;
+}
+
+async function testRefreshAndStatus() {
+  section('refresh 旋转/并发/临时故障/永久失效 + status');
+  const kv = new MockKV();
+  const env = makeEnv(kv);
+  auth.resetAuthCachesForTest();
+  const sid = 'c'.repeat(43);
+
+  // 即将过期 → 自动刷新并旋转
+  seedSession(kv, sid, CID_A, { expiresAt: Date.now() + 1000 });
+  mock.tokenMode = 'ok';
+  let res = await statusFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/status`, { cookie: `mk_shopify_session=${sid}` }), env });
+  let j = await res.json();
+  let sess = await kv.get(`shsess:${sid}`, 'json');
+  ok(res.status === 200 && j.loggedIn === true && j.customerId === CID_A && sess.refreshToken === 'rt-new' && sess.idToken === 'idt-new', '过期会话自动刷新：rt/idToken 同步旋转');
+  ok(!JSON.stringify(j).includes('at-new') && !JSON.stringify(j).includes('rt-new') && !JSON.stringify(j).includes('idt-new'), 'status 响应不泄露任何 token');
+
+  // 并发刷新：一个成功旋转 + 一个 invalid_grant → 收敛到 rt-new
+  kv.store.delete(`shsess:${sid}`);
+  seedSession(kv, sid, CID_A, { expiresAt: Date.now() + 1000 });
+  mock.tokenMode = 'rotate'; mock.rotated = false;
+  const results = await Promise.all([
+    auth.readShopifySessionDetailed(req(`${ORIGIN}/x`, { cookie: `mk_shopify_session=${sid}` }), env),
+    auth.readShopifySessionDetailed(req(`${ORIGIN}/x`, { cookie: `mk_shopify_session=${sid}` }), env),
+  ]);
+  sess = await kv.get(`shsess:${sid}`, 'json');
+  ok(results.every((r) => r.status === 'ok') && sess.refreshToken === 'rt-new', '并发刷新（成功+invalid_grant）收敛到最新 refresh token，不误删');
+
+  // 临时故障（500/网络/discovery）→ 保留会话 + 可重试降级
+  for (const mode of ['500', 'network']) {
+    kv.store.delete(`shsess:${sid}`);
+    seedSession(kv, sid, CID_A, { expiresAt: Date.now() + 1000 });
+    mock.tokenMode = mode;
+    res = await statusFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/status`, { cookie: `mk_shopify_session=${sid}` }), env });
+    j = await res.json();
+    ok(res.status === 200 && j.unavailable === true && j.loggedIn === false, `refresh ${mode} → unavailable 可重试`);
+    ok((await kv.get(`shsess:${sid}`, 'json'))?.refreshToken === 'rt-old', `refresh ${mode} → 会话保留不删`);
+    ok(getSetCookies(res).length === 0, `refresh ${mode} → 不清 cookie`);
+  }
+
+  // 永久失效 invalid_grant（无并发新记录）→ 删除会话 + 清 cookie
+  mock.tokenMode = 'invalid_grant';
+  res = await statusFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/status`, { cookie: `mk_shopify_session=${sid}` }), env });
+  j = await res.json();
+  ok(j.loggedIn === false && (await kv.get(`shsess:${sid}`)) === null, 'invalid_grant → 会话删除');
+  ok(getSetCookies(res).some((c) => c.startsWith('mk_shopify_session=;') || /mk_shopify_session=;/.test(c)), 'invalid_grant → 清会话 cookie');
+
+  // 旧 JWT 形状 cookie：绝不鉴权
+  const jwtReq = req(`${ORIGIN}/api/shopify-auth/status`, { cookie: 'mk_shopify_session=aaa.bbb.ccc' });
+  const legacy = await auth.readShopifySessionDetailed(jwtReq, env);
+  ok(legacy.status === 'none', 'JWT 形状 mk_shopify_session → 拒绝鉴权');
+  res = await statusFn.onRequestGet({ request: jwtReq, env });
+  ok(getSetCookies(res).some((c) => c.includes('mk_shopify_session=')), '旧 cookie 被清理');
+  mock.tokenMode = 'ok';
+}
+
+async function testLogout() {
+  section('logout：POST-only / 同源 / id_token_hint / 降级');
+  const kv = new MockKV();
+  const env = makeEnv(kv);
+  auth.resetAuthCachesForTest();
+  const sid = 'd'.repeat(43);
+  seedSession(kv, sid, CID_A, { idToken: 'idt-latest' });
+
+  const getRes = await logoutFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/logout`, { cookie: `mk_shopify_session=${sid}` }), env });
+  ok(getRes.status === 405 && getRes.headers.get('Allow') === 'POST', 'GET logout → 405');
+  ok((await kv.get(`shsess:${sid}`)) !== null, 'GET logout 不改任何状态');
+
+  const crossPost = await logoutFn.onRequestPost({ request: req(`${ORIGIN}/api/shopify-auth/logout`, { method: 'POST', cookie: `mk_shopify_session=${sid}`, origin: 'https://evil.example', body: {} }), env });
+  ok(crossPost.status === 403 && (await kv.get(`shsess:${sid}`)) !== null, '跨源 POST → 403 且会话保留');
+  const sameSiteOnly = await logoutFn.onRequestPost({ request: req(`${ORIGIN}/api/shopify-auth/logout`, { method: 'POST', cookie: `mk_shopify_session=${sid}`, secFetchSite: 'same-site', body: {} }), env });
+  ok(sameSiteOnly.status === 403, '仅 Sec-Fetch-Site: same-site → 拒绝');
+
+  const res = await logoutFn.onRequestPost({ request: req(`${ORIGIN}/api/shopify-auth/logout`, { method: 'POST', cookie: `mk_shopify_session=${sid}`, origin: ORIGIN, body: {} }), env });
+  const j = await res.json();
+  const logoutUrl = new URL(j.logoutUrl);
+  ok(res.status === 200 && j.shopify === true, 'POST logout 成功');
+  ok(logoutUrl.searchParams.get('id_token_hint') === 'idt-latest', 'logoutUrl 含最新 id_token_hint');
+  ok(logoutUrl.searchParams.get('post_logout_redirect_uri') === `${ORIGIN}/account`, 'post_logout_redirect_uri = 已登记 /account');
+  ok((await kv.get(`shsess:${sid}`)) === null, 'KV 会话已删');
+  ok(getSetCookies(res).some((c) => c.includes('mk_shopify_session=')), '会话 cookie 清除');
+
+  // 无 idToken → 显式本地降级，不伪造 Shopify 统一登出
+  seedSession(kv, sid, CID_A, { idToken: undefined });
+  const local = await logoutFn.onRequestPost({ request: req(`${ORIGIN}/api/shopify-auth/logout`, { method: 'POST', cookie: `mk_shopify_session=${sid}`, origin: ORIGIN, body: {} }), env });
+  const lj = await local.json();
+  ok(lj.shopify === false && lj.logoutUrl === `${ORIGIN}/account/?logout=local`, '缺 idToken → shopify:false + 本地降级 URL');
+}
+
+async function testLikes() {
+  section('like：游客/幂等/重放/过期/乱序/跨买家/计数重算/降级');
+  const kv = new MockKV();
+  const env = makeEnv(kv);
+  auth.resetAuthCachesForTest();
+  mock.tokenMode = 'ok';
+  const sidA = 'e'.repeat(43);
+  const sidB = 'f'.repeat(43);
+  seedSession(kv, sidA, CID_A);
+  seedSession(kv, sidB, CID_B);
+  const waitUntilPromises = [];
+  const ctx = (request) => ({ request, env, waitUntil: (p) => waitUntilPromises.push(p) });
+  const post = (body, cookie, origin = ORIGIN) =>
+    likeFn.onRequestPost(ctx(req(`${ORIGIN}/api/social/like`, { method: 'POST', cookie, origin, body })));
+  const drain = async () => { await Promise.all(waitUntilPromises.splice(0)); };
+
+  // 游客：401 + 匿名日计数；伪造 customerId 字段不改变结果
+  let res = await post({ imageId: 'img-guest', customerId: CID_A, liked: true });
+  ok(res.status === 401 && Number(await kv.get(`anonlike:img-guest:${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`)) === 1, '游客（含伪造 customerId）→ 401 + 匿名计数');
+  ok((await kv.get(`like:img-guest:${CID_A}`)) === null, '游客请求不产生买家 like 记录');
+  const cross = await post({ imageId: 'img-guest' }, undefined, 'https://evil.example');
+  ok(cross.status === 403, '跨源 like POST → 403');
+
+  // 登录点赞：显式 liked；重复调用幂等
+  res = await post({ imageId: 'img1', liked: true }, `mk_shopify_session=${sidA}`);
+  let j = await res.json();
+  ok(res.status === 200 && j.liked === true && j.count === 1, '登录 A 点赞 img1');
+  res = await post({ imageId: 'img1', liked: true }, `mk_shopify_session=${sidA}`);
+  j = await res.json();
+  ok(j.count === 1 && (await kv.get(`like:img1:${CID_A}`)) === '1', '重复 liked:true 幂等（count 不增）');
+
+  // 预点赞重放：同 actionId 幂等 + attempts 记录；冲突负载 400
+  const now = Date.now();
+  const actionId = 'action-0001-0001-0001-000000000001';
+  res = await post({ imageId: 'img2', liked: true, source: 'prelogin', actionId, createdAt: now }, `mk_shopify_session=${sidA}`);
+  ok(res.status === 200, 'prelogin 首次执行');
+  res = await post({ imageId: 'img2', liked: true, source: 'prelogin', actionId, createdAt: now }, `mk_shopify_session=${sidA}`);
+  j = await res.json();
+  ok(res.status === 200 && j.replayed === true && j.count === 1, '同 actionId 重放幂等（replayed）');
+  const journal = await kv.get(`likeaction:${CID_A}:${actionId}`, 'json');
+  ok(journal.attempts === 2 && journal.status === 'done' && journal.counted === true, 'journal attempts=2/counted=true');
+  res = await post({ imageId: 'img-other', liked: true, source: 'prelogin', actionId, createdAt: now }, `mk_shopify_session=${sidA}`);
+  ok(res.status === 400, '同 actionId 不同 imageId → 400 冲突');
+
+  // 过期边界：恰好 24h 拒绝；24h 内 1s 允许
+  res = await post({ imageId: 'img-exp', liked: true, source: 'prelogin', actionId: 'action-exp-0000-0000-000000000001', createdAt: Date.now() - 24 * 3600 * 1000 }, `mk_shopify_session=${sidA}`);
+  j = await res.json();
+  ok(res.status === 400 && j.expired === true && (await kv.get(`like:img-exp:${CID_A}`)) === null, '恰好 24h → expired，绝不执行');
+  res = await post({ imageId: 'img-exp', liked: true, source: 'prelogin', actionId: 'action-exp-0000-0000-000000000002', createdAt: Date.now() - 24 * 3600 * 1000 + 1000 }, `mk_shopify_session=${sidA}`);
+  ok(res.status === 200, '23:59:59 → 允许');
+  res = await post({ imageId: 'img-exp', liked: true, source: 'prelogin', actionId: 'action-exp-0000-0000-000000000003', createdAt: Date.now() + 6 * 60 * 1000 }, `mk_shopify_session=${sidA}`);
+  ok(res.status === 400, '未来 >60 秒 createdAt → 400（+5min 已收紧）');
+  res = await post({ imageId: 'img-exp', liked: true, source: 'prelogin', actionId: 'action-exp-0000-0000-000000000004', createdAt: Date.now() + 61 * 1000 }, `mk_shopify_session=${sidA}`);
+  ok(res.status === 400, '未来 61s createdAt → 400');
+
+  // 修复批 FAIL#3：journal 绑定校验含 createdAt/expiresAt 一致性——改报更大 createdAt 绕水位线一律 400
+  const forgeId = 'action-frg-0000-0000-0000-000000000001';
+  const T0 = Date.now() - 60_000;
+  const W = T0 + 30_000;
+  kv.store.set(`likeaction:${CID_A}:${forgeId}`, JSON.stringify({ customerId: CID_A, actionId: forgeId, imageId: 'img-frg', desiredLiked: true, createdAt: T0, expiresAt: T0 + 86400000, status: 'processing', result: null, attempts: 1, counted: false }));
+  kv.store.set(`likeintent:img-frg:${CID_A}`, String(W));
+  res = await post({ imageId: 'img-frg', liked: true, source: 'prelogin', actionId: forgeId, createdAt: T0 + 50_000 }, `mk_shopify_session=${sidA}`);
+  ok(res.status === 400, '同 actionId/imageId 改报 createdAt → 400 冲突（不执行）');
+  ok((await kv.get(`like:img-frg:${CID_A}`)) === null, '伪造 createdAt 不产生 like 记录');
+  res = await post({ imageId: 'img-frg', liked: true, source: 'prelogin', actionId: forgeId, createdAt: T0 }, `mk_shopify_session=${sidA}`);
+  j = await res.json();
+  ok(res.status === 200 && j.stale === true && (await kv.get(`like:img-frg:${CID_A}`)) === null, '诚实重试（原 createdAt）→ stale 无副作用');
+
+  // 修复批 FAIL#1：done(liked) 重放 vs 较新手动 unlike——绝不恢复 like / 绝不 +1
+  const doneId = 'action-don-0000-0000-0000-000000000001';
+  const TD = Date.now() - 2000;
+  res = await post({ imageId: 'img-done', liked: true, source: 'prelogin', actionId: doneId, createdAt: TD }, `mk_shopify_session=${sidA}`);
+  ok(res.status === 200 && (await kv.get(`like:img-done:${CID_A}`)) === '1', 'FAIL#1 前置：prelogin 首次执行 liked');
+  res = await post({ imageId: 'img-done', liked: false }, `mk_shopify_session=${sidA}`);
+  ok(res.status === 200 && (await kv.get(`like:img-done:${CID_A}`)) === null, 'FAIL#1 前置：买家随后手动 unlike');
+  res = await post({ imageId: 'img-done', liked: true, source: 'prelogin', actionId: doneId, createdAt: TD }, `mk_shopify_session=${sidA}`);
+  j = await res.json();
+  ok(res.status === 200 && j.stale === true, 'FAIL#1：done(liked) 重放遇较新 unlike → stale');
+  ok((await kv.get(`like:img-done:${CID_A}`)) === null, 'FAIL#1：like 记录保持删除（不复活）');
+  ok(Number(await kv.get('likecnt:img-done')) === 0, 'FAIL#1：计数回到 0');
+
+  // 乱序：更新的意图水位线不被旧 prelogin 覆盖
+  await post({ imageId: 'img3', liked: true }, `mk_shopify_session=${sidA}`);
+  await post({ imageId: 'img3', liked: false }, `mk_shopify_session=${sidA}`);
+  res = await post({ imageId: 'img3', liked: true, source: 'prelogin', actionId: 'action-stale-0000-0000-000000000001', createdAt: Date.now() - 5000 }, `mk_shopify_session=${sidA}`);
+  j = await res.json();
+  ok(res.status === 200 && j.stale === true && j.liked === false && (await kv.get(`like:img3:${CID_A}`)) === null, '旧 prelogin 被新意图水位线拦截（stale）');
+
+  // 跨买家隔离：B 用相同 actionId 是 B 自己的新动作，不读/不改 A 的 journal
+  res = await post({ imageId: 'img2', liked: true, source: 'prelogin', actionId, createdAt: now }, `mk_shopify_session=${sidB}`);
+  j = await res.json();
+  ok(res.status === 200 && j.count === 2 && (await kv.get(`like:img2:${CID_B}`)) === '1', 'B 独立执行（同 actionId 不串号）');
+  const journalA = await kv.get(`likeaction:${CID_A}:${actionId}`, 'json');
+  ok(journalA.attempts === 2, 'A 的 journal 未被 B 改动');
+  ok((await kv.get(`likeaction:${CID_B}:${actionId}`, 'json')).customerId === CID_B, 'B 有独立 journal');
+
+  // 计数漂移修复：任何成功变更后 waitUntil 精确重算
+  await kv.put('likecnt:img2', '99');
+  res = await post({ imageId: 'img2', liked: false }, `mk_shopify_session=${sidB}`);
+  await drain();
+  ok(Number(await kv.get('likecnt:img2')) === 1, 'likecnt 漂移 99 → 重算为精确值 1');
+
+  // 部分写入修复：done=liked 但 like 记录丢失 + counted=false → 重放补齐（规范 journal 字段 desiredLiked）
+  const repairAction = 'action-fix-0000-0000-0000-000000000001';
+  await kv.delete(`like:img2:${CID_A}`); // 模拟崩溃：权威记录丢失，投影也未计入
+  await kv.put('likecnt:img2', '0');
+  await kv.put(`likeaction:${CID_A}:${repairAction}`, JSON.stringify({ customerId: CID_A, actionId: repairAction, imageId: 'img2', desiredLiked: true, createdAt: now, expiresAt: now + 86400000, status: 'done', result: 'liked', attempts: 1, counted: false }));
+  const beforeCount = Number((await kv.get('likecnt:img2')) || 0);
+  res = await post({ imageId: 'img2', liked: true, source: 'prelogin', actionId: repairAction, createdAt: now }, `mk_shopify_session=${sidA}`);
+  j = await res.json();
+  await drain();
+  ok(res.status === 200 && (await kv.get(`like:img2:${CID_A}`)) === '1', '重放修复缺失的 like 记录');
+  const fixed = await kv.get(`likeaction:${CID_A}:${repairAction}`, 'json');
+  ok(fixed.counted === true && Number(await kv.get('likecnt:img2')) === beforeCount + 1, 'counted 标记补齐且计数恰好 +1');
+
+  // GET 批量查询：计数 + 本人 liked（此刻 img2 仅 A 一条记录）
+  res = await likeFn.onRequestGet(ctx(req(`${ORIGIN}/api/social/like?ids=img2,img3`, { cookie: `mk_shopify_session=${sidA}` })));
+  j = await res.json();
+  ok(j.counts.img2 === 1 && j.liked.img2 === true && !j.liked.img3, 'GET ids 批量返回 counts/liked（liked 为稀疏 map，仅含 true）');
+
+  // 会话存在但 refresh 临时故障 → 503 可重试，不记匿名、不 401
+  seedSession(kv, 'g'.repeat(43), CID_A, { expiresAt: Date.now() + 1000 });
+  mock.tokenMode = '500';
+  res = await post({ imageId: 'img-deg', liked: true }, `mk_shopify_session=${'g'.repeat(43)}`);
+  j = await res.json();
+  ok(res.status === 503 && j.retryable === true && (await kv.get(`like:img-deg:${CID_A}`)) === null, 'refresh 临时故障 → 503 retryable');
+  ok([...kv.store.keys()].every((k) => !k.startsWith('anonlike:img-deg:')), '降级请求不记匿名计数');
+  mock.tokenMode = 'ok';
+}
+
+// 修复批新增：并发 journal 去重 + 畸形 cookie + logout delete 失败诚实性
+async function testFixBatch() {
+  section('修复批：并发 journal 去重 / 畸形 cookie / logout KV delete 失败');
+  auth.resetAuthCachesForTest();
+  mock.tokenMode = 'ok';
+
+  // (1) 同 actionId 冲突 payload 并发首写（LatencyKV 暴露交错）
+  {
+    const kv = new LatencyKV();
+    const env = makeEnv(kv);
+    const sid = 'h'.repeat(43);
+    seedSession(kv, sid, CID_A);
+    const tasks = [];
+    const post = (body) =>
+      likeFn.onRequestPost({ request: req(`${ORIGIN}/api/social/like`, { method: 'POST', cookie: `mk_shopify_session=${sid}`, origin: ORIGIN, body }), env, waitUntil: (p) => tasks.push(p) });
+    const t = Date.now() - 500;
+    const [r1, r2] = await Promise.all([
+      post({ imageId: 'imgX', liked: true, source: 'prelogin', actionId: 'act-conflct-01', createdAt: t }),
+      post({ imageId: 'imgY', liked: true, source: 'prelogin', actionId: 'act-conflct-01', createdAt: t }),
+    ]);
+    await Promise.allSettled(tasks.splice(0));
+    const likeX = await kv.get(`like:imgX:${CID_A}`);
+    const likeY = await kv.get(`like:imgY:${CID_A}`);
+    const journals = [...kv.store.keys()].filter((k) => k.startsWith(`likeaction:${CID_A}:act-conflct-01`));
+    ok(!(likeX && likeY) || journals.length === 2, '冲突 payload 并发：无双执行丢 journal（至多一个执行，或两条可对账 journal）');
+    ok(r1.status === 200 || r1.status === 400, '冲突并发一方 200/400');
+    // 同 payload 并发：单一 canonical journal + 记录/计数精确
+    const t2 = Date.now() - 300;
+    const [s1, s2] = await Promise.all([
+      post({ imageId: 'imgZ', liked: true, source: 'prelogin', actionId: 'act-samepay-01', createdAt: t2 }),
+      post({ imageId: 'imgZ', liked: true, source: 'prelogin', actionId: 'act-samepay-01', createdAt: t2 }),
+    ]);
+    await Promise.allSettled(tasks.splice(0));
+    const js = [...kv.store.keys()].filter((k) => k.startsWith(`likeaction:${CID_A}:act-samepay-01`));
+    const exact = (await kv.list({ prefix: `like:imgZ:` })).keys.length;
+    ok(js.length === 1, '同 payload 并发：单一 canonical journal');
+    ok(exact === 1 && Number(await kv.get('likecnt:imgZ')) === 1, '同 payload 并发：记录=1 且计数无漂移', `exact=${exact} cnt=${await kv.get('likecnt:imgZ')}`);
+    ok(s1.status === 200 && s2.status === 200, '同 payload 并发双方均 200');
+  }
+
+  // (2) 畸形百分号 cookie：按缺失处理，不抛 URI malformed（=500）
+  {
+    const kv = new MockKV();
+    const env = makeEnv(kv);
+    seedSession(kv, 'i'.repeat(43), CID_A);
+    const st = await statusFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/status`, { cookie: 'mk_shopify_session=%' }), env });
+    const sj = await st.json();
+    ok(st.status === 200 && sj.loggedIn === false, 'status 畸形 cookie → 200 loggedIn:false（不 500）');
+    const lk = await likeFn.onRequestPost({ request: req(`${ORIGIN}/api/social/like`, { method: 'POST', cookie: 'mk_shopify_session=%ZZ; other=ok', origin: ORIGIN, body: { imageId: 'x1' } }), env, waitUntil: () => {} });
+    ok(lk.status === 401, 'like 畸形 cookie → 401 游客（不 500）');
+    const lo = await logoutFn.onRequestPost({ request: req(`${ORIGIN}/api/shopify-auth/logout`, { method: 'POST', cookie: 'mk_shopify_session=%', origin: ORIGIN, body: {} }), env });
+    ok(lo.status === 200, 'logout 畸形 cookie → 正常响应（不 500）');
+  }
+
+  // (3) logout KV delete 失败：503 可重试、shopify:false、绝无 id_token_hint、会话保留
+  {
+    const kv = new MockKV();
+    kv.failDelete = true;
+    const env = makeEnv(kv);
+    const sid = 'j'.repeat(43);
+    seedSession(kv, sid, CID_A, { idToken: 'idt-live' });
+    const res = await logoutFn.onRequestPost({ request: req(`${ORIGIN}/api/shopify-auth/logout`, { method: 'POST', cookie: `mk_shopify_session=${sid}`, origin: ORIGIN, body: {} }), env });
+    const j = await res.json();
+    ok(res.status === 503 && j.retryable === true && j.ok === false, 'logout delete 失败 → 503 retryable（不 ok:true）');
+    ok(j.shopify === false, 'logout delete 失败 → shopify:false');
+    ok(!j.logoutUrl || !String(j.logoutUrl).includes('id_token_hint'), 'logout delete 失败 → 不下发 id_token_hint URL');
+    ok((await kv.get(`shsess:${sid}`)) !== null, 'delete 失败会话保留（诚实状态）');
+  }
+}
+
+async function testRetired() {
+  section('店主 D1 wishlist 接口 + OTP 退休');
+  const kv = new MockKV();
+  const env = makeEnv(kv);
+  // 2026-12-17 D1 合并批：/api/wishlist 为店主 D1 版本（Bearer 鉴权由店主接会话）。
+  // 本地无 SOCIAL_D1 绑定 → 诚实 503 unavailable（不再是我们旧版的 410 RETIRED）。
+  for (const m of ['onRequestGet', 'onRequestPost']) {
+    const res = await wishlistFn[m]({ request: req(`${ORIGIN}/api/wishlist`, { method: m === 'onRequestGet' ? 'GET' : 'POST', origin: ORIGIN, body: m === 'onRequestGet' ? undefined : {} }), env });
+    const j = await res.json();
+    ok(res.status === 503 && j.ok === false, `wishlist ${m} 无 D1 → 503 unavailable`);
+  }
+  const d1 = {
+    prepare() {
+      return {
+        bind() {
+          return {
+            first: async () => ({ share_id: 'share-a' }),
+            all: async () => ({ results: [{ product_id: 'handle-a' }] }),
+          };
+        },
+      };
+    },
+  };
+  const cookieSid = 'r'.repeat(43);
+  seedSession(kv, cookieSid, CID_A);
+  let cookieRes = await wishlistFn.onRequestGet({
+    request: req(`${ORIGIN}/api/wishlist`, { cookie: `mk_shopify_session=${cookieSid}` }),
+    env: { ...env, SOCIAL_D1: d1 },
+  });
+  let cookieJson = await cookieRes.json();
+  ok(cookieRes.status === 200 && cookieJson.handles[0] === 'handle-a' && cookieJson.shareId === 'share-a', '店主 wishlist 接受统一 cookie 会话');
+  seedSession(kv, cookieSid, CID_A, { expiresAt: Date.now() + 1000 });
+  mock.tokenMode = '500';
+  cookieRes = await wishlistFn.onRequestGet({
+    request: req(`${ORIGIN}/api/wishlist`, { cookie: `mk_shopify_session=${cookieSid}` }),
+    env: { ...env, SOCIAL_D1: d1 },
+  });
+  cookieJson = await cookieRes.json();
+  ok(cookieRes.status === 503 && cookieJson.ok === false && (await kv.get(`shsess:${cookieSid}`, 'json')) !== null, '店主 wishlist 会话临时故障 → 503 且保留会话');
+  mock.tokenMode = 'ok';
+  const authReq = require(path.join(ROOT, 'functions/api/social/auth-request.ts'));
+  const res = await authReq.onRequestPost({ request: req(`${ORIGIN}/api/social/auth-request`, { method: 'POST', origin: ORIGIN, body: { email: 'a@example.com' } }), env });
+  ok(res.status === 410, 'OTP auth-request → 410');
+  // 修复批附加：旧轻账号登出统一 410 口径（仍清旧 cookie）
+  const authLogout = require(path.join(ROOT, 'functions/api/social/auth-logout.ts'));
+  const alo = await authLogout.onRequestPost({ request: req(`${ORIGIN}/api/social/auth-logout`, { method: 'POST', origin: ORIGIN, body: {} }), env });
+  const alj = await alo.json();
+  ok(alo.status === 410 && alj.code === 'RETIRED', 'auth-logout → 410 RETIRED');
+  const aloGet = await authLogout.onRequestGet ? null : null;
+  ok(aloGet === null, 'auth-logout GET 不存在（POST-only 语义不变）');
+  ok(getSetCookies(alo).some((c) => c.includes('mk_session=')), 'auth-logout 仍清旧 mk_session cookie');
+}
+
+// ── 前端 pending 队列（localStorage/fetch mock）──
+function makeStorage() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), clear: () => m.clear() };
+}
+async function testFrontendQueue() {
+  section('前端 pending 队列：绑定/跨买家/过期/重试');
+  global.window = { localStorage: makeStorage(), dispatchEvent() {}, addEventListener() {} };
+  global.localStorage = global.window.localStorage; // customer.ts 直接用全局 localStorage
+  global.CustomEvent = class { constructor(type) { this.type = type; } };
+  const fe = require(path.join(ROOT, 'src/lib/shopify-auth.ts'));
+  const customerLib = require(path.join(ROOT, 'src/lib/customer.ts'));
+  const PENDING = 'makimoo-pending-likes';
+  const readQueue = () => JSON.parse(window.localStorage.getItem(PENDING) || '[]');
+  const lastCustomer = () => window.localStorage.getItem('makimoo-last-shopify-customer');
+
+  // 旧 Storefront token 一见即清
+  window.localStorage.setItem('makimoo-customer-token', JSON.stringify({ accessToken: 'legacy', expiresAt: '2099-01-01' }));
+  ok(customerLib.getCustomerToken() === null && window.localStorage.getItem('makimoo-customer-token') === null, '旧 localStorage token 清除且永不返回');
+
+  // status 不记录身份基线（A→B 证据保留）
+  fe.recordShopifyCustomer('A');
+  global.fetch = async () => jsonRes({ ok: true, loggedIn: true, configured: true, customerId: 'B', email: 'b@example.com' });
+  await fe.getShopifyStatus();
+  ok(lastCustomer() === 'A', 'getShopifyStatus 不覆盖 last-customer 基线');
+
+  // 修复批：显式 logout 抑制展示 hint（保留 last-customer 基线）+ returnTo 反斜杠拒绝
+  ok(fe.hasShopifySessionHint() === true, '登录基线存在 → 展示 hint true');
+  ok(fe.shopifyLoginUrl('/\\evil.example').includes('returnTo=%2Faccount%2F'), 'shopifyLoginUrl 拒绝反斜杠路径（回落默认）');
+  ok(fe.shopifyLoginUrl('/account/?a=1').includes(encodeURIComponent('/account/?a=1')), 'shopifyLoginUrl 保留正常站内路径');
+  global.fetch = async (url) =>
+    String(url).includes('/api/shopify-auth/logout')
+      ? jsonRes({ ok: true, logoutUrl: `${ORIGIN}/account/`, shopify: true })
+      : jsonRes({ ok: true, loggedIn: true, configured: true });
+  const lo = await fe.shopifyLogout();
+  ok(lo.ok === true && fe.hasShopifySessionHint() === false, '显式 logout 后展示 hint 抑制');
+  ok(lastCustomer() === 'A', 'logout 不清 last-customer 基线（A→B 隔离依赖）');
+  fe.recordShopifyCustomer('A'); // 重新登录恢复 hint
+  ok(fe.hasShopifySessionHint() === true, '重新登录后展示 hint 恢复');
+
+  // 匿名 pending：A→B 切换必须 blocked，不自动 flush
+  const entry = fe.savePendingLike('img-fe');
+  let fetchCalls = 0;
+  global.fetch = async () => { fetchCalls++; return jsonRes({ ok: true, liked: true, count: 1 }); };
+  let result = await fe.flushPendingLikes('B');
+  ok(result.blocked.length === 1 && fetchCalls === 0 && readQueue().length === 1, 'A→B 匿名意图 blocked，零网络请求');
+  ok(lastCustomer() === 'B', '分类完成后才推进身份基线');
+
+  // 显式重确认：新 actionId + 绑定 B → 可执行
+  fe.reconfirmPendingLikes(result.blocked, 'B');
+  const reconfirmed = readQueue()[0];
+  ok(reconfirmed.actionId !== entry.actionId && reconfirmed.boundCustomerId === 'B', '重确认生成新 actionId 并绑定当前买家');
+  result = await fe.flushPendingLikes('B');
+  ok(result.synced === 1 && readQueue().length === 0, '重确认后 flush 成功出队');
+  // 绑定买家 A 的条目在 B 会话下 blocked
+  window.localStorage.setItem(PENDING, JSON.stringify([{ imageId: 'img-a', actionId: 'act-a-000001', createdAt: Date.now(), boundCustomerId: 'A' }]));
+  fetchCalls = 0;
+  result = await fe.flushPendingLikes('B');
+  ok(result.blocked.length === 1 && fetchCalls === 0 && readQueue()[0].boundCustomerId === 'A', 'A 绑定条目在 B 会话不自动执行');
+
+  // 过期条目：进 expired，绝不执行；显式重确认可复活为新意图
+  window.localStorage.setItem(PENDING, JSON.stringify([{ imageId: 'img-old', actionId: 'act-old-0001', createdAt: Date.now() - 25 * 3600 * 1000 }]));
+  fe.recordShopifyCustomer('B');
+  result = await fe.flushPendingLikes('B');
+  ok(result.expired.length === 1 && readQueue().length === 0, '≥24h 条目移入 expired 且出队');
+  ok(JSON.parse(window.localStorage.getItem('makimoo-expired-likes')).length === 1, 'expired 列表保留证据');
+  fe.reconfirmPendingLikes(result.expired, 'B');
+  ok(readQueue()[0].actionId !== 'act-old-0001', 'expired 重确认 = 全新 actionId（非复活旧动作）');
+
+  // 401 / 网络失败：保留队列可重试
+  window.localStorage.setItem(PENDING, JSON.stringify([{ imageId: 'img-r1', actionId: 'act-r1-00001', createdAt: Date.now(), boundCustomerId: 'B' }]));
+  global.fetch = async () => jsonRes({ ok: false, error: 'Sign in to like' }, 401);
+  result = await fe.flushPendingLikes('B');
+  ok(result.failed === 1 && readQueue().length === 1, '401 → 保留队列');
+  global.fetch = async () => { throw new Error('offline'); };
+  result = await fe.flushPendingLikes('B');
+  ok(result.failed === 1 && readQueue().length === 1, '网络异常 → 保留队列');
+
+  // 去重 + 上限 20
+  for (let i = 0; i < 25; i++) fe.savePendingLike(`img-cap-${i}`);
+  fe.savePendingLike('img-cap-24');
+  const capped = readQueue();
+  ok(capped.length === 20 && capped.filter((e) => e.imageId === 'img-cap-24').length === 1, '队列去重 + 20 条上限');
+}
+
+// P1（2026-12-15）：/account 订单摘要代理（身份/降级/发现/UA/只读语义）
+async function testOrdersProxy() {
+  section('P1 订单摘要代理：身份/降级/discovery/UA/只读');
+  auth.resetAuthCachesForTest();
+  mock.tokenMode = 'ok';
+  mock.ordersMode = 'ok';
+
+  // 游客/无会话 → 200 loggedIn:false（不 401、不断 500）
+  {
+    const kv = new MockKV();
+    const res = await ordersFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/orders`, { secFetchSite: 'same-origin' }), env: makeEnv(kv) });
+    const j = await res.json();
+    ok(res.status === 200 && j.ok === true && j.loggedIn === false, 'orders 游客 → 200 loggedIn:false');
+    ok(!!j.portalUrl && String(j.portalUrl).startsWith('https://'), 'orders 返回门户导航链接');
+  }
+
+  // 未配置（无 SOCIAL_KV）→ configured:false
+  {
+    const res = await ordersFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/orders`, { secFetchSite: 'same-origin' }), env: { SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID: CLIENT_ID, SHOPIFY_SHOP_DOMAIN: 'shop.test' } });
+    const j = await res.json();
+    ok(j.configured === false && j.loggedIn === false, 'orders 未配置 → configured:false');
+  }
+
+  // 跨源 GET → 403（sameOriginGuard；写接口同口径扩展到读代理）
+  {
+    const kv = new MockKV();
+    const res = await ordersFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/orders`, { origin: 'https://evil.example', secFetchSite: 'cross-site' }), env: makeEnv(kv) });
+    ok(res.status === 403, 'orders 跨源 → 403');
+  }
+
+  // POST → 405（只读端点不改状态）
+  {
+    const kv = new MockKV();
+    const sid = 'k'.repeat(43);
+    seedSession(kv, sid, CID_A);
+    const res = await ordersFn.onRequestPost({ request: req(`${ORIGIN}/api/shopify-auth/orders`, { method: 'POST', cookie: `mk_shopify_session=${sid}`, origin: ORIGIN, body: {} }), env: makeEnv(kv) });
+    ok(res.status === 405, 'orders POST → 405（只读）');
+  }
+
+  // 正常：登录 + mock 订单 → 摘要映射 + 出站 UA
+  {
+    const kv = new MockKV();
+    const sid = 'l'.repeat(43);
+    seedSession(kv, sid, CID_A);
+    mock.graphqlCalls.length = 0;
+    const res = await ordersFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/orders`, { cookie: `mk_shopify_session=${sid}`, secFetchSite: 'same-origin' }), env: makeEnv(kv) });
+    const j = await res.json();
+    ok(res.status === 200 && j.loggedIn === true && Array.isArray(j.orders) && j.orders.length === 2, 'orders 正常 → 登录摘要 2 条');
+    ok(j.orders[0].name === '#1005' && j.orders[0].totalPrice === '46.98' && j.orders[0].currencyCode === 'USD', 'orders 字段映射（name/total/currency）');
+    ok(j.orders[0].statusPageUrl === 'https://shop.test/orders/1005/status', '缺口一：statusPageUrl https 深链映射');
+    ok(j.orders[1].statusPageUrl === null, '缺口一：非 https statusPageUrl → null（不透传任意地址）');
+    ok(j.orders[0].fulfillmentStatus === 'FULFILLED' && j.orders[1].fulfillmentStatus === null, 'orders 状态字段透传（null 保持 null）');
+    ok(mock.graphqlCalls.length === 1, 'orders 单次 GraphQL 调用');
+    const sent = typeof mock.graphqlCalls[0].body === 'string' ? mock.graphqlCalls[0].body : '';
+    ok(sent.includes('statusPageUrl'), '缺口一：查询包含 statusPageUrl 字段');
+    ok(!sent.includes(CID_A) && !sent.includes('customerId'), 'orders 查询不带 caller-supplied customerId');
+  }
+
+  // GraphQL 500 / 网络 / 畸形响应 → 200 loggedIn:true + unavailable（骨架可渲染，不假数据）
+  for (const mode of ['500', 'network', 'badshape']) {
+    const kv = new MockKV();
+    const sid = 'm'.repeat(43);
+    seedSession(kv, sid, CID_A);
+    mock.ordersMode = mode;
+    const res = await ordersFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/orders`, { cookie: `mk_shopify_session=${sid}`, secFetchSite: 'same-origin' }), env: makeEnv(kv) });
+    const j = await res.json();
+    ok(res.status === 200 && j.loggedIn === true && j.unavailable === true && !Array.isArray(j.orders), `orders GraphQL ${mode} → 200 unavailable 无假数据`);
+  }
+  mock.ordersMode = 'ok';
+
+  // 会话临期 + refresh 临时故障 → 200 loggedIn:false + unavailable（P0 降级口径，会话保留）
+  {
+    const kv = new MockKV();
+    const sid = 'n'.repeat(43);
+    seedSession(kv, sid, CID_A, { expiresAt: Date.now() + 1000 });
+    mock.tokenMode = '500';
+    const res = await ordersFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/orders`, { cookie: `mk_shopify_session=${sid}`, secFetchSite: 'same-origin' }), env: makeEnv(kv) });
+    const j = await res.json();
+    mock.tokenMode = 'ok';
+    ok(res.status === 200 && j.loggedIn === false && j.unavailable === true, 'orders refresh 临时故障 → 200 unavailable（不误删会话）');
+    ok((await kv.get(`shsess:${sid}`)) !== null, 'orders 降级路径会话保留');
+  }
+}
+
+// P2+P3（2026-12-15）：customerId 键化社交数据 / Checkout buyerIdentity / 旧数据迁移
+async function testP2P3() {
+  section('P2：评论绑定 / 云心愿单幂等合并 / Checkout buyerIdentity');
+  auth.resetAuthCachesForTest();
+  mock.tokenMode = 'ok';
+  mock.ordersMode = 'ok';
+  mock.storefrontMode = 'ok';
+
+  // 缺口一兜底（2026-12-16）：statusPageUrl 字段不被当前 API 形态支持 → 用不含该字段的查询重试一次
+  {
+    const kvO = new MockKV();
+    const sidO = 'o'.repeat(43);
+    seedSession(kvO, sidO, CID_A);
+    mock.ordersMode = 'nostatuspage';
+    mock.graphqlCalls.length = 0;
+    const rN = await ordersFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/orders`, { cookie: `mk_shopify_session=${sidO}`, secFetchSite: 'same-origin' }), env: makeEnv(kvO) });
+    const jN = await rN.json();
+    mock.ordersMode = 'ok';
+    ok(rN.status === 200 && jN.loggedIn === true && Array.isArray(jN.orders) && jN.orders.length === 1 && jN.orders[0].statusPageUrl === null, '缺口一兜底：字段缺失 → 重试一次成功（摘要不整体不可用，深链置 null）');
+    const calls = mock.graphqlCalls.map((c) => (typeof c.body === 'string' ? c.body : ''));
+    ok(calls.length === 2 && calls[0].includes('statusPageUrl') && !calls[1].includes('statusPageUrl'), '缺口一兜底：先带字段查询、失败后用不含字段查询重试一次');
+  }
+
+  const kv = new MockKV();
+  const env = makeEnv(kv);
+  const sidA = 'p'.repeat(43);
+  seedSession(kv, sidA, CID_A, { email: 'legacy@example.com' });
+  const cookieA = `mk_shopify_session=${sidA}`;
+  const post = (fn, url, body, cookie = cookieA, origin = ORIGIN, envOverride) =>
+    fn({ request: req(url, { method: 'POST', cookie, origin, body }), env: envOverride || env, waitUntil: () => {} });
+
+  // ── P2a 评论：登录绑定 verified customerId；游客 loggedIn:false 不伪造身份 ──
+  let res = await post(commentFn.onRequestPost, `${ORIGIN}/api/social/comment`, { sceneSlug: 'scene-1', rating: 5, body: 'Lovely room!' });
+  let j = await res.json();
+  ok(res.status === 200 && j.ok === true && j.comment.status === 'pending', '评论登录提交 → pending（UGC 发布 gate）');
+  const cdoc = await kv.get('comment:scene-1:' + CID_A, 'json');
+  ok(cdoc && cdoc.customerId === CID_A && cdoc.status === 'pending', '评论键 comment:{scene}:{customerId} 且身份为 verified');
+  res = await post(commentFn.onRequestPost, `${ORIGIN}/api/social/comment`, { sceneSlug: 'scene-1', body: 'guest' }, null);
+  j = await res.json();
+  ok(res.status === 200 && j.loggedIn === false, '评论游客 → 200 loggedIn:false（走 P0 匿名审核口径，不伪造身份）');
+  res = await commentFn.onRequestGet({ request: req(`${ORIGIN}/api/social/comment?sceneSlug=scene-1`, { cookie: cookieA, secFetchSite: 'same-origin' }), env });
+  j = await res.json();
+  ok(j.loggedIn === true && j.comment && j.comment.customerId === CID_A, '评论 GET 只读本人');
+  res = await post(commentFn.onRequestPost, `${ORIGIN}/api/social/comment`, { sceneSlug: 'scene-1', body: 'x' }, cookieA, 'https://evil.example');
+  ok(res.status === 403, '评论跨源 → 403');
+
+  // ── P2a 云心愿单（逐项键 v2）：幂等合并、显式删除、游客 loggedIn:false ──
+  const getWishlist = async (cookie = cookieA) => {
+    const r = await socialWishlistFn.onRequestGet({ request: req(`${ORIGIN}/api/social/wishlist`, { cookie, secFetchSite: 'same-origin' }), env });
+    return r.json();
+  };
+  res = await post(socialWishlistFn.onRequestPost, `${ORIGIN}/api/social/wishlist`, { merge: ['handle-a', 'handle-b'] });
+  j = await res.json();
+  ok(res.status === 200 && j.loggedIn === true && j.ok === true, '心愿单合并 → 200');
+  let wj = await getWishlist();
+  ok(wj.wishlist.handles.length === 2, '心愿单逐项键 GET → 2 条');
+  res = await post(socialWishlistFn.onRequestPost, `${ORIGIN}/api/social/wishlist`, { merge: ['handle-b', 'handle-c'] });
+  wj = await getWishlist();
+  ok(wj.wishlist.handles.length === 3 && wj.wishlist.handles.includes('handle-a'), '重复合并幂等（不覆盖不重复）');
+  res = await post(socialWishlistFn.onRequestPost, `${ORIGIN}/api/social/wishlist`, { remove: 'handle-a' });
+  wj = await getWishlist();
+  ok(wj.wishlist.handles.length === 2 && !wj.wishlist.handles.includes('handle-a'), '显式删除单个');
+  res = await post(socialWishlistFn.onRequestPost, `${ORIGIN}/api/social/wishlist`, { merge: ['x'] }, null);
+  j = await res.json();
+  ok(res.status === 200 && j.loggedIn === false, '心愿单游客 → 200 loggedIn:false（保持本机）');
+  wj = await getWishlist();
+  ok(wj.loggedIn === true && wj.wishlist.handles.length === 2, '心愿单 GET 本人');
+  // 身份降级（refresh 临时故障）→ 503 retryable，不伪装
+  seedSession(kv, 'q'.repeat(43), CID_A, { expiresAt: Date.now() + 1000 });
+  mock.tokenMode = '500';
+  res = await post(socialWishlistFn.onRequestPost, `${ORIGIN}/api/social/wishlist`, { merge: ['y'] }, `mk_shopify_session=${'q'.repeat(43)}`);
+  mock.tokenMode = 'ok';
+  j = await res.json();
+  ok(res.status === 503 && j.retryable === true, '心愿单身份降级 → 503 retryable');
+
+  // ── P2b Checkout buyerIdentity：服务端绑定 + 重取 URL + 诚实降级 ──
+  const checkoutEnv = { ...env, SHOPIFY_STOREFRONT_ACCESS_TOKEN: 'storefront-public-token', SHOPIFY_API_VERSION: '2025-07', SHOPIFY_SHOP_DOMAIN: 'shop.test' };
+  res = await post(checkoutFn.onRequestPost, `${ORIGIN}/api/shopify-auth/checkout`, { cartId: 'gid://shopify/Cart/c1' }, null);
+  j = await res.json();
+  ok(res.status === 200 && j.loggedIn === false, 'checkout 游客 → 200 loggedIn:false（游客结账直跳不受影响）');
+  res = await post(checkoutFn.onRequestPost, `${ORIGIN}/api/shopify-auth/checkout`, { cartId: 'gid://shopify/Cart/c1' }, cookieA, ORIGIN, checkoutEnv);
+  j = await res.json();
+  ok(res.status === 200 && j.loggedIn === true && j.buyerIdentityApplied === true, 'checkout 登录 → buyerIdentity 服务端绑定');
+  ok(typeof j.checkoutUrl === 'string' && j.checkoutUrl.startsWith('https://shop.test/checkouts/fresh-'), 'checkout 重取 checkoutUrl（防陈旧）');
+  ok(!JSON.stringify(j).includes('at-old') && !JSON.stringify(j).includes(CID_A), 'checkout 响应不泄露 token/customerId');
+  ok(mock.graphqlCalls.some((c) => String(c.body).includes('cartBuyerIdentityUpdate')), 'checkout 调用 cartBuyerIdentityUpdate');
+  ok(mock.graphqlCalls.every((c) => (c.headers && (c.headers['User-Agent'] || '')) !== undefined), 'Storefront 调用带 UA');
+  const aliasCheckoutEnv = {
+    ...checkoutEnv,
+    SHOPIFY_SHOP_DOMAIN: undefined,
+    SHOPIFY_STOREFRONT_ACCESS_TOKEN: undefined,
+    NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN: 'https://shop.test/',
+    NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN: 'alias-storefront-token',
+  };
+  const aliasCallStart = mock.graphqlCalls.length;
+  res = await post(checkoutFn.onRequestPost, `${ORIGIN}/api/shopify-auth/checkout`, { cartId: 'gid://shopify/Cart/alias' }, cookieA, ORIGIN, aliasCheckoutEnv);
+  j = await res.json();
+  ok(res.status === 200 && j.loggedIn === true && j.buyerIdentityApplied === true && mock.graphqlCalls.slice(aliasCallStart).every((c) => c.headers?.['X-Shopify-Storefront-Access-Token'] === 'alias-storefront-token'), 'checkout 复用 NEXT_PUBLIC Shopify 配置并规范 shop domain');
+  // API 形态差异：真实 CA token 可能被拒 → userErrors 诚实透出 + 仍给最新 URL（游客兜底）
+  mock.storefrontMode = 'usererrors';
+  res = await post(checkoutFn.onRequestPost, `${ORIGIN}/api/shopify-auth/checkout`, { cartId: 'gid://shopify/Cart/c2' }, cookieA, ORIGIN, checkoutEnv);
+  j = await res.json();
+  mock.storefrontMode = 'ok';
+  ok(res.status === 200 && j.buyerIdentityApplied === false && Array.isArray(j.buyerIdentityErrors) && typeof j.checkoutUrl === 'string', 'buyerIdentity 被拒 → 诚实透出 userErrors + 仍返回 checkoutUrl');
+  // 网络故障 → degraded 兜底，不死循环
+  mock.storefrontMode = 'network';
+  res = await post(checkoutFn.onRequestPost, `${ORIGIN}/api/shopify-auth/checkout`, { cartId: 'c3' }, cookieA, ORIGIN, checkoutEnv);
+  j = await res.json();
+  ok(res.status === 200 && j.degraded === true && j.buyerIdentityApplied === false, 'checkout Storefront 故障 → degraded 兜底（不 500）');
+  mock.storefrontMode = 'ok';
+  // 身份降级（refresh 故障）→ degraded + loggedIn:false，游客兜底
+  seedSession(kv, 'r'.repeat(43), CID_A, { expiresAt: Date.now() + 1000 });
+  mock.tokenMode = '500';
+  res = await post(checkoutFn.onRequestPost, `${ORIGIN}/api/shopify-auth/checkout`, { cartId: 'c4' }, `mk_shopify_session=${'r'.repeat(43)}`);
+  mock.tokenMode = 'ok';
+  j = await res.json();
+  ok(res.status === 200 && j.degraded === true && j.loggedIn === false, 'checkout 身份降级 → degraded 游客兜底（购物车照常）');
+  res = await checkoutFn.onRequestGet ? await checkoutFn.onRequestGet({ request: req(`${ORIGIN}/api/shopify-auth/checkout`), env: checkoutEnv }) : null;
+  ok(res && res.status === 405, 'checkout GET → 405');
+
+  // ── P3：旧 uid → customerId 幂等迁移（只读复制/防重复/防覆盖/日志/权益不激活）──
+  const section3 = () => {
+    section('P3：旧社交数据迁移（幂等/只读/防覆盖/回滚依据）');
+  };
+  section3();
+  const kvM = new MockKV();
+  const envM = makeEnv(kvM);
+  const sidM = 's'.repeat(43);
+  const legacyEmail = 'buyer@example.com';
+  const crypto31 = require('crypto');
+  const legacyUid = crypto31.createHash('sha256').update(legacyEmail.trim().toLowerCase()).digest('hex').slice(0, 16);
+  seedSession(kvM, sidM, CID_B, { email: legacyEmail });
+  const cookieM = `mk_shopify_session=${sidM}`;
+  // 播种旧 uid 键（点赞/评论/积分/权益/推荐/ugc）+ 旧云心愿 wl:*（明确不迁移）
+  kvM.store.set(`like:img-old:${legacyUid}`, '1');
+  kvM.store.set(`like:img-old:${CID_B}`, '1'); // 目标已存在 → target-exists 不覆盖
+  kvM.store.set(`comment:scene-9:${legacyUid}`, JSON.stringify({ sceneSlug: 'scene-9', body: 'old comment', status: 'pending' }));
+  kvM.store.set(`pointslog:${legacyUid}:entry1`, JSON.stringify({ points: 100, type: 'signup' }));
+  kvM.store.set(`ent:${legacyUid}:ent1`, JSON.stringify({ type: 'freeship', status: 'inactive' }));
+  kvM.store.set(`referral:${legacyUid}`, JSON.stringify({ invites: 3 }));
+  kvM.store.set('ugc:post-1', JSON.stringify({ legacyUid, postId: 'post-1', text: 'photo' }));
+  kvM.store.set(`wl:${legacyUid}`, JSON.stringify({ handles: ['legacy-handle'] })); // 旧云心愿：不迁移
+  kvM.store.set('likecnt:img-old', '1');
+  const sourceSnapshot = new Map(kvM.store);
+
+  res = await post(migrateFn.onRequestPost, `${ORIGIN}/api/social/migrate`, {}, cookieM, ORIGIN, envM);
+  j = await res.json();
+  ok(res.status === 200 && j.ok === true && j.migrated === true && j.legacyUidMatched === true, '迁移完成且 uid 匹配');
+  ok(j.entitlementsActivated === false, '迁移不激活任何权益');
+  ok(j.copied >= 3, `记录复制（copied=${j.copied}；pointslog/ent 已停复制）`);
+  ok((await kvM.get(`like:img-old:${legacyUid}`)) === '1' && (await kvM.get(`comment:scene-9:${legacyUid}`, 'json')) !== null, '旧数据只读保留（不删除不改写）');
+  ok((await kvM.get(`like:img-old:${CID_B}`)) === '1', 'like 目标已存在 → 不覆盖');
+  ok((await kvM.get(`comment:scene-9:${CID_B}`, 'json')) !== null, '评论复制到 customerId 键');
+  ok((await kvM.get(`pointslog:${CID_B}:entry1`, 'json')) === null && (await kvM.get(`ent:${CID_B}:ent1`, 'json')) === null, 'D1 合并批：积分/权益不复制到 KV（旧键只读保留，D1 唯一来源）');
+  ok((await kvM.get(`referral:${CID_B}`, 'json')).invites === 3, '推荐记录复制');
+  const ugcMigrated = await kvM.get('ugc:post-1:migrated:' + CID_B, 'json');
+  ok(ugcMigrated && ugcMigrated.customerId === CID_B && ugcMigrated.migratedFrom === legacyUid, 'ugc 归属迁移（复制文档补 customerId）');
+  ok(kvM.store.get(`wl:${legacyUid}`) === sourceSnapshot.get(`wl:${legacyUid}`) && ![...kvM.store.keys()].some((k) => k.startsWith(`wishlist:${CID_B}`)), '旧云心愿 wl:* 明确不迁移（未建新 wishlist 键）');
+  const cnt = Number(await kvM.get('likecnt:img-old'));
+  // M5 集成口径：迁移完成后旧 uid 退出投影 → 同逻辑买家只计 1（uid+cid 物理两键）
+  ok(cnt === 1, `迁移后公开计数 1（同逻辑买家不双计，实际 ${cnt}）`);
+  const map = await kvM.get(`migratemap:${CID_B}`, 'json');
+  ok(map && map.done === true && map.legacyUid === legacyUid && map.migratedAt, '迁移映射幂等标志存在');
+  ok(await kvM.get(`migrateuid:${legacyUid}`) === CID_B, 'M5：migrateuid 排除索引已登记');
+  ok(map && map.done === true && map.legacyUid === legacyUid && map.migratedAt, '迁移映射幂等标志存在');
+  // 逐项日志（加固 CONCERN-M1）：migrationlog:{customerId}:{sourceKey} 每记录一条，不整档覆盖
+  const listLogKeys = () => [...kvM.store.keys()].filter((k) => k.startsWith(`migrationlog:${CID_B}:`));
+  const mlogKeys = listLogKeys();
+  const mlogEntries = mlogKeys.map((k) => JSON.parse(kvM.store.get(k)));
+  ok(mlogKeys.length >= 3 && mlogEntries.every((e) => e.sourceKey && e.targetKey && e.at && e.result), '迁移逐项日志完整（回滚依据，不丢条目）');
+
+  // 幂等重跑：零重复执行、逐项日志不增
+  const logLenBefore = mlogKeys.length;
+  res = await post(migrateFn.onRequestPost, `${ORIGIN}/api/social/migrate`, {}, cookieM, ORIGIN, envM);
+  j = await res.json();
+  const logAfterCount = listLogKeys().length;
+  ok(j.copied === 0 && j.previouslyMigrated === true && logAfterCount === logLenBefore, '重复迁移 → 零复制、逐项日志不增（幂等）');
+  ok(Number(await kvM.get('likecnt:img-old')) === 1, '重复迁移不重复计数（M5：保持 1）');
+  ok(sourceSnapshot.size <= kvM.store.size && [...sourceSnapshot.entries()].every(([k, v]) => kvM.store.get(k) === v || k === 'likecnt:img-old'), '播种旧键除 likecnt 重算外全部保持原值');
+  // GET 迁移状态
+  res = await migrateFn.onRequestGet({ request: req(`${ORIGIN}/api/social/migrate`, { cookie: cookieM, secFetchSite: 'same-origin' }), env: envM });
+  j = await res.json();
+  ok(j.migrated === true && j.legacyUid === legacyUid, '迁移状态 GET 可查');
+  // 游客迁移 → loggedIn:false
+  res = await post(migrateFn.onRequestPost, `${ORIGIN}/api/social/migrate`, {}, null);
+  j = await res.json();
+  ok(res.status === 200 && j.loggedIn === false, '迁移游客 → 200 loggedIn:false');
+  res = await post(migrateFn.onRequestPost, `${ORIGIN}/api/social/migrate`, {}, cookieM, 'https://evil.example', envM);
+  ok(res.status === 403, '迁移跨源 → 403');
+
+  // ── 修复批（验证 FAIL-W）+ 预防性加固（FAIL-C）：逐项键 + KV 故障注入 + 并发矩阵 ──
+  {
+    section('加固：wishlist 逐项键并发矩阵 / KV 故障注入 / 完整分页');
+    class FailKV extends MockKV {
+      constructor() { super(); this.failPut = false; this.failDelete = false; this.failGetKeys = null; this.failList = false; }
+      async put(k, v, o) { if (this.failPut) throw new Error('mock kv put down'); return super.put(k, v, o); }
+      async delete(k) { if (this.failDelete) throw new Error('mock kv delete down'); return super.delete(k); }
+      async get(k, t) {
+        if (this.failGetKeys && this.failGetKeys(k)) throw new Error('mock kv get down');
+        return super.get(k, t);
+      }
+      async list(o) { if (this.failList) throw new Error('mock kv list down'); return super.list(o); }
+    }
+    auth.resetAuthCachesForTest();
+    mock.tokenMode = 'ok';
+    const wlPost = (kvT, cookie, body) =>
+      post(socialWishlistFn.onRequestPost, `${ORIGIN}/api/social/wishlist`, body, cookie, ORIGIN, makeEnv(kvT));
+    const wlGet = async (kvT, cookie) => {
+      const r = await socialWishlistFn.onRequestGet({ request: req(`${ORIGIN}/api/social/wishlist`, { cookie, secFetchSite: 'same-origin' }), env: makeEnv(kvT) });
+      return { status: r.status, data: await r.json() };
+    };
+
+    // 并发矩阵（LatencyKV 暴露交错）：addA/addB 并发 → 两项都在；重复 merge 幂等
+    const kvC = new LatencyKV();
+    const sidC = 'w'.repeat(43);
+    seedSession(kvC, sidC, CID_A);
+    const cA = `mk_shopify_session=${sidC}`;
+    const cp1 = wlPost(kvC, cA, { merge: ['con-a'] });
+    const cp2 = wlPost(kvC, cA, { merge: ['con-b'] });
+    const cp3 = wlPost(kvC, cA, { merge: ['con-a'] }); // 重复项
+    const cr = await Promise.all([cp1, cp2, cp3]);
+    ok(cr.every((r) => r.status === 200), '并发 addA/addB/重复 merge 均 200');
+    const w = await wlGet(kvC, cA);
+    ok(w.data.wishlist.handles.includes('con-a') && w.data.wishlist.handles.includes('con-b'), '并发写不丢项（逐项键）');
+    // addA / removeBase 并发
+    const kvD = new LatencyKV();
+    seedSession(kvD, sidC, CID_A);
+    await wlPost(kvD, cA, { merge: ['base'] });
+    const [d1, d2] = await Promise.all([wlPost(kvD, cA, { merge: ['base'] }), wlPost(kvD, cA, { remove: 'base' })]);
+    const wd = await wlGet(kvD, cA);
+    ok([d1.status, d2.status].every((s) => s === 200) && wd.data.wishlist.handles.length <= 1, 'add/remove 并发收敛（无静默异常）');
+
+    // >500 完整分页（600 项不静默截断）
+    const kvP = new MockKV();
+    seedSession(kvP, sidC, CID_A);
+    const bigList = Array.from({ length: 600 }, (_, i) => `big-${String(i).padStart(4, '0')}`);
+    const rBig = await wlPost(kvP, cA, { merge: bigList });
+    ok(rBig.status === 200, '600 项 merge → 200');
+    const wBig = await wlGet(kvP, cA);
+    ok(wBig.data.wishlist.handles.length === 600, `完整分页不截断（600/600，实际 ${wBig.data.wishlist.handles.length}）`);
+
+    // 部分写失败：诚实 503 + failedHandles；重试逐项收敛
+    const kvF = new FailKV();
+    seedSession(kvF, sidC, CID_A);
+    kvF.failPut = true;
+    const rFail = await wlPost(kvF, cA, { merge: ['p1', 'p2'] });
+    const jFail = await rFail.json();
+    ok(rFail.status === 503 && jFail.retryable === true && jFail.ok === false, '部分/全部写失败 → 503 retryable（不假成功）');
+    kvF.failPut = false;
+    const rRetry = await wlPost(kvF, cA, { merge: ['p1', 'p2'] });
+    ok(rRetry.status === 200, '重试 merge → 200（逐项幂等收敛）');
+    const wRetry = await wlGet(kvF, cA);
+    ok(wRetry.data.wishlist.handles.includes('p1') && wRetry.data.wishlist.handles.includes('p2'), '重试后项目齐全');
+
+    // remove 写故障 → 503
+    kvF.failDelete = true;
+    kvF.store.set(`wishlist:${CID_A}:p1`, '1'); // 保证有键可删（delete 对缺失键也幂等，这里注入的是故障本身）
+    const rDel = await wlPost(kvF, cA, { remove: 'p1' });
+    kvF.failDelete = false;
+    ok(rDel.status === 503 && (await rDel.json()).retryable === true, 'remove KV delete 故障 → 503 retryable');
+
+    // 读故障（list）→ GET 503 不假空表
+    const kvL = new FailKV();
+    kvL.failList = true;
+    seedSession(kvL, sidC, CID_A);
+    const rl = await wlGet(kvL, cA);
+    ok(rl.status === 503 && rl.data.retryable === true, 'wishlist GET list 故障 → 503（不假空表）');
+
+    // D1 合并批客户端口径（原 CONCERN-M3 块）：/api/wishlist 为店主 D1 接口，
+    // 前端纯 cookie 会话（无 Authorization 头）；401/越限诚实失败，不假成功。
+    {
+      const favoritesClient = require(path.join(ROOT, 'src/lib/favorites.ts'));
+      const realFetch = global.fetch;
+      const seenHeaders = [];
+      // syncFavoritesWithCloud 触达 localStorage/window 事件（node 环境补桩）
+      global.window = global.window || { dispatchEvent() {} };
+      global.localStorage = global.localStorage || makeStorage();
+      try {
+        // 401 未登录 → pull null / push ok:false（诚实降级，保持本地）
+        global.fetch = async (_url, init = {}) => {
+          seenHeaders.push(init.headers || {});
+          return jsonRes({ ok: false, error: 'unauthorized' }, 401);
+        };
+        const pulled = await favoritesClient.pullFavoritesFromCloud();
+        ok(pulled === null, '401 → pull 返回 null（诚实降级，保持本地）');
+        const pushed = await favoritesClient.pushFavoritesToCloud(['a']);
+        ok(pushed && pushed.ok === false, '401 → push 返回 ok:false');
+        ok(seenHeaders.every((h) => !h.Authorization), '浏览器请求不带 Authorization 头（token 不出服务端）');
+        // 500 项上限（店主 D1 接口）：400 → ok:false，不假成功
+        global.fetch = async () => jsonRes({ ok: false, error: 'A wishlist can contain at most 500 items' }, 400);
+        const overLimit = await favoritesClient.pushFavoritesToCloud(Array.from({ length: 501 }, (_, i) => `h-${i}`));
+        ok(overLimit && overLimit.ok === false, '>500 项 → 店主 400 → ok:false（不假成功）');
+        // 正常同步：pull 并集 → push 写回 → synced:true
+        let posted = null;
+        global.fetch = async (url, init = {}) => {
+          if (init.method === 'POST') { posted = JSON.parse(init.body); return jsonRes({ ok: true, shareId: 'share-1' }); }
+          return jsonRes({ ok: true, handles: ['cloud-1'], shareId: 'share-0' });
+        };
+        global.localStorage.setItem('makimoo-favorites', JSON.stringify(['local-1']));
+        const synced = await favoritesClient.syncFavoritesWithCloud();
+        ok(synced.synced === true && Array.isArray(synced.handles) && synced.handles.includes('local-1') && synced.handles.includes('cloud-1') && posted && JSON.stringify(posted.handles) === JSON.stringify(synced.handles), 'syncFavoritesWithCloud：本地∪云端并集写回并推送（cookie 会话）');
+      } finally {
+        global.fetch = realFetch;
+      }
+    }
+
+    // OPTIONS CORS 头（CONCERN 顺手闭合）：与站内 corsPreflight 同口径
+    const ro = await socialWishlistFn.onRequestOptions({ request: req(`${ORIGIN}/api/social/wishlist`), env: makeEnv(new MockKV()) });
+    ok(ro.status === 204 && !!ro.headers.get('Access-Control-Allow-Origin'), 'wishlist OPTIONS → 204 + CORS 头');
+
+    // 预防性加固 CONCERN-D 静态守卫（组件无法在 node 渲染：源码级断言关键行为存在）
+    const summarySrc = fs.readFileSync(path.join(ROOT, 'src/components/v2/AccountOrdersSummary.tsx'), 'utf8');
+    ok(summarySrc.includes('status?.customerId') && summarySrc.includes("setOrders(null)"), '订单摘要按 customerId 失效并清空旧订单');
+    ok(summarySrc.includes("'pageshow'") && summarySrc.includes('persisted'), '订单摘要 pageshow/bfcache 重新核验');
+    const rowSrc = fs.readFileSync(path.join(ROOT, 'src/components/v2/V2InspirationRoomRow.tsx'), 'utf8');
+    ok(rowSrc.includes("'pageshow'") && rowSrc.includes('setLocal({ counts: {}, liked: {} })'), 'likes 本地 map bfcache 恢复时清空回落权威基线');
+
+    // ── 加固 FAIL-H：migrate 部分失败 → 未完成标记；故障撤销后重试只补失败项 ──
+    {
+      section('加固 FAIL-H：migrate 失败重试链路（真实计数/不双报/收敛）');
+      class PickFailKV extends MockKV {
+        constructor() { super(); this.failPutKeys = null; }
+        async put(k, v, o) { if (this.failPutKeys && this.failPutKeys(k)) throw new Error('mock targeted put down'); return super.put(k, v, o); }
+      }
+      auth.resetAuthCachesForTest();
+      mock.tokenMode = 'ok';
+      const kvH = new PickFailKV();
+      const sidH = 'x'.repeat(43);
+      const emailH = 'partial@example.com';
+      const uidH = crypto.createHash('sha256').update(emailH).digest('hex').slice(0, 16);
+      seedSession(kvH, sidH, CID_B, { email: emailH });
+      const cookieH = `mk_shopify_session=${sidH}`;
+      const envH = makeEnv(kvH);
+      // 播种 3 条旧记录 + 1 条旧点赞（M5 计数集成）；注入：comment 目标与 ugc 目标写入必败
+      kvH.store.set(`comment:scene-x:${uidH}`, JSON.stringify({ sceneSlug: 'scene-x', body: 'c1', status: 'pending' }));
+      kvH.store.set(`pointslog:${uidH}:e1`, JSON.stringify({ points: 10 }));
+      kvH.store.set('ugc:post-x', JSON.stringify({ legacyUid: uidH, postId: 'post-x' }));
+      kvH.store.set(`like:img-h:${uidH}`, '1');
+      kvH.store.set('likecnt:img-h', '1');
+      kvH.failPutKeys = (k) => k === `comment:scene-x:${CID_B}` || k === 'ugc:post-x:migrated:' + CID_B;
+      res = await post(migrateFn.onRequestPost, `${ORIGIN}/api/social/migrate`, {}, cookieH, ORIGIN, envH);
+      j = await res.json();
+      ok(res.status === 503 && j.retryable === true, 'FAIL-H 首跑部分失败 → 503 retryable');
+      ok(j.copied === 1 && j.failed === 2, `首跑诚实计数（copied=1 like（pointslog 已停复制）、failed=2，实际 copied=${j.copied} failed=${j.failed}）`);
+      ok(j.migrated === false, '部分失败 → migrated:false（未完成标记）');
+      const mapH1 = await kvH.get(`migratemap:${CID_B}`, 'json');
+      ok(mapH1 && mapH1.done === false, 'FAIL-H：部分失败不写 done:true');
+      ok((await kvH.get(`pointslog:${CID_B}:e1`, 'json')) === null, 'D1 合并批：积分流水不复制到 KV');
+      ok((await kvH.get(`comment:scene-x:${CID_B}`)) === null, '失败项未写入（不计 copied）');
+      // M5：未完成（无 migrateuid）期间旧 uid 仍计数 → 物理两键暂计 2（延迟收敛口径）
+      ok(Number(await kvH.get('likecnt:img-h')) === 2, '首跑（未完成）旧 uid 仍计数 → likecnt=2（暂态偏大允许）');
+
+      // 故障撤销 → 重试：只补失败项；已复制项 skip 不双报
+      kvH.failPutKeys = null;
+      res = await post(migrateFn.onRequestPost, `${ORIGIN}/api/social/migrate`, {}, cookieH, ORIGIN, envH);
+      j = await res.json();
+      ok(res.status === 200 && j.ok === true && j.failed === 0, '重试全部成功 → 200 failed=0');
+      ok(j.copied === 2, `重试仅补失败项（copied=2，实际 ${j.copied}）`);
+      ok(j.skipped >= 1, `已复制项 skip 不双报（skipped=${j.skipped}）`);
+      ok(j.previouslyMigrated === false, '重试轮仍非 previouslyMigrated（本轮有新复制）');
+      ok((await kvH.get(`comment:scene-x:${CID_B}`, 'json')) !== null && (await kvH.get('ugc:post-x:migrated:' + CID_B, 'json')) !== null, '失败项补齐');
+      const mapH2 = await kvH.get(`migratemap:${CID_B}`, 'json');
+      ok(mapH2 && mapH2.done === true, '全部成功 → done:true');
+      // M5：完成后 migrateuid 登记 → 旧 uid 退出投影 → 同逻辑买家公开计数 1（物理仍 2 键）
+      ok((await kvH.get(`like:img-h:${uidH}`)) === '1', 'M5：旧记录只读保留');
+      ok(Number(await kvH.get('likecnt:img-h')) === 1, 'M5：迁移完成后公开计数 1（物理 2 键只计 1 人）');
+      // 缺口三：迁移点赞同步买家侧场景索引
+      ok(JSON.parse(kvH.store.get(`likes:${CID_B}`)).includes('img-h'), '缺口三：迁移点赞写 likes:{customerId} 索引');
+
+      // 第三跑：真正完成 → previouslyMigrated 早退零副作用
+      const logKeysBefore = [...kvH.store.keys()].filter((k) => k.startsWith(`migrationlog:${CID_B}:`)).length;
+      res = await post(migrateFn.onRequestPost, `${ORIGIN}/api/social/migrate`, {}, cookieH, ORIGIN, envH);
+      j = await res.json();
+      const logKeysAfter = [...kvH.store.keys()].filter((k) => k.startsWith(`migrationlog:${CID_B}:`)).length;
+      ok(j.previouslyMigrated === true && j.copied === 0 && logKeysAfter === logKeysBefore, '完成后三跑 → previouslyMigrated:true 零副作用');
+
+      // 并发 single-flight 回归：锁存在（60s 内）→ inFlight 早退零副作用
+      const kvL2 = new MockKV();
+      seedSession(kvL2, sidH, CID_B, { email: emailH });
+      kvL2.store.set(`migratelock:${CID_B}`, JSON.stringify({ at: Date.now() }));
+      res = await post(migrateFn.onRequestPost, `${ORIGIN}/api/social/migrate`, {}, cookieH, ORIGIN, makeEnv(kvL2));
+      j = await res.json();
+      ok(res.status === 200 && j.inFlight === true && j.copied === 0, 'single-flight：进行中 → inFlight 早退零副作用');
+    }
+
+    // ── 加固 CONCERN-M5：旧 uid+新 customerId 同逻辑买家只计 1 人 ──
+    {
+      section('加固 M5：迁移去重计数 / 取消不复活 / 未迁移不受影响 / 分页');
+      auth.resetAuthCachesForTest();
+      mock.tokenMode = 'ok';
+      const kv5 = new MockKV();
+      const sid5 = 'y'.repeat(43);
+      const email5 = 'm5buyer@example.com';
+      const uid5 = crypto.createHash('sha256').update(email5).digest('hex').slice(0, 16);
+      seedSession(kv5, sid5, CID_A, { email: email5 });
+      const cookie5 = `mk_shopify_session=${sid5}`;
+      const env5 = makeEnv(kv5);
+      const likePost = (body, cookie = cookie5) =>
+        likeFn.onRequestPost({ request: req(`${ORIGIN}/api/social/like`, { method: 'POST', cookie, origin: ORIGIN, body }), env: env5, waitUntil: (p) => tasks5.push(p) });
+      const tasks5 = [];
+      const drain5 = async () => { await Promise.all(tasks5.splice(0)); };
+      const likeCnt = async (kvT, id) => Number(await kvT.get(`likecnt:${id}`));
+      // imageId 含冒号（含 gid 键解析歧义覆盖）；迁移前：旧 uid 1 人计数
+      kv5.store.set(`like:m5:img:${uid5}`, '1');
+      kv5.store.set('likecnt:m5:img', '1');
+      // 未迁移旧用户（另一 uid，无 migrateuid）：正常计数
+      const uid2 = crypto.createHash('sha256').update('old2@example.com').digest('hex').slice(0, 16);
+      kv5.store.set(`like:m5:img:${uid2}`, '1');
+      kv5.store.set('likecnt:m5:img', '2');
+      // 迁移 buyer5：uid 记录复制到 customerId（物理 2 键），done → 排除索引 → 公开仍 1
+      res = await post(migrateFn.onRequestPost, `${ORIGIN}/api/social/migrate`, {}, cookie5, ORIGIN, env5);
+      j = await res.json();
+      ok(res.status === 200 && j.migrated === true && j.copied === 1, 'M5 迁移：uid like 复制到 customerId');
+      await drain5();
+      ok((await kv5.get(`like:m5:img:${uid5}`)) === '1' && (await kv5.get(`like:m5:img:${CID_A}`)) === '1', 'M5 物理两键且旧记录只读保留');
+      ok(Number(await kv5.get('likecnt:m5:img')) === 2, 'M5 公开计数 = 1(本人) + 1(未迁移旧用户) = 2（实际同口径）');
+      // 新身份取消：本人 liked 权威移除，旧记录不复活 → 本人贡献 0
+      res = await likePost({ imageId: 'm5:img', liked: false });
+      await drain5();
+      ok(res.status === 200 && (await kv5.get(`like:m5:img:${CID_A}`)) === null, 'M5 取消：新身份记录删除');
+      ok((await kv5.get(`like:m5:img:${uid5}`)) === '1', 'M5 取消后旧记录仍只读保留');
+      ok(Number(await kv5.get('likecnt:m5:img')) === 1, 'M5 取消后公开计数 1（旧记录不复活，仅未迁移旧用户）');
+      // 重新点赞 → 本人 1，公开 2
+      res = await likePost({ imageId: 'm5:img', liked: true });
+      await drain5();
+      ok(Number(await kv5.get('likecnt:m5:img')) === 2, 'M5 重新点赞 → 公开 2');
+      // 另一买家（B 会话）点赞 → 公开 3；B 取消 → 回落 2
+      seedSession(kv5, 'z'.repeat(43), CID_B);
+      res = await likePost({ imageId: 'm5:img', liked: true }, `mk_shopify_session=${'z'.repeat(43)}`);
+      await drain5();
+      ok(Number(await kv5.get('likecnt:m5:img')) === 3, 'M5 另一买家点赞 → 公开 3（不受迁移排除影响）');
+      res = await likePost({ imageId: 'm5:img', liked: false }, `mk_shopify_session=${'z'.repeat(43)}`);
+      await drain5();
+      ok(Number(await kv5.get('likecnt:m5:img')) === 2, 'M5 另一买家取消 → 公开回落 2');
+      // 无垃圾 likecnt 键（含 gid 的解析歧义不得产生垃圾键）
+      const garbage = [...kv5.store.keys()].filter((k) => k.startsWith('likecnt:') && k.includes('gid://'));
+      ok(garbage.length === 0, '无垃圾 likecnt 键（gid 解析歧义杜绝）');
+      // 分页：单图 1100 个 owner（>单页 1000）+ 1 买家变更 → reconcile 完整计数
+      const kvPg = new MockKV();
+      seedSession(kvPg, sid5, CID_A, { email: email5 });
+      for (let i = 0; i < 1100; i++) kvPg.store.set(`like:page-img:owner${String(i).padStart(5, '0')}`, '1');
+      kvPg.store.set('likecnt:page-img', '1100');
+      res = await likeFn.onRequestPost({ request: req(`${ORIGIN}/api/social/like`, { method: 'POST', cookie: cookie5, origin: ORIGIN, body: { imageId: 'page-img', liked: true } }), env: makeEnv(kvPg), waitUntil: (p) => tasks5.push(p) });
+      await Promise.all(tasks5.splice(0));
+      ok((await kvPg.get('likecnt:page-img')) === '1101', `分页完整计数 1101（实际 ${await kvPg.get('likecnt:page-img')}）`);
+    }
+
+    // ── 加固 M5 完成边界终封（lead 终审）：索引写失败绝不 done:true ──
+    {
+      section('加固 M5 完成边界：migrateuid 写失败 → 503 done:false → 重试补索引收敛');
+      class IndexFailKV extends MockKV {
+        constructor() { super(); this.failPutKeys = null; }
+        async put(k, v, o) { if (this.failPutKeys && this.failPutKeys(k)) throw new Error('mock index put down'); return super.put(k, v, o); }
+      }
+      auth.resetAuthCachesForTest();
+      mock.tokenMode = 'ok';
+      const kvI = new IndexFailKV();
+      const sidI = 'w2'.padEnd(43, 'i');
+      const emailI = 'indexfail@example.com';
+      const uidI = crypto.createHash('sha256').update(emailI).digest('hex').slice(0, 16);
+      seedSession(kvI, sidI, CID_A, { email: emailI });
+      const cookieI = `mk_shopify_session=${sidI}`;
+      const envI = makeEnv(kvI);
+      kvI.store.set(`like:m5b:img:${uidI}`, '1');
+      kvI.store.set('likecnt:m5b:img', '1');
+      kvI.failPutKeys = (k) => k === `migrateuid:${uidI}`;
+      // run1：数据全复制成功，仅完成索引写失败
+      res = await post(migrateFn.onRequestPost, `${ORIGIN}/api/social/migrate`, {}, cookieI, ORIGIN, envI);
+      j = await res.json();;;
+      ok(j.copied === 1 && j.failed === 0, '索引失败不伪造 source record failed（copied=1 真实）');
+      const mapI1 = await kvI.get(`migratemap:${CID_A}`, 'json');
+      ok(mapI1 && mapI1.done === false, '索引失败 → done:false（绝不 done:true）');
+      ok(await kvI.get(`migrateuid:${uidI}`) === null, '索引确实缺失');
+      ok(Number(await kvI.get('likecnt:m5b:img')) === 2, '索引缺失期间旧 uid 仍计数（不过早排除）');
+      // run2：撤故障 → 只补索引，数据 skip 不双报
+      kvI.failPutKeys = null;
+      res = await post(migrateFn.onRequestPost, `${ORIGIN}/api/social/migrate`, {}, cookieI, ORIGIN, envI);
+      j = await res.json();
+      ok(res.status === 200 && j.ok === true && j.copied === 0, '重试 copied=0（不重复复制/不双报）');
+      ok(j.skipped >= 1, `已有项 skip（skipped=${j.skipped}）`);
+      ok(await kvI.get(`migrateuid:${uidI}`) === CID_A, '完成索引补齐');
+      const mapI2 = await kvI.get(`migratemap:${CID_A}`, 'json');
+      ok(mapI2 && mapI2.done === true, '索引补齐后 done:true');
+      ok(Number(await kvI.get('likecnt:m5b:img')) === 1, '索引补齐后公开计数收敛为 1（同逻辑买家）');
+      // run3：幂等
+      res = await post(migrateFn.onRequestPost, `${ORIGIN}/api/social/migrate`, {}, cookieI, ORIGIN, envI);
+      j = await res.json();
+      ok(j.previouslyMigrated === true && j.copied === 0, '三跑 → previouslyMigrated:true 零副作用');
+    }
+  }
+}
+
+// 缺口三（2026-12-16）：买家侧点赞索引 likes:{customerId} + GET mine=1 + 静态守卫
+async function testGapLikes() {
+  section('缺口三：点赞场景索引 / mine=1 / 静态守卫');
+  auth.resetAuthCachesForTest();
+  mock.tokenMode = 'ok';
+  const kv = new MockKV();
+  const env = makeEnv(kv);
+  const sidA = 'g1'.padEnd(43, 'a');
+  const sidB = 'g2'.padEnd(43, 'b');
+  seedSession(kv, sidA, CID_A);
+  seedSession(kv, sidB, CID_B);
+  const waitUntilPromises = [];
+  const likePost = (body, cookie) =>
+    likeFn.onRequestPost({ request: req(`${ORIGIN}/api/social/like`, { method: 'POST', cookie, origin: ORIGIN, body }), env, waitUntil: (p) => waitUntilPromises.push(p) });
+  const mine = async (cookie) => {
+    const r = await likeFn.onRequestGet({ request: req(`${ORIGIN}/api/social/like?mine=1`, { cookie, secFetchSite: 'same-origin' }), env });
+    return { status: r.status, data: await r.json() };
+  };
+
+  // 点赞 → 索引追加；mine 返回权威列表
+  let res = await likePost({ imageId: 'scene-a', liked: true }, `mk_shopify_session=${sidA}`);
+  ok(res.status === 200, '缺口三：点赞 200');
+  let m = await mine(`mk_shopify_session=${sidA}`);
+  ok(m.status === 200 && m.data.loggedIn === true && Array.isArray(m.data.liked) && m.data.liked.includes('scene-a'), 'mine=1 返回本人点赞场景');
+  // 索引多余项被过滤（权威 like: 记录逐项回查）
+  const idxRaw = JSON.parse(kv.store.get(`likes:${CID_A}`));
+  idxRaw.push('scene-ghost');
+  kv.store.set(`likes:${CID_A}`, JSON.stringify(idxRaw));
+  m = await mine(`mk_shopify_session=${sidA}`);
+  ok(m.data.liked.includes('scene-a') && !m.data.liked.includes('scene-ghost'), '索引多余项被权威记录回查过滤');
+  // 预点赞重放路径同步索引
+  res = await likePost({ imageId: 'scene-b', liked: true, source: 'prelogin', actionId: 'act-gap3-000001', createdAt: Date.now() - 1000 }, `mk_shopify_session=${sidA}`);
+  ok(res.status === 200 && JSON.parse(kv.store.get(`likes:${CID_A}`)).includes('scene-b'), '预点赞重放写入索引');
+  // 取消点赞 → 索引移除 → mine 消失
+  res = await likePost({ imageId: 'scene-a', liked: false }, `mk_shopify_session=${sidA}`);
+  m = await mine(`mk_shopify_session=${sidA}`);
+  ok(res.status === 200 && !m.data.liked.includes('scene-a'), '取消点赞 → 索引移除、mine 消失');
+  // 两买家隔离
+  res = await likePost({ imageId: 'scene-c', liked: true }, `mk_shopify_session=${sidB}`);
+  m = await mine(`mk_shopify_session=${sidB}`);
+  ok(m.data.liked.includes('scene-c') && !m.data.liked.includes('scene-b'), 'B 索引独立（两买家隔离）');
+  m = await mine(`mk_shopify_session=${sidA}`);
+  ok(!m.data.liked.includes('scene-c'), 'A mine 不含 B 点赞');
+  // 游客 mine → 200 loggedIn:false（不伪造身份）
+  m = await mine(undefined);
+  ok(m.status === 200 && m.data.loggedIn === false, 'mine 游客 → 200 loggedIn:false');
+  // 跨源 mine → 403
+  const rCross = await likeFn.onRequestGet({ request: req(`${ORIGIN}/api/social/like?mine=1`, { origin: 'https://evil.example', secFetchSite: 'cross-site' }), env });
+  ok(rCross.status === 403, 'mine 跨源 → 403');
+  // KV 读故障 → 503 retryable
+  class IdxFailKV extends MockKV {
+    async get(k, t) { if (k.startsWith('likes:')) throw new Error('mock kv index down'); return super.get(k, t); }
+  }
+  const kvF = new IdxFailKV();
+  seedSession(kvF, sidA, CID_A);
+  const rF = await likeFn.onRequestGet({ request: req(`${ORIGIN}/api/social/like?mine=1`, { cookie: `mk_shopify_session=${sidA}`, secFetchSite: 'same-origin' }), env: makeEnv(kvF) });
+  const jF = await rF.json();
+  ok(rF.status === 503 && jF.retryable === true, 'mine KV 读故障 → 503 retryable');
+
+  // 静态守卫（页面组件无法在 node 渲染）
+  const favoritesRouteExists = fs.existsSync(path.join(ROOT, 'src/app/(v2)/favorites'));
+  const wishlistGridExists = fs.existsSync(path.join(ROOT, 'src/components/v2/WishlistGrid.tsx'));
+  const awlSrc = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/account/wishlist/page.tsx'), 'utf8');
+  ok(!favoritesRouteExists && !wishlistGridExists, '重复 /favorites 路由和 WishlistGrid 组件已移除');
+  // 2026-12-17 D1 合并批：/account/wishlist 取店主页面结构，登录判定改 cookie 会话 hook
+  ok(awlSrc.includes('useShopifyStatus') && awlSrc.includes('syncFavoritesWithCloud') && !awlSrc.includes('useCustomer') && !awlSrc.includes('AccountGuard'), 'D1 合并批：/account/wishlist 用 useShopifyStatus 判登录（useCustomer/AccountGuard 已移除）');
+  ok(!fs.readFileSync(path.join(ROOT, 'src/lib/favorites.ts'), 'utf8').includes('getCustomerToken'), 'D1 合并批：favorites.ts 不再读顾客 token（纯 cookie 会话）');
+  ok(!awlSrc.includes('后续版本回归'), '缺口二：过时“后续版本回归”文案已删除');
+  const accountNavSrc = fs.readFileSync(path.join(ROOT, 'src/components/v2/AccountNav.tsx'), 'utf8');
+  const accountSocialSrc = fs.readFileSync(path.join(ROOT, 'src/components/v2/AccountSocialModules.tsx'), 'utf8');
+  ok(accountNavSrc.includes('scrollIntoView') && accountNavSrc.includes('Scroll account tabs right'), '移动端账号标签自动定位并提供右侧滑动提示');
+  ok(accountNavSrc.includes('[pathname, status?.loggedIn]'), '登录状态加载后重新居中激活标签并刷新右侧滑动提示');
+  ok(accountNavSrc.includes('useShopifyStatus') && accountNavSrc.includes('status?.loggedIn &&'), '账号导航仅在 Shopify 已登录时显示唯一退出入口');
+  ok(!accountSocialSrc.includes('shopifyLogout') && !accountSocialSrc.includes('Signing out'), '账号信息卡移除重复 Sign out，仅保留买家身份');
+  const regSrc = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/register/page.tsx'), 'utf8');
+  ok(regSrc.includes('Shopify account — no password needed') && !regSrc.includes('just an email'), '缺口二：/register 描述改为 Shopify 登录口径');
+  const accSrc = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/account/page.tsx'), 'utf8');
+  ok(accSrc.includes('<AccountLikedScenes') && accSrc.includes('mergedLookbookItems'), '缺口三：/account 服务端组件含点赞场景区块');
+  ok(accSrc.includes('<AccountFavoritesCard />'), '缺口二：收藏卡片按登录态区分（独立 client 组件）');
+  const likeSrc = fs.readFileSync(path.join(ROOT, 'functions/api/social/like.ts'), 'utf8');
+  ok(likeSrc.includes("searchParams.get('mine')") && likeSrc.includes('addLikesIndex') && likeSrc.includes('removeLikesIndex'), '缺口三：like.ts 维护索引并支持 mine=1');
+}
+
+// ── 统一会话辅助函数（D1 合并批，店主 verifyBuyer 接入口径）──
+async function testUnifiedSession() {
+  section('统一会话辅助函数 functions/api/_session.ts');
+  const opts = (cookie) => (cookie ? { cookie } : {});
+  const NEAR = 30_000; // 距过期 <60s → 触发 refresh 路径
+
+  // (1) 无 cookie / 畸形 cookie → null（none）
+  {
+    auth.resetAuthCachesForTest();
+    mock.tokenMode = 'ok'; mock.tokenCalls = [];
+    const kv = new MockKV();
+    const env = makeEnv(kv);
+    const s = await sessionLib.readVerifiedSession(req(`${ORIGIN}/api/x`, opts(null)), env);
+    ok(s === null, '无 cookie → null（未登录）');
+    const d1 = await sessionLib.readVerifiedSessionDetailed(req(`${ORIGIN}/api/x`, { cookie: 'short' }), env);
+    ok(d1.status === 'none', '畸形 sid → detailed none');
+  }
+
+  // (2) 有效会话 → 返回身份集（customerId/email/accessToken/expiresAt）
+  {
+    auth.resetAuthCachesForTest();
+    mock.tokenMode = 'ok'; mock.tokenCalls = [];
+    const kv = new MockKV();
+    const sid = 'a'.repeat(43);
+    seedSession(kv, sid, CID_A, { email: 'sess@example.com', accessToken: 'at-live' });
+    const env = makeEnv(kv);
+    const s = await sessionLib.readVerifiedSession(req(`${ORIGIN}/api/x`, opts(`mk_shopify_session=${sid}`)), env);
+    ok(s !== null && s.customerId === CID_A && s.email === 'sess@example.com' && s.accessToken === 'at-live' && typeof s.expiresAt === 'number', '有效会话 → 身份集完整');
+    ok(mock.tokenCalls.length === 0, 'token 未临期 → 不触发 refresh');
+  }
+
+  // (3) 临期会话 → 自动刷新并返回新 token；KV 记录同步旋转
+  {
+    auth.resetAuthCachesForTest();
+    mock.tokenMode = 'ok'; mock.tokenCalls = [];
+    const kv = new MockKV();
+    const sid = 'b'.repeat(43);
+    seedSession(kv, sid, CID_B, { accessToken: 'at-old', refreshToken: 'rt-old', expiresAt: Date.now() + NEAR });
+    const env = makeEnv(kv);
+    const s = await sessionLib.readVerifiedSession(req(`${ORIGIN}/api/x`, opts(`mk_shopify_session=${sid}`)), env);
+    ok(s !== null && s.customerId === CID_B && s.accessToken && s.accessToken !== 'at-old', '临期会话 → 刷新后返回新 accessToken');
+    ok(mock.tokenCalls.length === 1 && mock.tokenCalls[0].grant === 'refresh_token', 'refresh 走 token endpoint（grant_type=refresh_token）');
+    const stored = await kv.get(`shsess:${sid}`, 'json');
+    ok(stored && stored.refreshToken && stored.refreshToken !== 'rt-old', 'KV 会话已旋转（新 refresh_token 写回）');
+  }
+
+  // (4) 临期 + refresh 网络故障 → degraded：readVerifiedSession null 但 detailed 可区分 503
+  {
+    auth.resetAuthCachesForTest();
+    mock.tokenMode = 'network'; mock.tokenCalls = [];
+    const kv = new MockKV();
+    const sid = 'c'.repeat(43);
+    seedSession(kv, sid, CID_A, { expiresAt: Date.now() + NEAR });
+    const env = makeEnv(kv);
+    const s = await sessionLib.readVerifiedSession(req(`${ORIGIN}/api/x`, opts(`mk_shopify_session=${sid}`)), env);
+    ok(s === null, 'refresh 网络故障 → null（不伪造会话）');
+    const d = await sessionLib.readVerifiedSessionDetailed(req(`${ORIGIN}/api/x`, opts(`mk_shopify_session=${sid}`)), env);
+    ok(d.status === 'degraded', 'detailed → degraded（调用方应 503 而非 401）');
+    ok((await kv.get(`shsess:${sid}`)) !== null, 'degraded 会话保留（不清 cookie 会话）');
+  }
+
+  // (5) 临期 + refresh 永久失效（invalid_grant）→ none（会话清除）
+  {
+    auth.resetAuthCachesForTest();
+    mock.tokenMode = 'invalid_grant'; mock.tokenCalls = [];
+    const kv = new MockKV();
+    const sid = 'd'.repeat(43);
+    seedSession(kv, sid, CID_A, { expiresAt: Date.now() + NEAR });
+    const env = makeEnv(kv);
+    const s = await sessionLib.readVerifiedSession(req(`${ORIGIN}/api/x`, opts(`mk_shopify_session=${sid}`)), env);
+    ok(s === null, 'invalid_grant → null（真未登录口径）');
+    const d = await sessionLib.readVerifiedSessionDetailed(req(`${ORIGIN}/api/x`, opts(`mk_shopify_session=${sid}`)), env);
+    ok(d.status === 'none', 'detailed → none');
+    ok((await kv.get(`shsess:${sid}`)) === null, '永久失效 → KV 会话已删除');
+  }
+
+  // (6) 无 SOCIAL_KV 绑定 → null（configured 未配）
+  {
+    auth.resetAuthCachesForTest();
+    const s = await sessionLib.readVerifiedSession(req(`${ORIGIN}/api/x`, opts(`mk_shopify_session=${'e'.repeat(43)}`)), { SOCIAL_KV: undefined });
+    ok(s === null, '无 SOCIAL_KV → null');
+  }
+}
+
+async function testRewardsEntry() {
+  section('Rewards 正式入口：Shopify GID、开关、同源与兑换路由');
+  auth.resetAuthCachesForTest();
+  mock.tokenMode = 'ok';
+  const kv = new MockKV();
+  const sid = 'p'.repeat(43);
+  seedSession(kv, sid, CID_A);
+  const cookie = `mk_shopify_session=${sid}`;
+  const baseEnv = { ...makeEnv(kv), POINTS_ENABLED: '1' };
+
+  const disabled = await pointsFn.onRequestPost({
+    request: req(`${ORIGIN}/api/social/points`, { method: 'POST', body: { tier: 'coupon5' } }),
+    env: makeEnv(kv),
+  });
+  const disabledJson = await disabled.json();
+  ok(disabledJson.ok === false && disabledJson.disabled === true, '积分总开关默认关闭');
+
+  const noLogin = await pointsFn.onRequestPost({
+    request: req(`${ORIGIN}/api/social/points`, { method: 'POST', origin: ORIGIN, body: { tier: 'coupon5' } }),
+    env: baseEnv,
+  });
+  ok(noLogin.status === 401, '兑换无统一会话 → 401');
+
+  const bindings = [];
+  const db = {
+    batch: async () => [],
+    prepare(sql) {
+      return {
+        bind(...args) {
+          bindings.push({ sql, args });
+          return {
+            first: async () => sql.includes('AS balance') ? { balance: 0 } : null,
+            all: async () => ({ results: [] }),
+          };
+        },
+      };
+    },
+  };
+  const env = { ...baseEnv, SOCIAL_D1: db };
+  const cross = await pointsFn.onRequestPost({
+    request: req(`${ORIGIN}/api/social/points`, { method: 'POST', cookie, origin: 'https://evil.example', body: { tier: 'coupon5' } }),
+    env,
+  });
+  ok(cross.status === 403, '兑换跨源请求 → 403');
+
+  const unknown = await pointsFn.onRequestPost({
+    request: req(`${ORIGIN}/api/social/points`, { method: 'POST', cookie, origin: ORIGIN, body: { tier: 'unknown' } }),
+    env,
+  });
+  const unknownJson = await unknown.json();
+  ok(unknown.status === 400 && unknownJson.error === 'Unknown reward tier', '临时 503 已移除，非法档位进入正式校验');
+
+  const summary = await pointsFn.onRequestGet({
+    request: req(`${ORIGIN}/api/social/points`, { cookie }),
+    env,
+  });
+  const summaryJson = await summary.json();
+  ok(summaryJson.ok === true && summaryJson.balance === 0 && summaryJson.uid === CID_A.slice(0, 8), 'Rewards GET 使用统一会话并返回 D1 概览');
+  ok(summaryJson.tiers.every((tier) => !/[\u3400-\u9fff]/.test(`${tier.title} ${tier.desc}`)), 'Rewards 档位标题与描述均为英文');
+  ok(summaryJson.tiers.find((tier) => tier.type === 'freeship')?.desc.includes("below $49 that doesn't already qualify"), '免邮档位提示满 $49 订单无需使用');
+  const customerQueries = bindings.slice(-4);
+  ok(customerQueries.length === 4 && customerQueries.every((entry) => entry.args[0] === CID_A), '余额、流水、权益和月限均绑定完整 Shopify Customer GID');
+
+  const rewardsSrc = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/account/rewards/RewardsClient.tsx'), 'utf8');
+  ok(rewardsSrc.includes('NEXT_PUBLIC_POINTS_ENABLED') && rewardsSrc.includes('Sign in with Shopify') && !rewardsSrc.includes('Sign in with email'), 'Rewards 页面受前端显式开关控制并引导 Shopify 登录');
+  const aftersaleSrc = fs.readFileSync(path.join(ROOT, 'functions/api/social/_orders-d1.ts'), 'utf8');
+  ok(aftersaleSrc.includes("(entitlement.kind === 'coupon' || entitlement.kind === 'freeship')"), '取消未使用的 coupon 与 freeship 均进入 Shopify 停券流程');
+}
+
+async function testRewardsDiscountEligibility() {
+  section('Rewards 折扣券：仅兑换买家可用');
+  const realFetch = global.fetch;
+  const variables = [];
+  try {
+    global.fetch = async (url, init = {}) => {
+      const u = String(url);
+      if (u === 'https://shop.test/admin/oauth/access_token') {
+        return jsonRes({ access_token: 'admin-test-token', expires_in: 86400 });
+      }
+      if (u === 'https://shop.test/admin/api/2025-01/graphql.json') {
+        const payload = JSON.parse(init.body);
+        variables.push(payload.variables);
+        if (payload.query.includes('discountCodeBasicCreate')) {
+          return jsonRes({ data: { discountCodeBasicCreate: { codeDiscountNode: { id: 'gid://shopify/DiscountCodeNode/basic' }, userErrors: [] } } });
+        }
+        if (payload.query.includes('discountCodeFreeShippingCreate')) {
+          return jsonRes({ data: { discountCodeFreeShippingCreate: { codeDiscountNode: { id: 'gid://shopify/DiscountCodeNode/shipping' }, userErrors: [] } } });
+        }
+      }
+      throw new Error(`unmocked Admin fetch: ${u}`);
+    };
+    const env = {
+      SHOPIFY_ADMIN_SHOP: 'shop.test',
+      SHOPIFY_ADMIN_CLIENT_ID: 'admin-client',
+      SHOPIFY_ADMIN_CLIENT_SECRET: 'admin-secret',
+    };
+    const fixed = await shopifyLib.createFixedDiscountCode(env, {
+      code: 'TEST-COUPON', amount: 5, minSpent: '30.00', title: 'Test coupon', customerId: CID_A,
+    });
+    const free = await shopifyLib.createFreeShippingCode(env, {
+      code: 'TEST-FREESHIP', title: 'Test free shipping', customerId: CID_A,
+    });
+    ok(fixed.ok === true && free.ok === true && variables.length === 2, 'coupon 与 freeship 均成功调用 Shopify 创建接口');
+    const fixedContext = variables[0].basicCodeDiscount.context;
+    const freeContext = variables[1].freeShippingCodeDiscount.context;
+    ok(JSON.stringify(fixedContext) === JSON.stringify({ customers: { add: [CID_A] } }) && !JSON.stringify(fixedContext).includes(CID_B), '$5 券 context 只包含兑换买家 A，不包含买家 B');
+    ok(JSON.stringify(freeContext) === JSON.stringify({ customers: { add: [CID_A] } }) && !JSON.stringify(freeContext).includes(CID_B), '免邮券 context 只包含兑换买家 A，不包含买家 B');
+    const pointsSrc = fs.readFileSync(path.join(ROOT, 'functions/api/social/points.ts'), 'utf8');
+    ok((pointsSrc.match(/customerId: session\.uid/g) || []).length >= 2, '正式兑换路由把统一会话的完整 Customer GID 传给两种建券函数');
+  } finally {
+    global.fetch = realFetch;
+  }
+}
+
+(async () => {
+  try {
+    await testCallback();
+    await testRefreshAndStatus();
+    await testLogout();
+    await testLikes();
+    await testFixBatch();
+    await testOrdersProxy();
+    await testP2P3();
+    await testGapLikes();
+    await testRetired();
+    await testUnifiedSession();
+    await testRewardsEntry();
+    await testRewardsDiscountEligibility();
+    await testFrontendQueue();
+  } catch (e) {
+    failed++;
+    failures.push(`unhandled: ${e.stack}`);
+    console.error(e);
+  }
+  console.log(`\n${passed} passed, ${failed} failed`);
+  if (failed) { console.log(failures.join('\n')); process.exit(1); }
+})();

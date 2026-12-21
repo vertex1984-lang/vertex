@@ -1,43 +1,85 @@
 /**
- * 社交元素共用工具（2026-11-30 第二期，设计书《构建方案-Drop预售社交元素-20261130》）。
- * 遵循 wishlist.ts 既有模式（functions/api/_cors.ts + KV 绑定）。
+ * 社交元素共用工具。
  *
- * **留空降级铁律**（lead 拍板）：SOCIAL_KV / RESEND_API_KEY / SOCIAL_JWT_SECRET 任一
- * env 未配置时，接口返回友好提示（{ ok:false, error:'功能配置中' }），**绝不 500**；
- * 凭证到位填 env 即通。本地测试：RESEND_API_KEY 留空时 OTP 不发信、直接在响应
- * devCode 字段返回（仅无密钥时，生产有密钥绝不回传）。
+ * ⚠️ 2026-12-15 P0 安全口径（lead 最终拍板）：
+ * - 唯一买家身份 = verified Shopify customerId（见 ../shopify-auth/_shopify-auth.ts）。
+ * - 旧轻账号（邮箱 OTP + mk_session HS256 JWT + email-hash uid）**整体退役**：
+ *   signSession / verifySessionCookie 已删除，任何 mk_session 值（含旧 JWT）都不再
+ *   通过任何鉴权；me/status 发现旧 cookie 即清除。旧数据只在 P3 经审核迁移。
+ * - 本文件保留：cookie 清理、email 规范化与 emailToUid（P3 迁移重算用）、
+ *   OTP/限频/发信 helper（历史参考；OTP 端点已退役，勿再用于签发会话）。
  *
- * 轻账号（方案 §2）：magic link（邮箱 OTP 10 分钟单次 + 同 IP 日 5 封）；
- * 会话 mk_session = HS256 JWT 30 天（httpOnly cookie）；uid = email sha256 前 16 位。
+ * **留空降级铁律**：SOCIAL_KV 未配置时接口友好提示（{ ok:false }），绝不 500。
  */
 import { corsJson } from '../_cors';
+import { resolveActor } from '../shopify-auth/_shopify-auth';
 
 export interface SocialEnv {
   /** 领导在 CF 后台绑定（KV namespace SOCIAL_KV）；未绑定 = 社交功能整体降级 */
   SOCIAL_KV?: KVNamespace;
-  /** Resend API key；留空 = 发信降级（OTP 走日志/devCode） */
+  /** 长期积分、权益与社交业务记录（店主 D1 绑定；未绑定时积分功能降级）。
+   *  P0 口径：D1 是业务记录唯一来源，KV 只存会话/OAuth state/OTP/限频/缓存。 */
+  SOCIAL_D1?: D1Database;
+  /** 积分功能总开关；仅显式设为 1 时开放（权益开关不因账号上线自动开启） */
+  POINTS_ENABLED?: string;
+  /** 注册奖励另需显式开启，防止旧 KV 配置自动生效 */
+  SIGNUP_BONUS_ENABLED?: string;
+  /** 显式本地管理测试开关；生产不得配置 */
+  LOCAL_ADMIN_TEST_ENABLED?: string;
+  /** Resend API key（OTP 已退役；保留供后续通知类邮件复用） */
   RESEND_API_KEY?: string;
-  /** JWT 签名密钥（≥32 字符随机串）；留空 = 会话不可签发（功能配置中） */
+  /** @deprecated 旧 HS256 JWT 密钥。P0 起无任何代码读取；旧 JWT 一律失效。 */
   SOCIAL_JWT_SECRET?: string;
   /** 发信 from（默认 Resend 沙箱 onboarding@resend.dev） */
   SOCIAL_MAIL_FROM?: string;
 }
 
-export const SESSION_COOKIE = 'mk_session';
-const SESSION_TTL_SECONDS = 30 * 24 * 3600; // 30 天
-const OTP_TTL_SECONDS = 10 * 60; // 10 分钟
-const OTP_DAILY_IP_LIMIT = 5;
+/**
+ * 兼容垫片（2026-12-17 D1 合并）：店主分支的 comments / email-bind / email-unbind /
+ * order-claim / orders / points / points-admin / points/earn 仍按旧签名调用
+ * `verifySessionCookie(request, jwtSecret)` 取 `{ uid, email }`。这些端点归属店主 D1 范围
+ * 我们不改，故保留同名导出，**内部只走 verified Shopify 会话**（resolveActor）：
+ * - 旧 mk_session HS256 JWT 一律返回 null（旧 OTP 已退役，不再鉴权）；
+ * - `uid` 字段 = Shopify customerId（统一身份），不再是邮箱 hash；
+ * - `_jwtSecret` 参数仅为签名兼容，不读取、不使用。
+ * ⚠️ 旧端点若把 uid 当 16 位邮箱 hash 做校验/前缀展示，接统一会话后语义已变，
+ *    需店主在接入 verifyBuyer() 时一并复核（见交付报告"需 owner 确认"）。
+ * 第三参 `env`：调用点改为 `verifySessionCookie(request, env.SOCIAL_JWT_SECRET, env)`
+ * 传入绑定（SOCIAL_KV）。未传时无法读会话 → 返回 null（fail-closed，绝不放行）。
+ */
+export async function verifySessionCookie(
+  request: Request,
+  _jwtSecret: string | undefined,
+  env?: { SOCIAL_KV?: KVNamespace }
+): Promise<{ uid: string; email: string } | null> {
+  if (!env?.SOCIAL_KV) return null;
+  const actor = await resolveActor(request, env as Parameters<typeof resolveActor>[1]);
+  return actor ? { uid: actor.id, email: actor.email } : null;
+}
 
-/** KV 未绑定 / 密钥未配置的统一降级响应（友好提示，非 5xx） */
+export const SESSION_COOKIE = 'mk_session';
+
+/** KV 未绑定 / 配置缺失的统一降级响应（友好提示，非 5xx） */
 export function configMissing(what: string): Response {
   return corsJson({ ok: false, error: 'Coming soon — this feature is being set up', missing: what }, { status: 200 });
+}
+
+/** 旧 mk_session cookie 是否存在（仅用于清理，绝不用于鉴权） */
+export function hasLegacySessionCookie(request: Request): boolean {
+  return (request.headers.get('Cookie') || '')
+    .split(';')
+    .some((s) => s.trim().startsWith(`${SESSION_COOKIE}=`) && s.trim().length > SESSION_COOKIE.length + 1);
+}
+
+export function clearSessionCookieHeader(): string {
+  return `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
 }
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-/** uid = email sha256 前 16 位（方案 §2 口径） */
+/** uid = email sha256 前 16 位（仅供 P3 审核后迁移重算；不是买家身份） */
 export async function emailToUid(email: string): Promise<string> {
   const data = new TextEncoder().encode(normalizeEmail(email));
   const digest = await crypto.subtle.digest('SHA-256', data);
@@ -47,67 +89,7 @@ export async function emailToUid(email: string): Promise<string> {
     .join('');
 }
 
-function b64url(bytes: Uint8Array): string {
-  let bin = '';
-  bytes.forEach((b) => (bin += String.fromCharCode(b)));
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function b64urlDecode(s: string): Uint8Array {
-  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
-  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
-}
-
-async function hmacKey(secret: string): Promise<CryptoKey> {
-  return crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
-}
-
-/** 签发 mk_session（HS256 JWT，30 天）。secret 未配置返回 null（调用方降级） */
-export async function signSession(uid: string, email: string, secret: string): Promise<string | null> {
-  if (!secret) return null;
-  const header = b64url(new TextEncoder().encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));
-  const payload = b64url(
-    new TextEncoder().encode(
-      JSON.stringify({ uid, email, iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS })
-    )
-  );
-  const key = await hmacKey(secret);
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${header}.${payload}`));
-  return `${header}.${payload}.${b64url(new Uint8Array(sig))}`;
-}
-
-/** 校验 mk_session；无效/过期/secret 缺失返回 null */
-export async function verifySessionCookie(request: Request, secret?: string): Promise<{ uid: string; email: string } | null> {
-  if (!secret) return null;
-  const cookie = request.headers
-    .get('cookie')
-    ?.split(';')
-    .map((s) => s.trim())
-    .find((s) => s.startsWith(`${SESSION_COOKIE}=`))
-    ?.slice(SESSION_COOKIE.length + 1);
-  if (!cookie || !cookie.includes('.')) return null;
-  const [header, payload, sig] = cookie.split('.');
-  try {
-    const key = await hmacKey(secret);
-    const expected = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${header}.${payload}`));
-    if (b64url(new Uint8Array(expected)) !== sig) return null;
-    const claims = JSON.parse(new TextDecoder().decode(b64urlDecode(payload))) as { uid?: string; email?: string; exp?: number };
-    if (!claims.uid || !claims.email || (claims.exp ?? 0) * 1000 < Date.now()) return null;
-    return { uid: claims.uid, email: claims.email };
-  } catch {
-    return null;
-  }
-}
-
-export function sessionCookieHeader(token: string): string {
-  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_TTL_SECONDS}`;
-}
-
-export function clearSessionCookieHeader(): string {
-  return `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
-}
-
-/** 生成 6 位数字 OTP */
+/** 生成 6 位数字 OTP（历史 helper，OTP 登录已退役） */
 export function generateOtp(): string {
   const buf = new Uint8Array(3);
   crypto.getRandomValues(buf);
@@ -115,10 +97,9 @@ export function generateOtp(): string {
   return String(n).padStart(6, '0');
 }
 
-/**
- * 同 IP 日限频（方案 §2：日发 5 封）。KV rl:{ip}:{yyyymmdd} 计数，当日有效。
- * KV 未绑定由调用方先行降级，这里只在 KV 可用时计数。
- */
+const OTP_DAILY_IP_LIMIT = 5;
+
+/** 同 IP 日限频（历史 helper，OTP 登录已退役；保留供后续邮件类功能复用） */
 export async function checkIpRateLimit(kv: KVNamespace, ip: string): Promise<{ allowed: boolean; remaining: number }> {
   const day = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const key = `rl:${ip}:${day}`;
@@ -137,7 +118,7 @@ export function requestIp(request: Request): string {
   );
 }
 
-/** Resend 发信（RESEND_API_KEY 留空 = 跳过发送返回 false，由调用方降级） */
+/** Resend 发信（RESEND_API_KEY 留空 = 跳过发送返回 false） */
 export async function sendEmail(
   env: SocialEnv,
   to: string,

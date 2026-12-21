@@ -12,7 +12,7 @@
  * cors.ts Allow-Headers 已含，零回归风险）。演示版直连 :4200，正式版 env 可配。
  * ========================================================================== */
 
-import { getCustomerToken } from './customer';
+import { hasShopifySessionHint } from './shopify-auth';
 
 const CAPTURE_API =
   process.env.NEXT_PUBLIC_WISHLIST_CAPTURE_API || 'http://localhost:4200/api/wishlist-capture';
@@ -55,7 +55,7 @@ export function setCaptureCooldown(): void {
  */
 export function maybeTriggerCapture(info: CaptureProductInfo): void {
   if (typeof window === 'undefined') return;
-  if (getCustomerToken() !== null) return; // 登录态：收藏直接走云同步，不打扰
+  if (hasShopifySessionHint()) return; // 有 Shopify 会话迹象：不打扰（仅展示判定，非鉴权）
   if (isCaptureCoolingDown()) return; // 冷却：只收藏，不弹面板
   window.dispatchEvent(new CustomEvent(WISHLIST_CAPTURE_EVENT, { detail: info }));
 }

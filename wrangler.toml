@@ -1,0 +1,54 @@
+name = "makimoohome-web"
+pages_build_output_dir = "out"
+compatibility_date = "2026-11-23"
+
+[vars]
+NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN = "mkhome-3.myshopify.com"
+NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN = "3e3428278f0d3abc4e62c217b9c09608"
+
+[[kv_namespaces]]
+binding = "WISHLIST_KV"
+id = "c79e4614e2464075a1b73a86cd4572bd"
+
+[[kv_namespaces]]
+binding = "ORDER_STATUS_KV"
+id = "94afe8a5106e40fb8e52a5d5ea205962"
+
+[[kv_namespaces]]
+binding = "SOCIAL_KV"
+id = "7eaab3a877f64d77959188f7f761da07"
+
+[[d1_databases]]
+binding = "SOCIAL_D1"
+database_name = "makimoo-social-local"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[env.preview]
+kv_namespaces = [
+  { binding = "WISHLIST_KV", id = "c79e4614e2464075a1b73a86cd4572bd" },
+  { binding = "ORDER_STATUS_KV", id = "94afe8a5106e40fb8e52a5d5ea205962" },
+  { binding = "SOCIAL_KV", id = "500c7f1234b0492d8c725725d07f8143" },
+]
+d1_databases = [
+  { binding = "SOCIAL_D1", database_name = "makimoo-social-preview", database_id = "bd029135-cb7e-4478-a781-32075cd2b150" },
+]
+
+[env.preview.vars]
+NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN = "mkhome-3.myshopify.com"
+NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN = "3e3428278f0d3abc4e62c217b9c09608"
+NEXT_PUBLIC_POINTS_ENABLED = "1"
+POINTS_ENABLED = "1"
+ORDER_WEBHOOKS_ENABLED = "1"
+ORDER_WEBHOOK_REVOCATION_ENABLED = "1"
+
+[env.production]
+kv_namespaces = [
+  { binding = "WISHLIST_KV", id = "c79e4614e2464075a1b73a86cd4572bd" },
+  { binding = "ORDER_STATUS_KV", id = "94afe8a5106e40fb8e52a5d5ea205962" },
+  { binding = "SOCIAL_KV", id = "7eaab3a877f64d77959188f7f761da07" },
+]
+d1_databases = []
+
+[env.production.vars]
+NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN = "mkhome-3.myshopify.com"
+NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN = "3e3428278f0d3abc4e62c217b9c09608"
