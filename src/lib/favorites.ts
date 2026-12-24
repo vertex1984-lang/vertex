@@ -122,6 +122,8 @@ export interface CloudWishlist {
   handles: string[];
   shareId?: string;
   synced: boolean;
+  /** 仅 discarded 且拉云端失败：账号心愿单暂时加载不了（页面文案据此区分，不说“本机保存”） */
+  loadFailed?: boolean;
 }
 
 export async function pullFavoritesFromCloud(): Promise<CloudWishlist | null> {
@@ -174,17 +176,28 @@ export async function pushFavoritesToCloud(ids: string[]): Promise<{ ok: boolean
 
 /**
  * 登录态同步（集中归属判断的唯一同步入口，2026-12-24 验收问题4）：
- * resolveFavoritesForSession 判定后，仅 merged 才「拉云端 → 并集写本地 → 覆盖回写云端」。
- * skipped/cleared/discarded 绝不上传本机内容（discarded 以云端为准渲染）。
+ * resolveFavoritesForSession 判定后，merged 走「拉云端 → 并集写本地 → 覆盖回写云端」。
+ * skipped/cleared 绝不上传本机内容；discarded（2026-12-24 二审）= 本机已清空后仍拉云端，
+ * 成功 → 云端 handles 覆盖写本地（synced:true），失败 → 本机保持空 + loadFailed:true。
  */
 export async function syncFavoritesWithCloud(status: FavoritesOwnerStatus): Promise<CloudWishlist> {
   const outcome = resolveFavoritesForSession(status);
   const local = outcome.handles;
+  const cloud = await pullFavoritesFromCloud();
+  if (outcome.action === 'discarded') {
+    if (cloud === null) {
+      // 拉失败：本机保持已清空，页面按“暂时无法加载账号心愿单”提示（不说“本机保存”）
+      return { handles: [], synced: false, loadFailed: true };
+    }
+    // 以云端为准真正落地：云端 handles 覆盖写本地（全程绝不把本机旧内容上传）
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(cloud.handles));
+    window.dispatchEvent(new CustomEvent('makimoo:favorites-updated'));
+    return { handles: cloud.handles, shareId: cloud.shareId, synced: true };
+  }
   if (outcome.action !== 'merged') {
-    // skipped（不可错并）/cleared/discarded：保持本地（或已清空）现状，不动云端
+    // skipped（不可错并）/cleared：保持本地（或已清空）现状，不动云端
     return { handles: local, synced: false };
   }
-  const cloud = await pullFavoritesFromCloud();
   if (cloud === null) return { handles: local, synced: false };
   const merged = [...local, ...cloud.handles.filter((id) => !local.includes(id))];
   localStorage.setItem(FAVORITES_KEY, JSON.stringify(merged));

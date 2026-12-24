@@ -1692,16 +1692,35 @@ async function testFavoritesOwnership() {
     const r2 = await fav.syncFavoritesWithCloud(st(true, 'B'));
     ok(r2.synced === true && r2.handles.includes('p1') && r2.handles.includes('p2') && fav.getFavoritesOwner() === 'B', '主人=当前用户 → 合并');
 
-    // (3) 主人 ≠ 当前用户（A 退出残留，B 登录）→ 丢弃本机，以云端为准，主人改为 B
+    // (3) 主人 ≠ 当前用户（A 退出残留，B 登录）→ 丢弃本机，以云端为准落地（二审口径）
     seed(['a1', 'a2'], 'A');
     const p3 = posts;
+    global.fetch = async (url, init = {}) => {
+      if (init.method === 'POST') { posts++; return jsonRes({ ok: true, shareId: 'sx' }); }
+      return jsonRes({ ok: true, handles: ['cloud-1', 'cloud-2'], shareId: 's2' });
+    };
     const r3 = await fav.syncFavoritesWithCloud(st(true, 'B'));
     ok(
-      r3.synced === false && r3.handles.length === 0 &&
-      JSON.parse(global.localStorage.getItem('makimoo-favorites')).length === 0 &&
-      fav.getFavoritesOwner() === 'B' && posts === p3,
-      '主人≠当前用户 → 丢弃本机收藏（绝不错并入 B），以云端为准渲染'
+      r3.synced === true && r3.handles.join(',') === 'cloud-1,cloud-2' && r3.shareId === 's2' &&
+      JSON.parse(global.localStorage.getItem('makimoo-favorites')).join(',') === 'cloud-1,cloud-2' &&
+      fav.getFavoritesOwner() === 'B' && posts === p3 && !r3.loadFailed,
+      'discarded 拉云端成功 → 本机=云端覆盖写回（Synced 展示），本机旧内容绝不上传'
     );
+
+    // (3b) discarded 拉云端失败 → 本机保持空、loadFailed:true、不上传
+    seed(['a3'], 'A');
+    global.fetch = async () => jsonRes({ ok: false }, 503);
+    const p3b = posts;
+    const r3b = await fav.syncFavoritesWithCloud(st(true, 'B'));
+    ok(
+      r3b.synced === false && r3b.loadFailed === true && r3b.handles.length === 0 &&
+      JSON.parse(global.localStorage.getItem('makimoo-favorites')).length === 0 &&
+      posts === p3b && fav.getFavoritesOwner() === 'B',
+      'discarded 拉云端失败 → 本机保持空、loadFailed（不上传本机旧内容）'
+    );
+    // (3c) 页面 discarded 失败提示文案（不说“本机保存”）
+    const pgLoad = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/account/wishlist/page.tsx'), 'utf8');
+    ok(pgLoad.includes("Couldn't load your account wishlist. Please try again later.") && pgLoad.includes('synced.loadFailed'), 'discarded 拉取失败页面文案 = 暂时无法加载账号心愿单（非“本机保存”）');
 
     // (4) 登录但拿不到 customerId / unavailable → 不动本机、不上传、不合并
     seed(['x1'], 'B');

@@ -35,9 +35,11 @@ export default function AccountWishlistPage() {
         if (cancelled) return;
         setShareId(synced.shareId || '');
         setSyncMsg(
-          synced.synced
-            ? 'Synced to your account.'
-            : 'Saved on this device. Cloud sync is temporarily unavailable.'
+          synced.loadFailed
+            ? "Couldn't load your account wishlist. Please try again later."
+            : synced.synced
+              ? 'Synced to your account.'
+              : 'Saved on this device. Cloud sync is temporarily unavailable.'
         );
       } else {
         // 游客兜底（验收问题4）：status 已返回、非 unavailable 时经集中判断清理退出残留
