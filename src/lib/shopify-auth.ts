@@ -22,6 +22,7 @@
 'use client';
 
 import { clearCustomerToken } from '@/lib/customer';
+import { clearLocalFavorites } from '@/lib/favorites';
 
 export interface ShopifyAuthStatus {
   configured: boolean;
@@ -208,6 +209,9 @@ export async function shopifyLogout(): Promise<{ ok: boolean; logoutUrl?: string
     // 显式退出后抑制展示 hint（保留 last-customer 基线供 A→B 隔离判定）
     storage()?.setItem(LOGGED_OUT_AT_KEY, String(Date.now()));
     invalidateShopifyStatusCache(); // logout 后同页立刻重取 status 不吃 10s 缓存
+    // 退出即清本机收藏与归属人（验收问题4，尽力而为）：服务器跳转路径来不及清时，
+    // 由账号页的游客兜底（resolveFavoritesForSession）再清一次
+    clearLocalFavorites();
     return { ok: true, logoutUrl: j.logoutUrl || '/account/?logout=local' };
   } catch {
     return { ok: false, error: 'Network error during sign-out. Please retry.' };

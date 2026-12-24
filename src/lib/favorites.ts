@@ -1,10 +1,97 @@
 const FAVORITES_KEY = 'makimoo-favorites';
+/** 本机收藏归属人（Shopify Customer GID）。验收问题4（2026-12-24）：
+ *  没有归属判断时，A 退出后本机残留收藏会被 B 登录时整份并入 B 的账号——错并。
+ *  有意保留的兼容口径：老设备/游客先点的心没有主人键，按「无主人」处理——
+ *  登录时合并一次并写上主人（保留游客先收藏、登录后自动入库的既有体验）。 */
+const FAVORITES_OWNER_KEY = 'makimoo-favorites-owner';
 const WISHLIST_API = '/api/wishlist';
 
 export function getFavorites(): string[] {
   if (typeof window === 'undefined') return [];
   const saved = localStorage.getItem(FAVORITES_KEY);
   return saved ? JSON.parse(saved) : [];
+}
+
+export function getFavoritesOwner(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(FAVORITES_OWNER_KEY);
+}
+
+function setFavoritesOwner(owner: string | null): void {
+  if (typeof window === 'undefined') return;
+  if (owner) localStorage.setItem(FAVORITES_OWNER_KEY, owner);
+  else localStorage.removeItem(FAVORITES_OWNER_KEY);
+}
+
+/** 清空本机收藏 + 主人标记并广播（游客兜底清理 / 归属切换丢弃 / logout 尽力清理共用） */
+export function clearLocalFavorites(): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(FAVORITES_KEY, '[]');
+  setFavoritesOwner(null);
+  window.dispatchEvent(new CustomEvent('makimoo:favorites-updated'));
+}
+
+/** 会话快照（由调用方从 useShopifyStatus 的 status 取值传入，favorites.ts 不自己探测） */
+export interface FavoritesOwnerStatus {
+  loggedIn: boolean;
+  customerId?: string;
+  unavailable?: boolean;
+}
+
+export type FavoritesMergeAction =
+  | 'merged'    // 无主人（游客先点/老设备）或主人=当前用户 → 本机并入云端
+  | 'kept'      // 纯游客（无主人且未登录）→ 本机保留
+  | 'discarded' // 主人≠当前用户 → 丢弃本机，以云端为准渲染，主人改为当前用户
+  | 'cleared'   // 退出后残留（游客态但有主人）→ 兜底清空并广播
+  | 'skipped';  // 加载中 / unavailable / 登录但拿不到 customerId → 宁可不同步，不可错并
+
+/**
+ * 「登录时怎么合」的集中判断（验收问题4，2026-12-24）。所有同步/上传调用点必须走这里，
+ * 不得各自实现归属判断：
+ * - 无主人：合并进账号，主人记为当前用户（保留游客先收藏的既有体验）
+ * - 主人 = 当前用户：合并
+ * - 主人 ≠ 当前用户：丢弃本机收藏（云端为准渲染），主人改为当前用户
+ * - 登录但拿不到 customerId、或 unavailable、或 status 未返回：不动本机、不上传、不合并
+ */
+export function resolveFavoritesForSession(status: FavoritesOwnerStatus | null): { action: FavoritesMergeAction; handles: string[] } {
+  if (typeof window === 'undefined') return { action: 'skipped', handles: getFavorites() };
+  if (!status || status.unavailable) {
+    // 加载中/会话状态查不到：绝不清空、绝不上传（宁可不同步，不可错并）
+    return { action: 'skipped', handles: getFavorites() };
+  }
+  if (!status.loggedIn) {
+    // 游客态：有主人 = 退出后的残留（退出走服务器跳转、客户端来不及清的兜底）→ 清空
+    if (getFavoritesOwner()) {
+      clearLocalFavorites();
+      return { action: 'cleared', handles: [] };
+    }
+    // 无主人 = 纯游客本机收藏，保留
+    return { action: 'kept', handles: getFavorites() };
+  }
+  if (!status.customerId) {
+    // 登录但拿不到 customerId：不确定归属，不动本机、不上传
+    return { action: 'skipped', handles: getFavorites() };
+  }
+  const owner = getFavoritesOwner();
+  if (owner === status.customerId) {
+    return { action: 'merged', handles: getFavorites() };
+  }
+  if (!owner) {
+    // 老设备存量/游客先点：无主人键 → 合并一次并写上主人（有意保留既有体验，见文件头注释）
+    setFavoritesOwner(status.customerId);
+    return { action: 'merged', handles: getFavorites() };
+  }
+  // 主人 ≠ 当前用户：本机收藏是上一位账号的残留 → 丢弃，以云端为准
+  clearLocalFavorites();
+  setFavoritesOwner(status.customerId);
+  return { action: 'discarded', handles: [] };
+}
+
+/** pushQuiet 等写云调用点的闸门：仅「已登录 + 有 customerId + 本机收藏确属当前用户」才放行 */
+export function isOwnedBySession(status: FavoritesOwnerStatus | null): boolean {
+  if (typeof window === 'undefined') return false;
+  if (!status || status.unavailable || !status.loggedIn || !status.customerId) return false;
+  return resolveFavoritesForSession(status).action === 'merged';
 }
 
 export function isFavorite(id: string): boolean {
@@ -85,8 +172,18 @@ export async function pushFavoritesToCloud(ids: string[]): Promise<{ ok: boolean
   }
 }
 
-export async function syncFavoritesWithCloud(): Promise<CloudWishlist> {
-  const local = getFavorites();
+/**
+ * 登录态同步（集中归属判断的唯一同步入口，2026-12-24 验收问题4）：
+ * resolveFavoritesForSession 判定后，仅 merged 才「拉云端 → 并集写本地 → 覆盖回写云端」。
+ * skipped/cleared/discarded 绝不上传本机内容（discarded 以云端为准渲染）。
+ */
+export async function syncFavoritesWithCloud(status: FavoritesOwnerStatus): Promise<CloudWishlist> {
+  const outcome = resolveFavoritesForSession(status);
+  const local = outcome.handles;
+  if (outcome.action !== 'merged') {
+    // skipped（不可错并）/cleared/discarded：保持本地（或已清空）现状，不动云端
+    return { handles: local, synced: false };
+  }
   const cloud = await pullFavoritesFromCloud();
   if (cloud === null) return { handles: local, synced: false };
   const merged = [...local, ...cloud.handles.filter((id) => !local.includes(id))];

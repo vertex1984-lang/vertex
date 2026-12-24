@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import ProductCard from '@/components/ProductCard';
 import { v2url } from '@/lib/v2paths';
-import { pruneFavorites, syncFavoritesWithCloud } from '@/lib/favorites';
+import { pruneFavorites, syncFavoritesWithCloud, resolveFavoritesForSession, isOwnedBySession, type FavoritesOwnerStatus } from '@/lib/favorites';
 import { PRODUCTS_DATA, enrichProductsWithShopifyData, MakimooProduct } from '@/data/products';
 import { useShopifyStatus } from '@/lib/use-shopify-status';
 
@@ -24,10 +24,14 @@ export default function AccountWishlistPage() {
   useEffect(() => {
     if (loading) return;
     let cancelled = false;
+    // 会话快照：所有归属判断都集中在 favorites.ts（resolve/isOwnedBy），页面不自行判断
+    const ownerStatus: FavoritesOwnerStatus | null = status
+      ? { loggedIn: status.loggedIn === true, customerId: status.customerId, unavailable: status.unavailable === true }
+      : null;
     const run = async () => {
       if (loggedIn) {
-        // 云合并（本地为主，云端并入；失败保持本地）——仅登录态执行
-        const synced = await syncFavoritesWithCloud();
+        // 云合并——syncFavoritesWithCloud 内部走集中归属判断（无主人合并/本人合并/他人丢弃/不确定跳过）
+        const synced = await syncFavoritesWithCloud(ownerStatus!);
         if (cancelled) return;
         setShareId(synced.shareId || '');
         setSyncMsg(
@@ -36,7 +40,9 @@ export default function AccountWishlistPage() {
             : 'Saved on this device. Cloud sync is temporarily unavailable.'
         );
       } else {
-        // 游客：本机心愿单 + 诚实提示，绝不请求云端
+        // 游客兜底（验收问题4）：status 已返回、非 unavailable 时经集中判断清理退出残留
+        // （有主人 → 清空并广播；纯游客无主人 → 保留）。unavailable/加载中绝不触发清空。
+        resolveFavoritesForSession(ownerStatus);
         setShareId('');
         setSyncMsg('Saved on this device. Sign in to sync your wishlist to your account.');
       }
@@ -46,8 +52,8 @@ export default function AccountWishlistPage() {
     const refresh = () => {
       if (cancelled) return;
       renderLocal();
-      // 本地变化（爱心移除）→ 登录态才推云端
-      if (loggedIn) void pushQuiet();
+      // 本地变化（爱心移除）→ 登录且确属当前用户才推云端（isOwnedBySession 集中闸门）
+      if (loggedIn && isOwnedBySession(ownerStatus)) void pushQuiet();
     };
     window.addEventListener('makimoo:favorites-updated', refresh);
     window.addEventListener('storage', refresh);

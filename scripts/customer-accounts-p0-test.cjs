@@ -1120,7 +1120,8 @@ async function testP2P3() {
           return jsonRes({ ok: true, handles: ['cloud-1'], shareId: 'share-0' });
         };
         global.localStorage.setItem('makimoo-favorites', JSON.stringify(['local-1']));
-        const synced = await favoritesClient.syncFavoritesWithCloud();
+        global.localStorage.setItem('makimoo-favorites-owner', 'B'); // 已归属当前用户
+        const synced = await favoritesClient.syncFavoritesWithCloud({ loggedIn: true, customerId: 'B' });
         ok(synced.synced === true && Array.isArray(synced.handles) && synced.handles.includes('local-1') && synced.handles.includes('cloud-1') && posted && JSON.stringify(posted.handles) === JSON.stringify(synced.handles), 'syncFavoritesWithCloud：本地∪云端并集写回并推送（cookie 会话）');
       } finally {
         global.fetch = realFetch;
@@ -1660,6 +1661,85 @@ async function testStatusCache() {
   }
 }
 
+// ── 本机收藏归属（验收问题4，2026-12-24）：A 退出 → B 登录不错并 ──
+async function testFavoritesOwnership() {
+  section('本机收藏归属：集中判断 / 四情形 / 游客兜底 / 老设备存量');
+  const fav = require(path.join(ROOT, 'src/lib/favorites.ts'));
+  auth.resetAuthCachesForTest();
+  const realFetch = global.fetch;
+  global.window = global.window || { dispatchEvent() {} };
+  global.localStorage = makeStorage();
+  let posts = 0;
+  try {
+    const st = (loggedIn, customerId, unavailable) => ({ loggedIn, customerId, unavailable });
+    const seed = (ids, owner) => {
+      global.localStorage.setItem('makimoo-favorites', JSON.stringify(ids));
+      if (owner) global.localStorage.setItem('makimoo-favorites-owner', owner);
+      else global.localStorage.removeItem('makimoo-favorites-owner');
+    };
+
+    // (1) 无主人（游客先点的心 / 老设备存量，有意合并一次并写主人）
+    global.fetch = async (url, init = {}) => {
+      if (init.method === 'POST') { posts++; return jsonRes({ ok: true, shareId: 's1' }); }
+      return jsonRes({ ok: true, handles: [], shareId: 's0' });
+    };
+    seed(['p1'], null);
+    const r1 = await fav.syncFavoritesWithCloud(st(true, 'B'));
+    ok(r1.synced === true && r1.handles.includes('p1') && fav.getFavoritesOwner() === 'B' && posts === 1, '无主人 → 合并进当前账号并写主人（老设备/游客先点口径）');
+
+    // (2) 主人 = 当前登录用户 → 合并
+    seed(['p1', 'p2'], 'B');
+    const r2 = await fav.syncFavoritesWithCloud(st(true, 'B'));
+    ok(r2.synced === true && r2.handles.includes('p1') && r2.handles.includes('p2') && fav.getFavoritesOwner() === 'B', '主人=当前用户 → 合并');
+
+    // (3) 主人 ≠ 当前用户（A 退出残留，B 登录）→ 丢弃本机，以云端为准，主人改为 B
+    seed(['a1', 'a2'], 'A');
+    const p3 = posts;
+    const r3 = await fav.syncFavoritesWithCloud(st(true, 'B'));
+    ok(
+      r3.synced === false && r3.handles.length === 0 &&
+      JSON.parse(global.localStorage.getItem('makimoo-favorites')).length === 0 &&
+      fav.getFavoritesOwner() === 'B' && posts === p3,
+      '主人≠当前用户 → 丢弃本机收藏（绝不错并入 B），以云端为准渲染'
+    );
+
+    // (4) 登录但拿不到 customerId / unavailable → 不动本机、不上传、不合并
+    seed(['x1'], 'B');
+    const before4 = global.localStorage.getItem('makimoo-favorites');
+    const p4 = posts;
+    const r4 = await fav.syncFavoritesWithCloud(st(true, undefined));
+    ok(r4.synced === false && r4.handles.join(',') === 'x1' && global.localStorage.getItem('makimoo-favorites') === before4 && posts === p4, '登录但无 customerId → skipped（宁可不同步，不可错并）');
+    const r5 = await fav.syncFavoritesWithCloud(st(true, 'B', true));
+    ok(r5.synced === false && r5.handles.join(',') === 'x1' && global.localStorage.getItem('makimoo-favorites') === before4 && posts === p4, 'unavailable → skipped（不动本机不上传）');
+
+    // (5) 游客态有主人（退出残留兜底）→ 清空收藏与主人标记
+    seed(['y1'], 'B');
+    const r6 = fav.resolveFavoritesForSession(st(false, undefined));
+    ok(r6.action === 'cleared' && fav.getFavorites().length === 0 && fav.getFavoritesOwner() === null, '游客态有主人 → 清空收藏与主人标记（退出残留兜底）');
+
+    // (6) 游客态 unavailable → 绝不清空
+    seed(['z1'], 'B');
+    const r7 = fav.resolveFavoritesForSession(st(false, undefined, true));
+    ok(r7.action === 'skipped' && fav.getFavorites().join(',') === 'z1' && fav.getFavoritesOwner() === 'B', '游客 unavailable → 绝不清空（宁可保留）');
+
+    // (7) 纯游客无主人 → 本机保留
+    seed(['g1'], null);
+    const r8 = fav.resolveFavoritesForSession(st(false, undefined));
+    ok(r8.action === 'kept' && fav.getFavorites().join(',') === 'g1' && fav.getFavoritesOwner() === null, '纯游客无主人 → 本机保留');
+
+    // (8) 源码守卫：调用点全部走集中判断；logout 尽力清空
+    const pg = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/account/wishlist/page.tsx'), 'utf8');
+    ok(pg.includes('resolveFavoritesForSession(ownerStatus)') && pg.includes('isOwnedBySession(ownerStatus)'), 'wishlist 页：游客兜底与 pushQuiet 闸门都走集中判断');
+    ok(pg.indexOf('isOwnedBySession(ownerStatus)') < pg.indexOf('void pushQuiet()'), 'pushQuiet 仅在 isOwnedBySession 通过后调用');
+    const authSrc = fs.readFileSync(path.join(ROOT, 'src/lib/shopify-auth.ts'), 'utf8');
+    ok(authSrc.includes('clearLocalFavorites()'), 'shopifyLogout 成功后尽力清空本机收藏与主人标记');
+    const favSrc = fs.readFileSync(path.join(ROOT, 'src/lib/favorites.ts'), 'utf8');
+    ok(favSrc.includes('resolveFavoritesForSession') && favSrc.includes('makimoo-favorites-owner'), '归属判断集中在 favorites.ts（owner 键 + 单一函数）');
+  } finally {
+    global.fetch = realFetch;
+  }
+}
+
 (async () => {
   try {
     await testCallback();
@@ -1676,6 +1756,7 @@ async function testStatusCache() {
     await testRewardsDiscountEligibility();
     await testFrontendQueue();
     await testStatusCache();
+    await testFavoritesOwnership();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);
