@@ -5,7 +5,7 @@
  * 本文件仅保留兼容封装；新代码请直接用 @/lib/shopify-auth。
  * ========================================================================== */
 
-import { getShopifyStatus, shopifyLogout } from '@/lib/shopify-auth';
+import { getShopifyStatus, shopifyLogout, type ShopifyAuthStatus } from '@/lib/shopify-auth';
 
 export interface SocialMe {
   loggedIn: boolean;
@@ -15,15 +15,25 @@ export interface SocialMe {
   unavailable?: boolean;
 }
 
-/** 当前账号（未登录 loggedIn:false；临时故障 unavailable:true，由 UI 给重试） */
+/** 当前账号（未登录 loggedIn:false；临时故障 unavailable:true，由 UI 给重试）。
+ *  3s 超时（2026-12-24 问题2 打回批）：点赞点击路径会调用本函数做会话核准，
+ *  慢网下不能让交互无限等待——超时按 unavailable 处理（本地保存，不给误导提示）。 */
 export async function socialMe(): Promise<SocialMe> {
-  const s = await getShopifyStatus();
-  return {
-    loggedIn: s.loggedIn === true,
-    uid: s.customerId,
-    email: s.email,
-    unavailable: s.unavailable,
-  };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<ShopifyAuthStatus>((resolve) => {
+    timer = setTimeout(() => resolve({ configured: true, loggedIn: false, unavailable: true }), 3000);
+  });
+  try {
+    const s: ShopifyAuthStatus = await Promise.race([getShopifyStatus(), timeout]);
+    return {
+      loggedIn: s.loggedIn === true,
+      uid: s.customerId,
+      email: s.email,
+      unavailable: s.unavailable,
+    };
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }
 
 const RETIRED = { ok: false as const, error: 'Email code sign-in has been retired. Please use Sign in with Shopify.' };

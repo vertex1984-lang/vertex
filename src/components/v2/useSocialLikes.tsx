@@ -121,16 +121,57 @@ export function useSocialLikeState(ids: string[]): SocialLikeState {
     setHint('');
   }
 
+  /** 问题2 打回批（2026-12-24）：同一 imageId 的会话核对进行中标记，防快速连点并发重复核对 */
+  const verifyingIds = useRef<Set<string>>(new Set());
+
+  /** 游客点击后的后台会话核准：已登录 → 纠正状态并按用户意图直达服务端；
+   *  游客/查不到 → 按规则补提示。界面已先行乐观更新，此处绝不阻塞交互。 */
+  async function verifyAndSyncAfterGuestClick(imageId: string, nowLiked: boolean) {
+    if (verifyingIds.current.has(imageId)) return;
+    verifyingIds.current.add(imageId);
+    try {
+      const me = await socialMe(); // 3s 超时（social.ts），超时按 unavailable
+      if (me.loggedIn) {
+        setLoggedIn(true);
+        // 先移除预点记录（防登录后 flush 重复补记），再以显式期望值直达服务端。
+        // toggleLike(imageId, liked) 是「设为期望状态」语义（幂等，非盲 toggle），
+        // 失败则把意图落回预点队列（登录后 replay，liked:true 同语义）。
+        removePendingLike(imageId);
+        const r = await toggleLike(imageId, nowLiked);
+        if (r.ok) {
+          setLocal((s) => ({
+            counts: { ...s.counts, [imageId]: r.count },
+            liked: { ...s.liked, [imageId]: r.liked },
+          }));
+          dismissHint(); // 成功点赞后清掉常驻提示
+        } else {
+          flash(r.error);
+          if (nowLiked) addPendingLike(imageId); // 失败不丢意图：落回预点，登录后补记
+        }
+      } else if (me.unavailable) {
+        // 会话状态暂时查不到：本地已保存，但不给误导性 sign-in 常驻提示
+        flash('Like saved on this device');
+      } else {
+        flash(nowLiked ? 'Saved — sign in to add this like to your account' : 'Saved like removed');
+      }
+    } finally {
+      verifyingIds.current.delete(imageId);
+    }
+  }
+
   async function handleToggle(imageId: string) {
-    // 未登录：本地预点/取消（登录后自动补记），不请求服务端
     if (!loggedIn) {
+      // 游客：乐观更新（点击瞬间翻转 + 写/移 pending，界面零延迟），登录态只在后台核准。
+      // pending 写入只属于游客分支——已登录路径绝不落预点队列（防跨账号归属：换人登录
+      // 后 flush 会把残留 pending 记到新买家头上）。
       const nowLiked = !preLiked[imageId];
       setPreLiked((s) => ({ ...s, [imageId]: nowLiked }));
       if (nowLiked) addPendingLike(imageId);
       else removePendingLike(imageId);
-      flash(nowLiked ? 'Saved — sign in to add this like to your account' : 'Saved like removed');
+      void verifyAndSyncAfterGuestClick(imageId, nowLiked);
       return;
     }
+    // 已登录路径保持原样：盲 toggleLike，绝不触碰 preLiked/pending
     const r = await toggleLike(imageId);
     if (r.ok) {
       setLocal((s) => ({

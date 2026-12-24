@@ -27,11 +27,20 @@ export function useShopifyStatus() {
     busy.current = true;
     setLoading(true);
     try {
-      const s = await getShopifyStatus();
+      let s = await getShopifyStatus();
+      if (s.unavailable) {
+        // 瞬时故障自动重试一次（2026-12-24 问题3）：两连败才落降级态，
+        // 单次抖动不再闪现 "Account service temporarily unavailable"。
+        await new Promise((r) => setTimeout(r, 1200));
+        s = await getShopifyStatus(true);
+      }
       setStatus(s);
       if (s.loggedIn && s.customerId) {
-        const r = await flushPendingLikes(s.customerId);
-        setLastFlush(r);
+        // 预点赞 flush 转后台（2026-12-24 问题5）：不再串行阻塞 loading——
+        // 登录按钮/账号区等 status 一到就渲染，flush 结果经 lastFlush 异步补充。
+        void flushPendingLikes(s.customerId)
+          .then(setLastFlush)
+          .catch(() => undefined);
       }
     } finally {
       setLoading(false);

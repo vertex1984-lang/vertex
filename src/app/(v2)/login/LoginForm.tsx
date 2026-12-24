@@ -39,7 +39,11 @@ export default function LoginForm() {
 
       <div className="mt-8">
         {loading ? (
-          <div className="h-12 animate-pulse rounded-full bg-warm-gray" />
+          <div className="flex h-12 items-center justify-center rounded-full bg-warm-gray/60">
+            <span className="animate-pulse text-xs font-semibold tracking-wide text-charcoal-light">
+              Checking your session…
+            </span>
+          </div>
         ) : status?.unavailable ? (
           <div className="text-center">
             <p className="text-sm text-charcoal-light">We couldn&apos;t reach the account service.</p>

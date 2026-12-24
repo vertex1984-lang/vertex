@@ -130,22 +130,54 @@ export function clearLegacyIdentity(): void {
   clearCustomerToken();
 }
 
-export async function getShopifyStatus(): Promise<ShopifyAuthStatus> {
+let statusCache: { value: ShopifyAuthStatus; at: number } | null = null;
+let statusInflight: Promise<ShopifyAuthStatus> | null = null;
+const STATUS_CACHE_TTL_MS = 10_000;
+
+/** 清空 status 缓存/去重（logout、显式重试等需要新状态的场景调用） */
+export function invalidateShopifyStatusCache(): void {
+  statusCache = null;
+}
+
+/** 测试用：完全重置缓存与去重 */
+export function resetShopifyStatusCacheForTest(): void {
+  statusCache = null;
+  statusInflight = null;
+}
+
+export async function getShopifyStatus(force = false): Promise<ShopifyAuthStatus> {
   clearLegacyIdentity(); // 旧 Storefront token 永远不再使用，见到即清
+  // 短 TTL 缓存 + 在途去重（2026-12-24 问题5）：同一页面多个组件挂载会各发一次
+  // status 请求，慢网络下登录按钮要等最慢的那次；10s 内共享同一次结果，
+  // unavailable 结果不缓存（瞬时故障不能被放大成 10s 的假降级）。
+  if (!force && statusCache && Date.now() - statusCache.at < STATUS_CACHE_TTL_MS) {
+    return statusCache.value;
+  }
+  if (!force && statusInflight) return statusInflight;
+  const p = (async (): Promise<ShopifyAuthStatus> => {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10_000);
+      const r = await fetch('/api/shopify-auth/status', {
+        cache: 'no-store',
+        credentials: 'same-origin',
+        signal: controller.signal,
+      }).finally(() => clearTimeout(timer));
+      if (!r.ok) return { configured: true, loggedIn: false, unavailable: true };
+      // 注意：这里绝不记录 last-customer —— 身份切换证据必须先留给
+      // flushPendingLikes() 判定，确认/隔离 pending 后才由 flush 记录。
+      const s = (await r.json()) as ShopifyAuthStatus;
+      if (!s.unavailable) statusCache = { value: s, at: Date.now() };
+      return s;
+    } catch {
+      return { configured: true, loggedIn: false, unavailable: true };
+    }
+  })();
+  statusInflight = p;
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10_000);
-    const r = await fetch('/api/shopify-auth/status', {
-      cache: 'no-store',
-      credentials: 'same-origin',
-      signal: controller.signal,
-    }).finally(() => clearTimeout(timer));
-    if (!r.ok) return { configured: true, loggedIn: false, unavailable: true };
-    // 注意：这里绝不记录 last-customer —— 身份切换证据必须先留给
-    // flushPendingLikes() 判定，确认/隔离 pending 后才由 flush 记录。
-    return (await r.json()) as ShopifyAuthStatus;
-  } catch {
-    return { configured: true, loggedIn: false, unavailable: true };
+    return await p;
+  } finally {
+    statusInflight = null;
   }
 }
 
@@ -175,6 +207,7 @@ export async function shopifyLogout(): Promise<{ ok: boolean; logoutUrl?: string
     if (!r.ok || !j?.ok) return { ok: false, error: j?.error || 'Sign-out failed. Please retry.' };
     // 显式退出后抑制展示 hint（保留 last-customer 基线供 A→B 隔离判定）
     storage()?.setItem(LOGGED_OUT_AT_KEY, String(Date.now()));
+    invalidateShopifyStatusCache(); // logout 后同页立刻重取 status 不吃 10s 缓存
     return { ok: true, logoutUrl: j.logoutUrl || '/account/?logout=local' };
   } catch {
     return { ok: false, error: 'Network error during sign-out. Please retry.' };

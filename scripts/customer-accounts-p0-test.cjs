@@ -1594,6 +1594,72 @@ async function testRewardsDiscountEligibility() {
   }
 }
 
+// ── status 缓存/去重（2026-12-24 三期收尾·问题5）：登录提速不牺牲正确性 ──
+async function testStatusCache() {
+  section('status 短缓存 + 在途去重 + 失效（问题5）');
+  const fe = require(path.join(ROOT, 'src/lib/shopify-auth.ts'));
+  auth.resetAuthCachesForTest();
+  fe.resetShopifyStatusCacheForTest();
+  const realFetch = global.fetch;
+  let fetches = 0;
+  try {
+    // (1) TTL 内共享同一结果：同对象复用，fetch 只发一次
+    global.fetch = async () => { fetches++; return jsonRes({ configured: true, loggedIn: false }); };
+    const a = await fe.getShopifyStatus();
+    const b = await fe.getShopifyStatus();
+    ok(fetches === 1 && a === b, 'TTL 内多次调用只发一次请求（缓存+在途去重）');
+
+    // (2) unavailable 不缓存：连续调用每次都重新请求（瞬时故障不被放大成 10s 假降级）
+    fe.resetShopifyStatusCacheForTest();
+    global.fetch = async () => { fetches++; return jsonRes({ ok: false }, 503); };
+    await fe.getShopifyStatus();
+    const f1 = fetches;
+    await fe.getShopifyStatus();
+    ok(fetches === f1 + 1, 'unavailable 结果不缓存（下次立即重试）');
+
+    // (3) force 绕过缓存（Retry/自动重试一次用）
+    fe.resetShopifyStatusCacheForTest();
+    global.fetch = async () => { fetches++; return jsonRes({ configured: true, loggedIn: false }); };
+    await fe.getShopifyStatus();
+    const f2 = fetches;
+    await fe.getShopifyStatus(true);
+    ok(fetches === f2 + 1, 'force=true 跳过缓存');
+
+    // (4) logout 失效缓存：同页重取新鲜状态
+    global.fetch = async (url) => {
+      fetches++;
+      if (String(url).includes('/status')) return jsonRes({ configured: true, loggedIn: false });
+      return jsonRes({ ok: true, logoutUrl: '/account/?logout=local' });
+    };
+    await fe.getShopifyStatus();
+    await fe.shopifyLogout();
+    const f3 = fetches;
+    await fe.getShopifyStatus();
+    ok(fetches === f3 + 1, 'logout 后缓存失效（同页重取新鲜状态）');
+
+    // (5) 问题2/3 源码守卫：游客点击乐观更新后后台核准（不阻塞界面），核准已登录走显式 liked 直达
+    const likesSrc = fs.readFileSync(path.join(ROOT, 'src/components/v2/useSocialLikes.tsx'), 'utf8');
+    ok(likesSrc.includes('verifyAndSyncAfterGuestClick') && likesSrc.includes('verifyingIds') && likesSrc.includes('toggleLike(imageId, nowLiked)'), '问题2：游客点击乐观更新 + 后台核准（并发标记 + 显式 liked 语义）');
+    ok(likesSrc.includes("flash('Like saved on this device')"), '问题2：unavailable 不给常驻 sign-in 提示');
+    const socialSrc = fs.readFileSync(path.join(ROOT, 'src/lib/social.ts'), 'utf8');
+    ok(socialSrc.includes('3000'), 'socialMe 3s 超时（慢网点击不被无限等待阻塞）');
+
+    // (6) 二审回归守卫（lead 2026-12-24）：handleToggle 的 pending 写入只属于游客分支——
+    // 已登录路径（await toggleLike 之后）绝不能出现 add/removePendingLike，
+    // 否则已登录点赞残留预点队列、换人登录后 flush 会记到新买家头上。
+    const ht = likesSrc.slice(likesSrc.indexOf('async function handleToggle'));
+    const loggedInPath = ht.slice(ht.indexOf('await toggleLike(imageId)'));
+    ok(
+      ht.indexOf('if (!loggedIn)') < ht.indexOf('addPendingLike') &&
+      loggedInPath.slice(loggedInPath.indexOf('if (r.ok)')).includes('PendingLike(') === false,
+      '回归守卫：已登录路径不写 pending 队列（pending 写入仅游客分支内）'
+    );
+  } finally {
+    global.fetch = realFetch;
+    fe.resetShopifyStatusCacheForTest();
+  }
+}
+
 (async () => {
   try {
     await testCallback();
@@ -1609,6 +1675,7 @@ async function testRewardsDiscountEligibility() {
     await testRewardsEntry();
     await testRewardsDiscountEligibility();
     await testFrontendQueue();
+    await testStatusCache();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);
