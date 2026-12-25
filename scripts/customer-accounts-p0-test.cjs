@@ -1603,11 +1603,39 @@ async function testDropSocialPhase() {
   // (1) 开关默认关闭（关闭 = 与现状完全一致）
   ok(process.env.NEXT_PUBLIC_DROP_SOCIAL_ENABLED !== '1' && ds.DROP_SOCIAL_ENABLED === false, 'NEXT_PUBLIC_DROP_SOCIAL_ENABLED 默认关闭');
 
-  // (2) phase 推导：截止前 = preorder，截止后 = ended（数据源 = admin-preorder.json 的全局截止）
+  // (2) phase 推导（条目自己的 endsAt 优先；无 endsAt 回退全局 PREORDER_SALE_DEADLINE）
   const deadlineMs = new Date(preorder.PREORDER_SALE_DEADLINE).getTime();
   ok(Number.isFinite(deadlineMs), 'PREORDER_SALE_DEADLINE 可解析');
-  ok(ds.derivePhase(deadlineMs - 86_400_000) === 'preorder', '截止前 → preorder');
-  ok(ds.derivePhase(deadlineMs + 86_400_000) === 'ended', '截止后 → ended');
+  ok(ds.getCurrentDropSocialConfig(deadlineMs - 86_400_000).phase === 'preorder', '截止前 → preorder（回退全局截止）');
+  ok(ds.getCurrentDropSocialConfig(deadlineMs + 86_400_000).phase === 'ended', '截止后 → ended（回退全局截止）');
+
+  // (2b) lead 补审三条：startsAt/endsAt 条目级推导
+  const mk = (over) => ({ dropId: 't', featuredSceneIds: [], themeTags: [], heroTitle: 't', heroDescription: 't', ...over });
+  const T0 = deadlineMs; // 任意基准时刻
+  const withWindow = {
+    dropId: 'drop-01',
+    featuredSceneIds: [],
+    themeTags: [],
+    heroTitle: 't',
+    heroDescription: 't',
+    startsAt: new Date(T0 + 86_400_000).toISOString(),
+    endsAt: new Date(T0 + 30 * 86_400_000).toISOString(),
+  };
+  ok((() => { const list = ds.DROPS; const saved = list[0]; list[0] = withWindow; try { return ds.getCurrentDropSocialConfig(T0).phase === 'preview'; } finally { list[0] = saved; } })(), 'startsAt 之前 → preview');
+  ok((() => { const list = ds.DROPS; const saved = list[0]; list[0] = withWindow; try { return ds.getCurrentDropSocialConfig(T0 + 10 * 86_400_000).phase === 'preorder'; } finally { list[0] = saved; } })(), 'startsAt~endsAt 区间内 → preorder');
+  ok((() => { const list = ds.DROPS; const saved = list[0]; list[0] = { ...withWindow, phaseOverride: 'between' }; try { return ds.getCurrentDropSocialConfig(T0).phase === 'between'; } finally { list[0] = saved; } })(), 'phaseOverride 最优先（between 只认 override）');
+
+  // (2c) 各条目各算各的：注册 drop-02（无 startsAt/endsAt 也必须拿自己的推导，不混全局截止——
+  //      直接调 getDropSocialConfig 对条目级 endsAt 的选择逻辑做行为断言）
+  ok((() => {
+    const list = ds.DROPS;
+    const saved = list[0];
+    list[0] = { ...saved, endsAt: new Date(T0 + 86_400_000).toISOString() }; // drop-01 自己的截止
+    try {
+      // 全局截止已过（T0=deadline），但 drop-01 自己的截止未到 → preorder（不是 ended）
+      return ds.getDropSocialConfig('drop-01', T0 + 1000).phase === 'preorder';
+    } finally { list[0] = saved; }
+  })(), '条目 endsAt 优先于全局截止（各 Drop 各算各的）');
 
   // (3) 注册表当前 Drop + phaseOverride 优先于推导
   const cur = ds.getCurrentDropSocialConfig(deadlineMs + 86_400_000);
