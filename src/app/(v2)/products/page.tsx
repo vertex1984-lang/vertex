@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import GroupProductCard from '@/components/v2/GroupProductCard';
 import { collapseProductsToGroupCards } from '@/lib/group-cards';
+import SceneCategoryStrip from '@/components/v2/SceneCategoryStrip';
 import V2BeddingShop from '@/components/v2/V2BeddingShop';
 import V2BlanketsShop from '@/components/v2/V2BlanketsShop';
 import V2PillowsShop from '@/components/v2/V2PillowsShop';
@@ -693,6 +694,11 @@ export default function V2ProductsPage() {
         )}
       </div>
       )}
+
+      {/* 4A（方案 6.2E）：标题/筛选区之后的当前 Drop 官方场景入口条——
+          数据来自构建期快照 drop-scene-strip.ts（运营标注 featuredSceneIds 后填充）；
+          开关关闭或无配置数据时整块不渲染（诚实降级，与历史 PLP 一致） */}
+      <SceneCategoryStrip />
 
       <div className="lg:flex lg:gap-10">
       {/* 桌面端左侧筛选栏：Collections 单选 + Material/Style 多选（bedding 为 Style），吸顶跟随 */}

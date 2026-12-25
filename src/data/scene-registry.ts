@@ -118,6 +118,38 @@ export function sceneDropBucket(
   return 'previous';
 }
 
+/**
+ * PDP "Seen in This Space"（4A 任务5，方案 6.2D）：含该商品热区的已发布官方场景。
+ * 排序按方案：当前 Drop 场景在前 → 其余（历史 Drop/同风格）按 addedAt 新→旧。
+ * dropId 未标注的存量场景一律落在"其余"段（诚实：不冒充 Current Drop）。
+ */
+export function getScenesFeaturingHandle(handle: string): Array<
+  InspirationSceneCard & { dropLabel: string | null }
+> {
+  const current = getCurrentDropSocialConfig();
+  const cards = getInspirationSceneCards().filter((c) => {
+    const def = SCENES.find((s) => s.slug === c.slug);
+    return Boolean(def && def.hotspots.some((h) => h.handle === handle));
+  });
+  const rank = (c: InspirationSceneCard) => (sceneDropBucket(c, current) === 'current' ? 0 : 1);
+  return cards
+    .sort((a, b) => {
+      const ra = rank(a);
+      const rb = rank(b);
+      if (ra !== rb) return ra - rb;
+      const ta = Date.parse(SCENES.find((s) => s.slug === a.slug)?.addedAt ?? '') || 0;
+      const tb = Date.parse(SCENES.find((s) => s.slug === b.slug)?.addedAt ?? '') || 0;
+      return tb - ta;
+    })
+    .map((c) => {
+      const bucket = sceneDropBucket(c, current);
+      return {
+        ...c,
+        dropLabel: bucket === 'current' ? 'Current Drop' : bucket === 'previous' ? 'From a previous drop' : null,
+      };
+    });
+}
+
 /** 已发布场景 slug（/scenes/[slug] generateStaticParams 与 sitemap 共用；draft 不生成页面） */
 export function getPublishedSceneSlugs(): string[] {
   return SCENES.filter((s) => (s.status ?? 'published') === 'published').map((s) => s.slug);
@@ -129,7 +161,7 @@ export function getPublishedSceneSlugs(): string[] {
  * - handle 命中但被 HIDDEN_HANDLES 隐藏 → 不阻断（主动下线口径：渲染层经
  *   enrichProductsWithShopifyData 过滤后热区静默不渲染、不计入阻断——与 lookbook 热区
  *   构建硬校验同口径）。
- * 由 /scenes/[slug] 的 generateStaticParams 调用。
+ * 由 /scenes/[slug] 页面模块级调用（lead 更正 2026-12-25）。
  */
 export function validateSceneHotspots(
   defs: Array<{ slug: string; hotspots: Array<{ handle: string }> }> = SCENES

@@ -1738,6 +1738,42 @@ async function testSceneDetail() {
   ok(v && Array.isArray(v.images) && v.images.length === 1 && v.images[0].src === v.heroImage, '存量场景 images 缺省=[heroImage]（单图不出切换器）');
 }
 
+// ── 四期 4A 任务5：PDP Seen in This Space + 类目页场景入口条 ──
+async function testSeenInSpace() {
+  section('PDP/类目页场景入口（4A 任务5）');
+  const reg = require(path.join(ROOT, 'src/data/scene-registry.ts'));
+  const scenesMod = require(path.join(ROOT, 'src/data/scenes.ts'));
+
+  // (1) getScenesFeaturingHandle：热区含该 handle 的已发布场景，倒序返回
+  const sample = scenesMod.SCENES.find((s) => s.hotspots.length > 0);
+  const handle = sample.hotspots[0].handle;
+  const hits = reg.getScenesFeaturingHandle(handle);
+  ok(hits.length >= 1 && hits.every((c) => c.slug), `热区 handle 反查场景命中（${hits.length} 条）`);
+  ok(hits.every((c) => c.status === 'published'), '只返回已发布场景');
+
+  // (2) dropLabel 诚实口径：未标注场景不显示归属标签（不冒充 Current/Previous Drop）
+  ok(hits.every((c) => !c.dropId && c.dropLabel === null), '存量场景 dropLabel=null（不冒充归属）');
+
+  // (3) 源码守卫：PDP 接入点 + 开关门控 + 服务端组件口径
+  const pdp = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/products/[handle]/page.tsx'), 'utf8');
+  ok(pdp.includes('<SceneSeenInSpace handle={params.handle} />'), 'PDP 购买主区后渲染 Seen in This Space');
+  const sis = fs.readFileSync(path.join(ROOT, 'src/components/v2/SceneSeenInSpace.tsx'), 'utf8');
+  ok(sis.includes('DROP_SOCIAL_ENABLED') && sis.includes("getScenesFeaturingHandle(handle)"), 'Seen in This Space 开关门控 + 数据层单一口径');
+  ok(sis.includes("if (scenes.length === 0) return null;"), '无匹配场景整块不渲染（自然降级，不放假内容）');
+
+  // (4) 类目页条带：客户端安全快照（不 import scenes/registry）+ 空数据不渲染
+  const cat = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/products/page.tsx'), 'utf8');
+  ok(cat.includes('<SceneCategoryStrip />'), '类目页标题/筛选区后渲染场景入口条');
+  const strip = fs.readFileSync(path.join(ROOT, 'src/components/v2/SceneCategoryStrip.tsx'), 'utf8');
+  ok(strip.includes('DROP_SCENE_STRIP.length === 0') && strip.includes('DROP_SOCIAL_ENABLED'), '条带：开关关闭/无配置数据整块不渲染');
+  const stripData = fs.readFileSync(path.join(ROOT, 'src/data/drop-scene-strip.ts'), 'utf8');
+  ok(stripData.includes("from './scenes'") === false && stripData.includes("from './products'") === false, '条带快照客户端安全（不依赖产品库/scenes）');
+
+  // (5) validateSceneHotspots 注释更正（lead 任务3 备注）：页面模块级调用
+  const regSrc = fs.readFileSync(path.join(ROOT, 'src/data/scene-registry.ts'), 'utf8');
+  ok(regSrc.includes('页面模块级调用'), '校验函数注释为「页面模块级调用」（lead 更正已落）');
+}
+
 (async () => {
   try {
     await testCallback();
@@ -1756,6 +1792,7 @@ async function testSceneDetail() {
     await testDropSocialPhase();
     await testInspirationRegistry();
     await testSceneDetail();
+    await testSeenInSpace();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);
