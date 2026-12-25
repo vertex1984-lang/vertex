@@ -44,6 +44,9 @@ export default function NotifyMe({ handle, comingSoon = false }: { handle: strin
       setDone(true);
       setBusy(false);
       trackEvent('generate_lead', { handle }); // GA4 官方事件：订阅即留资（方案 1.4；T3 不改动此埋点）
+      // 四期埋点（方案第 9 节）：心愿提交 = NotifyMe 订阅（"Want it" 口径）。
+      // 与图片点赞完全分离（top_wished 不与 wanted 混计——方案 1/8.3 硬规则）。
+      trackEvent('top_wished_submit', { handle });
     } catch {
       setErr('Network error. Please try again.');
       setBusy(false);

@@ -8,7 +8,7 @@
  * 热区坐标为图片百分比，圆点相对 <img> 渲染框定位，桌面/移动端自适应。
  */
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { SceneHotspotCard, SceneViewData } from '@/data/scenes';
 import {
   addMultipleToShopifyCart,
@@ -73,6 +73,22 @@ export default function SceneView({
     () => scene.hotspots.filter((h) => selected.has(hkey(h))),
     [scene.hotspots, selected]
   );
+
+  // 埋点（四期方案第 9 节）：场景浏览——每页一次
+  useEffect(() => {
+    trackEvent('scene_view', { scene_id: scene.slug, scene_title: scene.title });
+  }, [scene.slug, scene.title]);
+
+  // 埋点：场景热区点击（点开商品小卡）
+  const trackHotspotClick = (h: SceneHotspotCard) => {
+    trackEvent('scene_hotspot_click', { scene_id: scene.slug, product_handle: h.handle });
+    setActiveKey(hkey(h));
+  };
+
+  // 埋点：社交内容里的商品点击（Shop This Look 清单跳 PDP）
+  const trackSocialProductClick = (h: SceneHotspotCard) => {
+    trackEvent('social_product_click', { scene_id: scene.slug, product_handle: h.handle });
+  };
 const pricedItems = selectedItems.filter((h) => h.inStock && parseFloat(h.price) > 0);
 const hasUnpriced = pricedItems.length < selectedItems.length;
   const comboPrice = pricedItems.reduce((sum, h) => sum + parseFloat(h.price || '0'), 0);
@@ -212,7 +228,7 @@ const hasUnpriced = pricedItems.length < selectedItems.length;
               key={hkey(h)}
               type="button"
               aria-label={`${h.title} — ${h.label}`}
-              onClick={() => setActiveKey(hkey(h))}
+              onClick={() => trackHotspotClick(h)}
               className="absolute -translate-x-1/2 -translate-y-1/2 group"
               style={{ left: `${h.x}%`, top: `${h.y}%` }}
             >
@@ -298,6 +314,7 @@ const hasUnpriced = pricedItems.length < selectedItems.length;
               <div className="min-w-0 flex-1">
                 <a
                   href={v2url(`/products/${h.handle}/`)}
+                  onClick={() => trackSocialProductClick(h)}
                   className="block truncate text-sm font-semibold text-charcoal hover:text-brand"
                 >
                   {h.title}

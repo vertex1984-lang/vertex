@@ -9,11 +9,11 @@ import { DROP_SCENE_STRIP } from '@/data/drop-scene-strip';
  * SceneCategoryStrip —— 类目页当前 Drop 官方场景入口条（4A 任务5，方案 6.2E）。
  *
  * - 位置：/products 标题/筛选区之后、网格区之前（products/page.tsx 客户端页面内渲染）。
- * - 数据：构建期快照 drop-scene-strip.ts（客户端安全；scenes.ts/scene-registry.ts
- *   依赖产品库，按站规不进客户端 bundle）。空数组 = 整块不渲染（诚实降级）。
+ * - 数据：构建期快照 drop-scene-strip.ts（scripts/build-drop-scene-strip.js 自动生成，
+ *   数据源 = drop-social featuredSceneIds + scene-registry）。数据为空即整块不渲染（诚实降级）。
  * - 开关：NEXT_PUBLIC_DROP_SOCIAL_ENABLED=1 才渲染；关闭 = 与历史 PLP 完全一致。
- * - 商品卡 "Featured in [场景名]"（方案 6.2E）待运营标注场景↔Drop 归属后随数据一起接入，
- *   现阶段无数据不渲染。
+ * - 商品卡 "Featured in [场景名]" 标签（方案 6.2E）同口径：数据为空即不渲染，
+ *   运营标注场景↔Drop 归属后随数据自然生效。
  */
 export default function SceneCategoryStrip() {
   if (!DROP_SOCIAL_ENABLED) return null;

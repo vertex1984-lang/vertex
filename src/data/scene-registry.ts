@@ -156,6 +156,20 @@ export function getPublishedSceneSlugs(): string[] {
 }
 
 /**
+ * 当前 Drop 主推场景（drop-social.ts featuredSceneIds → 场景卡，按配置顺序）。
+ * Drop 主页 Inspiration 区、类目页条带快照生成的单一数据源。
+ */
+export function getCurrentDropFeaturedScenes(): InspirationSceneCard[] {
+  const current = getCurrentDropSocialConfig();
+  if (!current || current.featuredSceneIds.length === 0) return [];
+  const bySlug = new Map(getInspirationSceneCards().map((c) => [c.slug, c]));
+  return current.featuredSceneIds
+    .map((slug) => bySlug.get(slug))
+    .filter((c): c is InspirationSceneCard => Boolean(c))
+    .map((c) => ({ ...c, dropBucket: 'current' as const }));
+}
+
+/**
  * 构建期热区校验（4A，lead 工作单 + AGENTS 形状守卫先例）：
  * - handle 不在商品目录（真死点）→ 抛错阻断 `next build`；
  * - handle 命中但被 HIDDEN_HANDLES 隐藏 → 不阻断（主动下线口径：渲染层经

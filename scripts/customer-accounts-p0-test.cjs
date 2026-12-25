@@ -1774,6 +1774,43 @@ async function testSeenInSpace() {
   ok(regSrc.includes('页面模块级调用'), '校验函数注释为「页面模块级调用」（lead 更正已落）');
 }
 
+// ── 四期 4A 任务4：Drop 主主页四态编排 + 条带生成脚本 + 埋点 ──
+async function testDropHome() {
+  section('Drop 主主页四态编排 / 条带生成守卫 / 埋点（4A 任务4+埋点）');
+  const ds = require(path.join(ROOT, 'src/data/drop-social.ts'));
+  const reg = require(path.join(ROOT, 'src/data/scene-registry.ts'));
+
+  // (1) 条带生成脚本：生成物与注册表一致（lead 裁定：不手工维护）
+  const gen = require(path.join(ROOT, 'scripts/build-drop-scene-strip.js'));
+  const fs = require('fs');
+  const stripFile = fs.readFileSync(path.join(ROOT, 'src/data/drop-scene-strip.ts'), 'utf8');
+  ok(gen.generate() === stripFile, 'drop-scene-strip.ts 生成物与注册表一致（幂等，脚本可复现）');
+  ok(stripFile.includes('DROP_SCENE_STRIP: SceneStripItem[]'), '快照保持客户端安全形态（接口+数组，零数据层依赖）');
+
+  // (2) featuredSceneIds 一致性：配置的 slug 必须都在已发布场景里
+  const cur = ds.getCurrentDropSocialConfig();
+  const published = new Set(reg.getPublishedSceneSlugs());
+  const featured = cur?.featuredSceneIds ?? [];
+  ok(featured.every((s) => published.has(s)), 'featuredSceneIds 全部指向已发布场景（当前为空，空过）');
+
+  // (3) 四态编排源码守卫：页面按 phase 切模块，未开放模块（Real Homes/Shared Inspiration）恒不渲染假内容
+  const pg = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/drop-home/page.tsx'), 'utf8');
+  ok(pg.includes("if (DROP_SOCIAL_ENABLED) return <SocialDropHome />;") && pg.includes('LegacyDropHome'), '开关关闭 = 历史试验页（与现状一致）');
+  ok(pg.includes("phase === 'preorder'") && pg.includes("phase === 'preview'") && pg.includes("phase === 'ended'") && pg.includes("phase === 'between'"), '四种 Drop 状态编排齐备（方案 5.1）');
+  ok(pg.includes('<RealHomesRail />') && pg.includes('<SharedInspirationRail />'), 'Real Homes / Shared Inspiration 模块接口与编排位就位（4B/4C 接数据）');
+  const rh = fs.readFileSync(path.join(ROOT, 'src/components/v2/RealHomesRail.tsx'), 'utf8');
+  const si = fs.readFileSync(path.join(ROOT, 'src/components/v2/SharedInspirationRail.tsx'), 'utf8');
+  ok(rh.includes('return null;') && si.includes('return null;'), '无数据模块渲染 null（不显示虚假内容）');
+
+  // (4) 埋点守卫（方案第 9 节事件落位）
+  const sv = fs.readFileSync(path.join(ROOT, 'src/components/v2/SceneView.tsx'), 'utf8');
+  ok(sv.includes("trackEvent('scene_view'") && sv.includes("trackEvent('scene_hotspot_click'") && sv.includes("trackEvent('social_product_click'"), '场景页埋点：scene_view / scene_hotspot_click / social_product_click');
+  const nm = fs.readFileSync(path.join(ROOT, 'src/components/v2/NotifyMe.tsx'), 'utf8');
+  ok(nm.includes("trackEvent('top_wished_submit'"), '心愿提交埋点 top_wished_submit（NotifyMe 订阅口径，与图片点赞分离）');
+  const cta = fs.readFileSync(path.join(ROOT, 'src/components/v2/DropHeroCta.tsx'), 'utf8');
+  ok(cta.includes("trackEvent('drop_hero_click'"), '阶段 CTA 埋点 drop_hero_click');
+}
+
 (async () => {
   try {
     await testCallback();
@@ -1793,6 +1830,7 @@ async function testSeenInSpace() {
     await testInspirationRegistry();
     await testSceneDetail();
     await testSeenInSpace();
+    await testDropHome();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);
