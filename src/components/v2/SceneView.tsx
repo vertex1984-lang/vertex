@@ -23,13 +23,11 @@ import { useToast } from '@/components/Toast';
 import { resolveUrl, shopifyImageUrl } from '@/lib/paths';
 import { v2url } from '@/lib/v2paths';
 import { preorderOf } from '@/data/preorder';
+import { DROP_SOCIAL_ENABLED } from '@/data/drop-social';
 import V2LikeHeart from './V2LikeHeart';
 import { useSocialLikeState } from './useSocialLikes';
 import SceneComments from './SceneComments';
 import CommentThread from './CommentThread';
-
-/** 四期社交总开关（构建期常量，与 NotifyMe 同模式）：开 = D1 统一评论，关 = 旧 KV 评论区 */
-const DROP_SOCIAL_ENABLED = process.env.NEXT_PUBLIC_DROP_SOCIAL_ENABLED === '1';
 
 type SceneCard = Pick<
   SceneViewData,
@@ -78,20 +76,21 @@ export default function SceneView({
     [scene.hotspots, selected]
   );
 
-  // 埋点（四期方案第 9 节）：场景浏览——每页一次
+  // 埋点（四期方案第 9 节）：场景浏览——每页一次；仅开关开启（4A 模块）时上报，
+  // 关态与基线完全一致（验收 A1#2）
   useEffect(() => {
-    trackEvent('scene_view', { scene_id: scene.slug, scene_title: scene.title });
+    if (DROP_SOCIAL_ENABLED) trackEvent('scene_view', { scene_id: scene.slug, scene_title: scene.title });
   }, [scene.slug, scene.title]);
 
-  // 埋点：场景热区点击（点开商品小卡）
+  // 埋点：场景热区点击（点开商品小卡）——仅开关开启
   const trackHotspotClick = (h: SceneHotspotCard) => {
-    trackEvent('scene_hotspot_click', { scene_id: scene.slug, product_handle: h.handle });
+    if (DROP_SOCIAL_ENABLED) trackEvent('scene_hotspot_click', { scene_id: scene.slug, product_handle: h.handle });
     setActiveKey(hkey(h));
   };
 
-  // 埋点：社交内容里的商品点击（Shop This Look 清单跳 PDP）
+  // 埋点：社交内容里的商品点击（Shop This Look 清单跳 PDP）——仅开关开启
   const trackSocialProductClick = (h: SceneHotspotCard) => {
-    trackEvent('social_product_click', { scene_id: scene.slug, product_handle: h.handle });
+    if (DROP_SOCIAL_ENABLED) trackEvent('social_product_click', { scene_id: scene.slug, product_handle: h.handle });
   };
 const pricedItems = selectedItems.filter((h) => h.inStock && parseFloat(h.price) > 0);
 const hasUnpriced = pricedItems.length < selectedItems.length;
@@ -204,17 +203,25 @@ const hasUnpriced = pricedItems.length < selectedItems.length;
       </header>
 
       {/* 全景图 + 热区圆点：移动端全宽；桌面端限高居中，圆点随图缩放。
-          热区坐标按方案锚定第一张主图——多图切换时非主图不叠热区（热区数据只有一份） */}
+          热区坐标按方案锚定第一张主图——多图切换时非主图不叠热区（热区数据只有一份）。
+          布局口径（4A 验收 A1#1 修复）：单图场景（含开关关）逐字节回到基线 class
+          （heroWide ? 全宽 : lg:w-auto lg:h-[82vh] + img lg:h-full）；只有多图场景用新布局 */}
       <div className="lg:text-center">
         <div
           className={`relative inline-block w-full ${
-            scene.heroWide && imageIndex === 0 ? '' : imageIndex === 0 ? 'lg:w-auto lg:h-[82vh] lg:max-w-full' : ''
+            images.length > 1
+              ? ''
+              : scene.heroWide
+                ? ''
+                : 'lg:w-auto lg:h-[82vh] lg:max-w-full'
           }`}
         >
           <img
             src={resolveUrl(currentImage.src)}
             alt={currentImage.alt}
-            className="block w-full h-auto select-none"
+            className={`block w-full h-auto select-none ${
+              images.length > 1 || scene.heroWide ? '' : 'lg:w-auto lg:h-full'
+            }`}
             draggable={false}
           />
           {/* 社交三期：大图右下角点赞（V2LikeHeart 无 pos prop，位置组件内固定） */}

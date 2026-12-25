@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import SceneView from '@/components/v2/SceneView';
-import { SCENES, getSceneViewData } from '@/data/scenes';
+import { SCENES, getSceneCards, getSceneViewData } from '@/data/scenes';
 import { getPublishedSceneSlugs, validateSceneHotspots } from '@/data/scene-registry';
 
 // 构建期校验（4A）：热区 handle 死链/隐藏商品在此抛错，阻断 next build
@@ -34,8 +34,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 export default function ScenePage({ params }: { params: { slug: string } }) {
   const scene = getSceneViewData(params.slug);
   if (!scene) notFound();
-  // Related Inspiration：同表其他已发布场景（排除自身）
-  const otherSlugs = new Set(getPublishedSceneSlugs());
-  const otherScenes = SCENES.filter((s) => s.slug !== scene.slug && otherSlugs.has(s.slug));
+  // Related Inspiration（"Switch the vibe"，4A 验收 A1#3 修复）：只列已发布场景（draft 不出现），
+  // 排序恢复原 addedAt 倒序（getSceneCards 口径——声明顺序无业务理由，两态一致）
+  const published = new Set(getPublishedSceneSlugs());
+  const otherScenes = getSceneCards().filter((s) => s.slug !== scene.slug && published.has(s.slug));
   return <SceneView scene={scene} otherScenes={otherScenes} />;
 }
