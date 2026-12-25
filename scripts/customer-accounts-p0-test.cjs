@@ -1594,6 +1594,37 @@ async function testRewardsDiscountEligibility() {
   }
 }
 
+// ── 四期 4A：DropSocialConfig 注册表 + phase 计算 ──
+async function testDropSocialPhase() {
+  section('Drop 社交配置：phase 推导 / 覆盖 / 开关（4A 任务1）');
+  const ds = require(path.join(ROOT, 'src/data/drop-social.ts'));
+  const preorder = require(path.join(ROOT, 'src/data/preorder.ts'));
+
+  // (1) 开关默认关闭（关闭 = 与现状完全一致）
+  ok(process.env.NEXT_PUBLIC_DROP_SOCIAL_ENABLED !== '1' && ds.DROP_SOCIAL_ENABLED === false, 'NEXT_PUBLIC_DROP_SOCIAL_ENABLED 默认关闭');
+
+  // (2) phase 推导：截止前 = preorder，截止后 = ended（数据源 = admin-preorder.json 的全局截止）
+  const deadlineMs = new Date(preorder.PREORDER_SALE_DEADLINE).getTime();
+  ok(Number.isFinite(deadlineMs), 'PREORDER_SALE_DEADLINE 可解析');
+  ok(ds.derivePhase(deadlineMs - 86_400_000) === 'preorder', '截止前 → preorder');
+  ok(ds.derivePhase(deadlineMs + 86_400_000) === 'ended', '截止后 → ended');
+
+  // (3) 注册表当前 Drop + phaseOverride 优先于推导
+  const cur = ds.getCurrentDropSocialConfig(deadlineMs + 86_400_000);
+  ok(cur !== null && cur.dropId === 'drop-01' && cur.phase === 'ended', '当前 Drop 01：截止后推导 phase=ended');
+  const forced = ds.getDropSocialConfig('drop-01', deadlineMs + 86_400_000);
+  ok(forced !== null && Array.isArray(forced.featuredSceneIds) && forced.featuredSceneIds.length === 0, 'Drop 01 featuredSceneIds 先留空（存量场景 dropId 未标注，不放假内容）');
+
+  // (4) featuredSceneIds 非空时必须指向真实存在的场景 slug（防死链，空则空过）
+  const scenesMod = require(path.join(ROOT, 'src/data/scenes.ts'));
+  const slugs = new Set(scenesMod.SCENES.map((s) => s.slug));
+  const allRefs = ds.DROPS.flatMap((d) => d.featuredSceneIds);
+  ok(allRefs.every((slug) => slugs.has(slug)), 'featuredSceneIds 全部命中 scenes.ts 真实 slug（当前为空，空过）');
+
+  // (5) 未注册的 dropId → null（调用方降级不渲染）
+  ok(ds.getDropSocialConfig('drop-99') === null, '未注册 dropId → null（诚实降级）');
+}
+
 (async () => {
   try {
     await testCallback();
@@ -1609,6 +1640,7 @@ async function testRewardsDiscountEligibility() {
     await testRewardsEntry();
     await testRewardsDiscountEligibility();
     await testFrontendQueue();
+    await testDropSocialPhase();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);
