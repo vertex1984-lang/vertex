@@ -1675,12 +1675,17 @@ async function testInspirationRegistry() {
   const fake = { ...cards[0], dropId: 'drop-01' };
   ok(reg.sceneDropBucket(fake, cur) === 'current' && reg.sceneDropBucket({ ...fake, dropId: 'drop-99' }, cur) === 'previous', 'dropId 标注后 current/previous 判定正确');
 
-  // 源码守卫：/inspiration 仅开关开启时渲染浏览器；Lookbook 原区块未动；空态英文诚实文案
+  // 源码守卫：/inspiration 仅开关开启时渲染浏览器；开关开启时 Lookbook 预览块不重复渲染
   const pg = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/inspiration/page.tsx'), 'utf8');
   ok(pg.includes('DROP_SOCIAL_ENABLED &&') && pg.includes('drop-social'), '/inspiration 场景浏览由开关门控');
   ok(pg.includes("getInspirationSceneCards() : []") && pg.includes('mergedLookbookItems()'), '关闭开关 = socialScenes 空数组且 Lookbook 原区块保留');
+  ok(pg.includes('{!DROP_SOCIAL_ENABLED && (') && pg.includes('4A 口径'), '开关开启时 Lookbook 预览块不渲染（避免同批场景图重复出两次）');
+  // 组件与数据层判定一致（lead 二审）：筛选选项/Drop 归属全部来自 scene-registry，组件无自带判断
   const br = fs.readFileSync(path.join(ROOT, 'src/components/v2/InspirationSceneBrowser.tsx'), 'utf8');
+  ok(br.includes('getInspirationFilterOptions(scenes)') && br.includes('sceneDropBucket(s, currentDrop)'), '浏览器组件复用数据层 getInspirationFilterOptions / sceneDropBucket');
+  ok(!/\[\s*new Set/.test(br), '浏览器组件无自带 Set 去重筛选逻辑（单一口径）');
   ok(br.includes('No official scenes for the current Drop yet') && br.includes('Editorial'), '浏览器组件：Editorial 标识 + Current Drop 诚实空态');
+  ok(reg.getInspirationFilterOptions(cards).styles.length > 0, '数据层 getInspirationFilterOptions 行为可用（组件实际调用路径）');
 }
 
 (async () => {

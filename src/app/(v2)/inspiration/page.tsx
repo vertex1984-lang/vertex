@@ -39,10 +39,13 @@ export default function InspirationPage() {
               Shop the look, room by room
             </h2>
           </div>
-          <InspirationSceneBrowser scenes={socialScenes} currentDropId={currentDrop?.dropId ?? null} />
+          <InspirationSceneBrowser scenes={socialScenes} currentDrop={currentDrop} />
         </div>
       )}
-      {/* ── The Lookbook 预览（前 12 张，全量在 /scenes/；移动端图片全出血）── */}
+      {/* ── The Lookbook 预览（前 12 张，全量在 /scenes/；移动端图片全出血）──
+          4A 口径（lead 二审 2026-12-25）：开关开启时新浏览区展示的就是同一批场景图，
+          为避免重复内容，本块只在开关关闭（历史版本）时渲染。 */}
+      {!DROP_SOCIAL_ENABLED && (
       <div className="px-0 lg:px-6">
         <div className="mb-5 flex items-end justify-between gap-4 px-4 lg:px-0">
           <div>
@@ -71,6 +74,7 @@ export default function InspirationPage() {
           </a>
         </div>
       </div>
+      )}
     </div>
   );
 }

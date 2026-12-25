@@ -14,6 +14,8 @@
 import { SCENES } from './scenes';
 import { type ResolvedDrop } from './drop-social';
 
+export type { ResolvedDrop };
+
 /** SceneDef 的四期社交扩展字段（全部可选；缺失时走本文件的存量默认口径） */
 export interface SceneSocialMeta {
   /** 所属 Drop（与 drop-social.ts 的 dropId 对齐；未标注 = 不进 Current Drop 筛选） */

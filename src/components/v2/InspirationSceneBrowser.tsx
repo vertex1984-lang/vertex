@@ -3,17 +3,24 @@
 import { useMemo, useState } from 'react';
 import { resolveUrl } from '@/lib/paths';
 import { v2url } from '@/lib/v2paths';
-import type { InspirationSceneCard } from '@/data/scene-registry';
+import {
+  getInspirationFilterOptions,
+  sceneDropBucket,
+  type InspirationSceneCard,
+  type ResolvedDrop,
+} from '@/data/scene-registry';
 
 /**
  * InspirationSceneBrowser —— /inspiration 官方场景筛选浏览（4A 任务2，方案 6.2B）。
  *
- * - 筛选：Current Drop / Previous Drops / Room / Style / Color；只渲染有真实数据的
- *   筛选组（没有标注的维度不出 chip——诚实原则，不放假筛选项）。
+ * - 筛选：Current Drop / Previous Drops / Room / Style / Color；筛选选项与 Drop 归属
+ *   判定全部走数据层（scene-registry.ts 的 getInspirationFilterOptions / sceneDropBucket），
+ *   组件不自带一套判断（lead 二审：删重复逻辑）。
+ * - 只渲染有真实数据的筛选组（没有标注的维度不出 chip——诚实原则，不放假筛选项）。
  * - Current Drop：dropId 匹配当前 Drop 才进；存量场景 dropId 未标注，当前为空态文案
  *   "No official scenes for the current Drop yet."（不放假内容）。
  * - 卡片：封面 + Editorial 标识 + 标题 + 空间/风格/颜色标签 + 关联商品数 + 详情入口。
- *   热区交互留在场景详情页与下方 Lookbook 预览（卡片保持轻量）。
+ *   热区交互留在场景详情页与 Lookbook（卡片保持轻量）。
  * - 未标注（untagged）场景只出现在 All Drops 视图，不冒充 Current/Previous。
  */
 
@@ -28,31 +35,24 @@ const tag = 'rounded-full bg-cream px-2.5 py-0.5 text-[11px] font-medium text-ch
 
 export default function InspirationSceneBrowser({
   scenes,
-  currentDropId,
+  currentDrop,
 }: {
   scenes: InspirationSceneCard[];
-  /** 当前 Drop id（服务端从 drop-social.ts 解析传入；null = 注册表为空） */
-  currentDropId: string | null;
+  /** 当前 Drop 配置（服务端从 drop-social.ts 解析传入；null = 注册表为空） */
+  currentDrop: ResolvedDrop | null;
 }) {
   const [drop, setDrop] = useState<DropFilter>('all');
   const [room, setRoom] = useState('all');
   const [style, setStyle] = useState('all');
   const [color, setColor] = useState('all');
 
-  const options = useMemo(() => {
-    const uniq = (list: string[]) => Array.from(new Set(list.filter(Boolean))).sort();
-    return {
-      rooms: uniq(scenes.map((s) => s.roomType)),
-      styles: uniq(scenes.flatMap((s) => s.styleTags)),
-      colors: uniq(scenes.flatMap((s) => s.colorTags)),
-    };
-  }, [scenes]);
+  // 筛选选项与归属判定全部来自数据层（单一口径，lead 二审）
+  const options = useMemo(() => getInspirationFilterOptions(scenes), [scenes]);
 
   const filtered = scenes.filter((s) => {
-    if (drop === 'current') {
-      if (!currentDropId || s.dropId !== currentDropId) return false;
-    } else if (drop === 'previous') {
-      if (!s.dropId || s.dropId === currentDropId) return false;
+    if (drop !== 'all') {
+      const bucket = sceneDropBucket(s, currentDrop);
+      if (bucket !== drop) return false; // 'current' / 'previous'；untagged 两边都不进
     }
     if (room !== 'all' && s.roomType !== room) return false;
     if (style !== 'all' && !s.styleTags.includes(style)) return false;
@@ -130,7 +130,9 @@ export default function InspirationSceneBrowser({
                   {s.styleTags.map((t) => <span key={t} className={tag}>{t}</span>)}
                   {s.colorTags.map((t) => <span key={t} className={tag}>{t}</span>)}
                   {s.dropId && (
-                    <span className={tag}>{s.dropId === currentDropId ? 'Current Drop' : 'Previous Drop'}</span>
+                    <span className={tag}>
+                      {sceneDropBucket(s, currentDrop) === 'current' ? 'Current Drop' : 'Previous Drop'}
+                    </span>
                   )}
                 </div>
                 <p className="mt-2 text-[11px] text-charcoal-light">
