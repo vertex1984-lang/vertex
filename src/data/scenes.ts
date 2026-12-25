@@ -39,6 +39,16 @@ export interface SceneDef {
   addedAt?: string;
   /** 宽幅场景（横图）：详情页按全宽自然比例展示，不做 82vh 限高。 */
   heroWide?: boolean;
+  /** ── 四期 4A 扩展（社交化方案 6.3；全部可选，缺省走存量口径）── */
+  /** 多图（缺省 = 仅 heroImage 单图，详情页不出切换器） */
+  images?: Array<{ src: string; alt: string }>;
+  /** SEO 标题/描述（缺省回落 title/tagline） */
+  seoTitle?: string;
+  seoDescription?: string;
+  /** 社交分享图（缺省回落 heroImage） */
+  socialImage?: string;
+  /** 上架状态（缺省 'published'——存量已上线；新场景显式 'draft' 才不生成页面） */
+  status?: 'draft' | 'published';
 }
 
 const BOUCLE_WHITE = 'boucle-pillow-covers-white-45x45-mk-pc-boucle-white-45';
@@ -1307,6 +1317,12 @@ export interface SceneViewData {
   heroImage: string;
   heroAlt: string;
   heroWide?: boolean;
+  /** 场景图集（4A 多图切换；缺省 = [heroImage] 单图，组件不出切换器） */
+  images: Array<{ src: string; alt: string }>;
+  /** SEO 覆盖（缺省回落 title/tagline） */
+  seoTitle?: string;
+  seoDescription?: string;
+  socialImage?: string;
   hotspots: SceneHotspotCard[];
 }
 
@@ -1340,6 +1356,10 @@ function buildScene(def: SceneDef): SceneViewData {
     heroImage: def.heroImage,
     heroAlt: def.heroAlt,
     heroWide: def.heroWide,
+    images: def.images && def.images.length > 0 ? def.images : [{ src: def.heroImage, alt: def.heroAlt }],
+    seoTitle: def.seoTitle,
+    seoDescription: def.seoDescription,
+    socialImage: def.socialImage,
     hotspots,
   };
 }

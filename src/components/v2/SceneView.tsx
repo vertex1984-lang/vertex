@@ -53,6 +53,10 @@ export default function SceneView({
 }) {
   const { toast } = useToast();
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  // 4A 多图切换（方案 6.2C-1）：单图场景不出切换器（诚实降级）；点赞/热区按方案锚定主图
+  const [imageIndex, setImageIndex] = useState(0);
+  const images = scene.images.length > 0 ? scene.images : [{ src: scene.heroImage, alt: scene.heroAlt }];
+  const currentImage = images[Math.min(imageIndex, images.length - 1)];
   const [selected, setSelected] = useState<Set<string>>(
     () => new Set(scene.hotspots.map((h) => hkey(h)))
   );
@@ -61,8 +65,8 @@ export default function SceneView({
 
   const active = scene.hotspots.find((h) => hkey(h) === activeKey) ?? null;
 
-  // 社交三期（2026-12-08 需求1）：详情页大图点赞——imageId = 场景图路径，与 /drop-home、
-  // /inspiration 同口径，三页计数互通；未登录预点引导 / SOCIAAL_KV 降级均由共享 hook 处理。
+  // 社交三期（2026-12-08 需求1）：详情页大图点赞——imageId = 主图路径（热区/点赞锚定主图），
+  // 与 /drop-home、/inspiration 同口径，三页计数互通；未登录预点引导 / KV 降级均由共享 hook 处理。
   const like = useSocialLikeState([scene.heroImage]);
 
   const selectedItems = useMemo(
@@ -179,27 +183,31 @@ const hasUnpriced = pricedItems.length < selectedItems.length;
         <p className="mt-1 text-xs text-charcoal/40">Tap a dot on the photo to shop it</p>
       </header>
 
-      {/* 全景图 + 热区圆点：移动端全宽；桌面端限高居中，圆点随图缩放 */}
+      {/* 全景图 + 热区圆点：移动端全宽；桌面端限高居中，圆点随图缩放。
+          热区坐标按方案锚定第一张主图——多图切换时非主图不叠热区（热区数据只有一份） */}
       <div className="lg:text-center">
         <div
           className={`relative inline-block w-full ${
-            scene.heroWide ? '' : 'lg:w-auto lg:h-[82vh] lg:max-w-full'
+            scene.heroWide && imageIndex === 0 ? '' : imageIndex === 0 ? 'lg:w-auto lg:h-[82vh] lg:max-w-full' : ''
           }`}
         >
           <img
-            src={resolveUrl(scene.heroImage)}
-            alt={scene.heroAlt}
-            className={`block w-full h-auto select-none ${scene.heroWide ? '' : 'lg:w-auto lg:h-full'}`}
+            src={resolveUrl(currentImage.src)}
+            alt={currentImage.alt}
+            className="block w-full h-auto select-none"
             draggable={false}
           />
           {/* 社交三期：大图右下角点赞（V2LikeHeart 无 pos prop，位置组件内固定） */}
-          <V2LikeHeart
-            imageId={scene.heroImage}
-            count={like.counts[scene.heroImage] || 0}
-            liked={like.liked[scene.heroImage] === true}
-            onToggle={like.toggle}
-          />
-          {scene.hotspots.map((h) => (
+          {imageIndex === 0 && (
+            <V2LikeHeart
+              imageId={scene.heroImage}
+              count={like.counts[scene.heroImage] || 0}
+              liked={like.liked[scene.heroImage] === true}
+              onToggle={like.toggle}
+            />
+          )}
+          {imageIndex === 0 &&
+            scene.hotspots.map((h) => (
             <button
               key={hkey(h)}
               type="button"
@@ -252,6 +260,25 @@ const hasUnpriced = pricedItems.length < selectedItems.length;
             </button>
           ))}
         </div>
+        {/* 4A 多图切换（方案 6.2C-1）：单图不出切换器；键盘可达（button） */}
+        {images.length > 1 && (
+          <div className="mt-4 flex justify-center gap-2">
+            {images.map((im, i) => (
+              <button
+                key={im.src}
+                type="button"
+                onClick={() => setImageIndex(i)}
+                aria-label={`View image ${i + 1} of ${images.length}`}
+                aria-current={i === imageIndex}
+                className={`h-14 w-14 overflow-hidden rounded-lg border-2 transition ${
+                  i === imageIndex ? 'border-brand' : 'border-warm-gray opacity-70 hover:opacity-100'
+                }`}
+              >
+                <img src={resolveUrl(im.src)} alt="" className="h-full w-full object-cover" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* 商品清单（勾选参与组合加购） */}

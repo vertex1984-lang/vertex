@@ -1,25 +1,41 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import SceneView from '@/components/v2/SceneView';
-import { SCENES, getSceneCards, getSceneViewData } from '@/data/scenes';
+import { SCENES, getSceneViewData } from '@/data/scenes';
+import { getPublishedSceneSlugs, validateSceneHotspots } from '@/data/scene-registry';
 
-// 静态导出：场景 slug 有限，构建期全部预渲染
+// 构建期校验（4A）：热区 handle 死链/隐藏商品在此抛错，阻断 next build
+validateSceneHotspots();
+
+// 静态导出：已发布场景 slug 构建期全部预渲染；draft 场景不生成页面（4A 注册表口径）
 export function generateStaticParams() {
-  return SCENES.map((s) => ({ slug: s.slug }));
+  return getPublishedSceneSlugs().map((slug) => ({ slug }));
 }
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const scene = SCENES.find((s) => s.slug === params.slug);
   if (!scene) return {};
+  const title = scene.seoTitle ?? `${scene.title} – Shop the Look`;
+  const description = scene.seoDescription ?? scene.tagline;
+  const socialImage = scene.socialImage ?? scene.heroImage;
   return {
-    title: `${scene.title} – Shop the Look`,
-    description: scene.tagline,
+    title,
+    description,
+    alternates: { canonical: `/scenes/${scene.slug}/` },
+    openGraph: {
+      title,
+      description,
+      url: `/scenes/${scene.slug}/`,
+      images: [{ url: socialImage, width: 1200, height: 1600, alt: scene.heroAlt }],
+    },
   };
 }
 
 export default function ScenePage({ params }: { params: { slug: string } }) {
   const scene = getSceneViewData(params.slug);
   if (!scene) notFound();
-  const otherScenes = getSceneCards().filter((s) => s.slug !== scene.slug);
+  // Related Inspiration：同表其他已发布场景（排除自身）
+  const otherSlugs = new Set(getPublishedSceneSlugs());
+  const otherScenes = SCENES.filter((s) => s.slug !== scene.slug && otherSlugs.has(s.slug));
   return <SceneView scene={scene} otherScenes={otherScenes} />;
 }

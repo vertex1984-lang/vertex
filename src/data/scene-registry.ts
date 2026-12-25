@@ -12,7 +12,8 @@
  */
 
 import { SCENES } from './scenes';
-import { type ResolvedDrop } from './drop-social';
+import { getCurrentDropSocialConfig, type ResolvedDrop } from './drop-social';
+import { PRODUCTS_DATA } from './products';
 
 export type { ResolvedDrop };
 
@@ -47,6 +48,8 @@ export interface InspirationSceneCard {
   productCount: number;
   featured: boolean;
   status: 'published' | 'draft';
+  /** Drop 归属（服务端经 sceneDropBucket 预计算；客户端只做本地筛选，不引数据层） */
+  dropBucket: 'current' | 'previous' | 'untagged';
 }
 
 function sceneSocialMeta(def: (typeof SCENES)[number]): SceneSocialMeta {
@@ -64,6 +67,7 @@ function sceneSocialMeta(def: (typeof SCENES)[number]): SceneSocialMeta {
 
 /** 全部已发布场景卡（addedAt 新→旧在前，featured 置顶加权；同 scenes.ts 排序口径） */
 export function getInspirationSceneCards(): InspirationSceneCard[] {
+  const current = getCurrentDropSocialConfig();
   const cards = SCENES.map((def) => {
     const meta = sceneSocialMeta(def);
     return {
@@ -79,6 +83,7 @@ export function getInspirationSceneCards(): InspirationSceneCard[] {
       productCount: new Set(def.hotspots.map((h) => h.handle)).size,
       featured: meta.featured ?? false,
       status: meta.status ?? 'published',
+      dropBucket: sceneDropBucket({ dropId: meta.dropId } as InspirationSceneCard, current),
     } satisfies InspirationSceneCard;
   }).filter((c) => c.status === 'published');
   return cards.sort((a, b) => {
@@ -111,4 +116,34 @@ export function sceneDropBucket(
   if (!card.dropId) return 'untagged';
   if (current && card.dropId === current.dropId) return 'current';
   return 'previous';
+}
+
+/** 已发布场景 slug（/scenes/[slug] generateStaticParams 与 sitemap 共用；draft 不生成页面） */
+export function getPublishedSceneSlugs(): string[] {
+  return SCENES.filter((s) => (s.status ?? 'published') === 'published').map((s) => s.slug);
+}
+
+/**
+ * 构建期热区校验（4A，lead 工作单 + AGENTS 形状守卫先例）：
+ * - handle 不在商品目录（真死点）→ 抛错阻断 `next build`；
+ * - handle 命中但被 HIDDEN_HANDLES 隐藏 → 不阻断（主动下线口径：渲染层经
+ *   enrichProductsWithShopifyData 过滤后热区静默不渲染、不计入阻断——与 lookbook 热区
+ *   构建硬校验同口径）。
+ * 由 /scenes/[slug] 的 generateStaticParams 调用。
+ */
+export function validateSceneHotspots(
+  defs: Array<{ slug: string; hotspots: Array<{ handle: string }> }> = SCENES
+): void {
+  const raw = new Map(PRODUCTS_DATA.map((p) => [p.handle, p]));
+  const problems: string[] = [];
+  for (const def of defs) {
+    for (const h of def.hotspots) {
+      if (!raw.has(h.handle)) {
+        problems.push(`${def.slug}: dead hotspot handle "${h.handle}"`);
+      }
+    }
+  }
+  if (problems.length > 0) {
+    throw new Error(`Scene hotspot validation failed:\n${problems.join('\n')}`);
+  }
 }

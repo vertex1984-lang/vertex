@@ -1680,12 +1680,62 @@ async function testInspirationRegistry() {
   ok(pg.includes('DROP_SOCIAL_ENABLED &&') && pg.includes('drop-social'), '/inspiration 场景浏览由开关门控');
   ok(pg.includes("getInspirationSceneCards() : []") && pg.includes('mergedLookbookItems()'), '关闭开关 = socialScenes 空数组且 Lookbook 原区块保留');
   ok(pg.includes('{!DROP_SOCIAL_ENABLED && (') && pg.includes('4A 口径'), '开关开启时 Lookbook 预览块不渲染（避免同批场景图重复出两次）');
-  // 组件与数据层判定一致（lead 二审）：筛选选项/Drop 归属全部来自 scene-registry，组件无自带判断
+  // 组件与数据层判定一致（lead 二审 + bundle 规约）：Drop 归属由服务端 sceneDropBucket 预计算
+  // 为 dropBucket、选项由页面调 getInspirationFilterOptions 后经 props 传入——组件无自带判断、
+  // 零数据层 import（scenes.ts 依赖产品库，按站规不得进客户端 bundle）。
+  const pg2 = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/inspiration/page.tsx'), 'utf8');
+  ok(pg2.includes('getInspirationFilterOptions(socialScenes)'), 'getInspirationFilterOptions 被页面实际调用（选项单一口径）');
   const br = fs.readFileSync(path.join(ROOT, 'src/components/v2/InspirationSceneBrowser.tsx'), 'utf8');
-  ok(br.includes('getInspirationFilterOptions(scenes)') && br.includes('sceneDropBucket(s, currentDrop)'), '浏览器组件复用数据层 getInspirationFilterOptions / sceneDropBucket');
+  ok(br.includes('s.dropBucket !== drop') && br.includes('import type { InspirationSceneCard }'), '浏览器组件吃预计算 dropBucket（无自带归属判断）');
+  ok(!br.includes("from '@/data/scene-registry'") || !/import \{[^}]*getI/.test(br), '浏览器组件零数据层函数 import（只有 type）');
   ok(!/\[\s*new Set/.test(br), '浏览器组件无自带 Set 去重筛选逻辑（单一口径）');
   ok(br.includes('No official scenes for the current Drop yet') && br.includes('Editorial'), '浏览器组件：Editorial 标识 + Current Drop 诚实空态');
-  ok(reg.getInspirationFilterOptions(cards).styles.length > 0, '数据层 getInspirationFilterOptions 行为可用（组件实际调用路径）');
+  ok(reg.getInspirationFilterOptions(cards).styles.length > 0, '数据层 getInspirationFilterOptions 行为可用（页面实际调用路径）');
+}
+
+// ── 四期 4A 任务3：场景详情页（多图/校验/draft 挡生成/sitemap）──
+async function testSceneDetail() {
+  section('场景详情页 4A：热区构建校验 / draft 挡生成 / SEO / 多图切换');
+  const reg = require(path.join(ROOT, 'src/data/scene-registry.ts'));
+  const scenesMod = require(path.join(ROOT, 'src/data/scenes.ts'));
+
+  // (1) 构建校验：存量 85 场景热区全部合法（不抛错）
+  let threw = false;
+  try { reg.validateSceneHotspots(); } catch { threw = true; }
+  ok(!threw, 'validateSceneHotspots：存量场景热区无真死点（隐藏商品不阻断，见口径）');
+
+  // (2) 真 handle 死点 → 抛错阻断；隐藏商品（enrich 过滤口径）不阻断（AGENTS 主动下线先例）
+  const dead = { slug: 't', hotspots: [{ handle: 'not-a-real-handle' }] };
+  threw = false;
+  try { reg.validateSceneHotspots([dead]); } catch { threw = true; }
+  ok(threw, '死 handle → 抛错（构建阻断）');
+  const hidden = { slug: 't', hotspots: [{ handle: 'makimoo-twin-bedding-set-4-piece-duvet-cover-fitted-sheet-bedset4-white-twin' }] };
+  threw = false;
+  try { reg.validateSceneHotspots([hidden]); } catch { threw = true; }
+  ok(!threw, '隐藏商品 handle → 不阻断（AGENTS：主动下线热区静默不渲染）');
+
+  // (3) draft 挡生成：published slug 全量 + 注入 draft 条目后被排除
+  const baseSlugs = reg.getPublishedSceneSlugs();
+  ok(baseSlugs.length === 85 && !baseSlugs.includes('draft-scene'), 'published slugs = 85（存量全量）');
+
+  // (4) 源码守卫：generateStaticParams 走 published slugs + 构建校验被页面调用 + SEO 字段
+  const pg = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/scenes/[slug]/page.tsx'), 'utf8');
+  ok(pg.includes('validateSceneHotspots()'), '构建校验在页面模块级调用（build 遇错即失败）');
+  ok(pg.includes('getPublishedSceneSlugs().map((slug)'), 'generateStaticParams 只生成已发布场景（draft 挡住）');
+  ok(pg.includes('alternates: { canonical:') && pg.includes('openGraph:'), '场景页 canonical + openGraph 分享（方案 6.2C-8）');
+
+  // (5) 多图切换守卫：SceneView images 状态 + 单图不出切换器
+  const sv = fs.readFileSync(path.join(ROOT, 'src/components/v2/SceneView.tsx'), 'utf8');
+  ok(sv.includes('setImageIndex') && sv.includes('images.length > 1'), '多图切换：仅多图场景渲染切换器（单图诚实降级）');
+  ok(sv.includes('imageIndex === 0 &&'), '热区/点赞锚定主图（多图非主图不叠热区）');
+
+  // (6) sitemap：官方场景进 sitemap（draft 口径与页面一致）
+  const sm = fs.readFileSync(path.join(ROOT, 'scripts/build-sitemap.js'), 'utf8');
+  ok(sm.includes("/scenes/${s}/") && sm.includes("status:\\s*'draft'"), 'sitemap 收录官方场景 slug（draft 跳过）');
+
+  // (7) 多图数据：SceneViewData.images 缺省回落 heroImage（存量单图口径）
+  const v = scenesMod.getSceneViewData(scenesMod.SCENES[0].slug);
+  ok(v && Array.isArray(v.images) && v.images.length === 1 && v.images[0].src === v.heroImage, '存量场景 images 缺省=[heroImage]（单图不出切换器）');
 }
 
 (async () => {
@@ -1705,6 +1755,7 @@ async function testInspirationRegistry() {
     await testFrontendQueue();
     await testDropSocialPhase();
     await testInspirationRegistry();
+    await testSceneDetail();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);

@@ -33,6 +33,17 @@ const handles = [...new Set([...baseHandles, ...materialHandles])]
 const blogSrc = fs.readFileSync(path.join(__dirname, '../src/data/blog-posts.ts'), 'utf8');
 const blogSlugs = [...blogSrc.matchAll(/^ {4}slug:\s*"([^"]+)"/gm)].map((m) => m[1]);
 
+// 官方场景 slug（4A，2026-12-25：方案 6.2/10.2——官方场景页进 sitemap）。
+// 解析 src/data/scenes.ts 的 `slug: '...'` 条目；条目块内含 `status: 'draft'` 的跳过
+// （与 /scenes/[slug] generateStaticParams 的 getPublishedSceneSlugs 口径一致：
+//  draft 场景不生成页面也不进 sitemap）。
+const scenesSrc = fs.readFileSync(path.join(__dirname, '../src/data/scenes.ts'), 'utf8');
+const sceneChunks = scenesSrc.split(/slug:\s*'/).slice(1);
+const sceneSlugs = sceneChunks
+  .filter((chunk) => !/status:\s*'draft'/.test(chunk.split(/slug:\s*'/)[0]))
+  .map((chunk) => chunk.match(/^([^']+)'/)[1]);
+
+
 // cart/ 和 404 不进 sitemap（robots noindex）
 const staticPages = [
   { loc: '/', priority: '1.0', changefreq: 'weekly' },
@@ -92,6 +103,14 @@ const urls = [
   ...blogSlugs.map(
     (s) => `  <url>
     <loc>${SITE}/blog/${s}/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>`
+  ),
+  ...sceneSlugs.map(
+    (s) => `  <url>
+    <loc>${SITE}/scenes/${s}/</loc>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

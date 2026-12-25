@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import V2Lookbook from '@/components/v2/V2Lookbook';
 import InspirationSceneBrowser from '@/components/v2/InspirationSceneBrowser';
 import { lookbookHotspotsByImage, mergedLookbookItems } from '@/data/lookbook-hotspots';
-import { DROP_SOCIAL_ENABLED, getCurrentDropSocialConfig } from '@/data/drop-social';
-import { getInspirationSceneCards } from '@/data/scene-registry';
+import { DROP_SOCIAL_ENABLED } from '@/data/drop-social';
+import { getInspirationFilterOptions, getInspirationSceneCards } from '@/data/scene-registry';
 import { v2url } from '@/lib/v2paths';
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
  */
 export default function InspirationPage() {
   const socialScenes = DROP_SOCIAL_ENABLED ? getInspirationSceneCards() : [];
-  const currentDrop = DROP_SOCIAL_ENABLED ? getCurrentDropSocialConfig() : null;
+  const options = DROP_SOCIAL_ENABLED ? getInspirationFilterOptions(socialScenes) : { rooms: [], styles: [], colors: [] };
 
   return (
     <div className="pb-16 pt-6 lg:pt-10">
@@ -39,7 +39,7 @@ export default function InspirationPage() {
               Shop the look, room by room
             </h2>
           </div>
-          <InspirationSceneBrowser scenes={socialScenes} currentDrop={currentDrop} />
+          <InspirationSceneBrowser scenes={socialScenes} options={options} />
         </div>
       )}
       {/* ── The Lookbook 预览（前 12 张，全量在 /scenes/；移动端图片全出血）──
