@@ -47,12 +47,12 @@ function SocialDropHome() {
 
   return (
     <>
-      {/* 阶段主 CTA 条（方案 5.1，埋 drop_hero_click） */}
-      <CurrentDropHero phase={phase} />
       <div className="-mt-[48px] lg:-mt-[76px]">
         {/* Hero 文案按阶段取（方案 6.4 第 4 步）：截止徽章/"30% off" 仅 preorder */}
         <V2HeroDrop phase={phase} copy={drop?.copy} />
       </div>
+      {/* 阶段主 CTA 条（方案 5.1，埋 drop_hero_click）——Hero 下方（验收 A4：原顶端位被吸顶页头遮挡） */}
+      <CurrentDropHero phase={phase} />
       <V2HowItWorksBar />
       {/* Shop This Drop（预售期；Drop 01 在售批次，选品口径 V2DropLatest.DROP_REPRESENTATIVES） */}
       {showShop && <V2DropLatest />}
