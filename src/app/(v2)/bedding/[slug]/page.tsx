@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { PRODUCTS_DATA, enrichProductsWithShopifyData } from '@/data/products';
 import { buildSetFamilies, SET_KIND_PAGE_COPY, SET_KIND_SLUGS } from '@/data/bedding-families';
 import { BEDDING_FABRICS, fabricBySlug, fabricDisplayName } from '@/data/bedding-fabrics';
+import { PILLOW_CATEGORY_CARD_IMAGES, SHEET_CATEGORY_CARD_IMAGES } from '@/data/bedding-category-card-images';
 import V2FabricShop from '@/components/v2/V2FabricShop';
 import V2DragScrollRow from '@/components/v2/V2DragScrollRow';
 import { resolveUrl } from '@/lib/paths';
@@ -34,9 +35,10 @@ function beddingFamilies() {
 
 /**
  * 2026-12-04 用户定：Sheet Sets / Duvet Covers / Pillowcases & Shams / Fitted Sheets /
- * Duvet Cover Sets（新启用）五个类型页展示 4 件套卡的复制（产品卡与图沿用 /bedding/4-piece-sets/，
- * 即 Featured 集合 + POMPOM4-DAMASK）；五个类型的原有产品已全部隐藏
- * （scripts/hide-bedding-non-four-types.js）。复制卡排在本类产品之后。
+ * Duvet Cover Sets（新启用）五个类型页展示 4 件套卡的复制（Featured 集合 + POMPOM4-DAMASK）；
+ * 五个类型的原有产品已全部隐藏（scripts/hide-bedding-non-four-types.js）。复制卡排在本类产品之后。
+ * Sheet Sets / Fitted Sheets 使用整床类目图，Pillow Covers 使用枕套近景图；
+ * 其余页面继续沿用四件套主图。
  */
 const COPY_4PC_SLUGS = new Set(['sheet-sets', 'duvet-covers', 'pillow-covers', 'fitted-sheets', 'duvet-cover-sets']);
 
@@ -83,9 +85,16 @@ export default function BeddingSubPage({ params }: { params: { slug: string } })
   const families = fb
     ? all.filter((f) => f.materials.includes(fb.material))
     : all.filter((f) => f.kind === kind);
-  // 2026-12-04 用户定：五个类型页尾部追加 4 件套复制卡（产品卡/图与 /bedding/4-piece-sets/ 一致）
   if (!fb && COPY_4PC_SLUGS.has(params.slug)) {
-    const four = all.filter((f) => f.kind === 'four');
+    const images = params.slug === 'pillow-covers'
+      ? PILLOW_CATEGORY_CARD_IMAGES
+      : params.slug === 'sheet-sets' || params.slug === 'fitted-sheets'
+        ? SHEET_CATEGORY_CARD_IMAGES
+        : null;
+    const four = all.filter((f) => f.kind === 'four').map((f) => {
+      const featuredImage = images?.[f.rep.asin.toLowerCase()];
+      return featuredImage ? { ...f, rep: { ...f.rep, featuredImage } } : f;
+    });
     families.push(...four);
   }
   if (families.length === 0) notFound();
