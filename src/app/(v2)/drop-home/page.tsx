@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import V2HeroDrop from '@/components/v2/V2HeroDrop';
 import V2HowItWorksBar from '@/components/v2/V2HowItWorksBar';
 import V2DropLatest from '@/components/v2/V2DropLatest';
 import V2NextDrops from '@/components/v2/V2NextDrops';
@@ -10,6 +9,7 @@ import CurrentDropHero from '@/components/v2/CurrentDropHero';
 import DropInspirationRail from '@/components/v2/DropInspirationRail';
 import RealHomesRail from '@/components/v2/RealHomesRail';
 import SharedInspirationRail from '@/components/v2/SharedInspirationRail';
+import V2HeroDrop from '@/components/v2/V2HeroDrop';
 import { DROP_SOCIAL_ENABLED, getCurrentDropSocialConfig, type DropPhase } from '@/data/drop-social';
 import { resolveUrl } from '@/lib/paths';
 
@@ -50,7 +50,8 @@ function SocialDropHome() {
       {/* 阶段主 CTA 条（方案 5.1，埋 drop_hero_click） */}
       <CurrentDropHero phase={phase} />
       <div className="-mt-[48px] lg:-mt-[76px]">
-        <V2HeroDrop />
+        {/* Hero 文案按阶段取（方案 6.4 第 4 步）：截止徽章/"30% off" 仅 preorder */}
+        <V2HeroDrop phase={phase} copy={drop?.copy} />
       </div>
       <V2HowItWorksBar />
       {/* Shop This Drop（预售期；Drop 01 在售批次，选品口径 V2DropLatest.DROP_REPRESENTATIVES） */}
@@ -64,9 +65,11 @@ function SocialDropHome() {
         <section className="bg-cream py-10 text-center">
           <p className="text-xs font-semibold tracking-[0.25em] uppercase text-brand">The next Drop</p>
           <h2 className="mt-2 text-xl lg:text-2xl font-extrabold text-charcoal">
-            {drop?.heroTitle ?? 'The next Drop is being prepared'}
+            The next Drop is in preparation
           </h2>
-          <p className="mx-auto mt-2 max-w-xl px-6 text-sm text-charcoal-light">{drop?.heroDescription}</p>
+          <p className="mx-auto mt-2 max-w-xl px-6 text-sm text-charcoal-light">
+            We&apos;ll share the theme, scenes and wishlist soon — no dates to announce yet.
+          </p>
           <a
             href={resolveUrl('/next-drops/')}
             className="mt-4 inline-block rounded-full border-2 border-brand px-6 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand hover:text-cream"

@@ -1651,6 +1651,37 @@ async function testDropSocialPhase() {
 
   // (5) 未注册的 dropId → null（调用方降级不渲染）
   ok(ds.getDropSocialConfig('drop-99') === null, '未注册 dropId → null（诚实降级）');
+
+  // (6) 各阶段 Hero 文案四份 + 30% off 仅 preorder + ended/between 无日期
+  const phases = ['preview', 'preorder', 'ended', 'between'];
+  const copies = phases.map((p) => ds.getDropSocialConfig('drop-01').heroCopy?.[p] ?? ds.DROPS[0].heroCopy[p]);
+  ok(copies.every((c) => c && c.heroTitle && c.heroDescription), '四种状态 Hero 文案齐备（方案 6.4 第 4 步）');
+  ok(new Set(copies.map((c) => c.heroDescription)).size === 4, '四态文案互不相同（各取各态）');
+  ok(/30% off/.test(copies[1].heroDescription) && copies.filter((c, i) => i !== 1).every((c) => !/30% off/.test(c.heroDescription)), '"30% off" 仅出现在 preorder 文案');
+  ok(copies[2].heroDescription.includes('in preparation') && copies[3].heroDescription.includes('in preparation'), 'ended/between 默认文案只说下一期准备中（不写日期）');
+  ok(!/\d{4}|\bJan|\bFeb|\bMar|\bNov|\bDec/.test(copies[2].heroDescription + copies[3].heroDescription), 'ended/between 文案不含日期');
+
+  // (7) 预览覆盖 env：仅开关开启时生效（构建期常量——需清缓存重载模块）
+  const dsPath = require.resolve(path.join(ROOT, 'src/data/drop-social.ts'));
+  process.env.NEXT_PUBLIC_DROP_SOCIAL_ENABLED = '1';
+  process.env.DROP_PHASE_PREVIEW = 'preview';
+  delete require.cache[dsPath];
+  const dsOn = require(path.join(ROOT, 'src/data/drop-social.ts'));
+  const deadlineMs2 = new Date(preorder.PREORDER_SALE_DEADLINE).getTime();
+  ok(dsOn.getCurrentDropSocialConfig(deadlineMs2 + 86_400_000).phase === 'preview', '开关开 + DROP_PHASE_PREVIEW=preview → 覆盖推导为 preview（预览验收用）');
+  process.env.DROP_PHASE_PREVIEW = 'between';
+  delete require.cache[dsPath];
+  const dsOn2 = require(path.join(ROOT, 'src/data/drop-social.ts'));
+  ok(dsOn2.getCurrentDropSocialConfig(deadlineMs2 + 86_400_000).phase === 'between', '预览覆盖可取四态任意值');
+  // 开关关时该变量无效（恢复默认 env 后清缓存重载）
+  process.env.NEXT_PUBLIC_DROP_SOCIAL_ENABLED = '';
+  process.env.DROP_PHASE_PREVIEW = 'preview';
+  delete require.cache[dsPath];
+  const dsOff = require(path.join(ROOT, 'src/data/drop-social.ts'));
+  ok(dsOff.getCurrentDropSocialConfig(deadlineMs2 + 86_400_000).phase === 'ended', '开关关时 DROP_PHASE_PREVIEW 无效（仍按时间推导 ended）');
+  delete process.env.DROP_PHASE_PREVIEW;
+  process.env.NEXT_PUBLIC_DROP_SOCIAL_ENABLED = '';
+  delete require.cache[dsPath];
 }
 
 // ── 四期 4A 任务2：场景注册表视图 + /inspiration 筛选浏览 ──
