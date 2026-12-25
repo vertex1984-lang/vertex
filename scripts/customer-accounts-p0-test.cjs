@@ -1653,6 +1653,36 @@ async function testDropSocialPhase() {
   ok(ds.getDropSocialConfig('drop-99') === null, '未注册 dropId → null（诚实降级）');
 }
 
+// ── 四期 4A 任务2：场景注册表视图 + /inspiration 筛选浏览 ──
+async function testInspirationRegistry() {
+  section('场景注册表视图：存量默认口径 / 筛选选项 / 源码守卫（4A 任务2）');
+  const reg = require(path.join(ROOT, 'src/data/scene-registry.ts'));
+  const ds = require(path.join(ROOT, 'src/data/drop-social.ts'));
+
+  const cards = reg.getInspirationSceneCards();
+  ok(cards.length === 85, `存量 85 个已发布场景全部出卡（实际 ${cards.length}）`);
+  ok(cards.every((c) => c.status === 'published' && c.productCount > 0), '全部 status=published 且 productCount>0（热区去重 handle 数）');
+  ok(cards.every((c) => Array.isArray(c.styleTags) && c.styleTags.length > 0), 'styleTags 缺省回落 SceneDef.style（非空）');
+  ok(cards.every((c) => !c.dropId), '存量场景 dropId 全部未标注（Current Drop 为诚实空态）');
+  ok(cards.every((c) => c.colorTags.length === 0 && c.roomType === ''), 'roomType/colorTags 存量留空（对应筛选组不渲染 chip）');
+
+  const opts = reg.getInspirationFilterOptions(cards);
+  ok(opts.rooms.length === 0 && opts.colors.length === 0 && opts.styles.length > 0, '筛选选项只出有值维度（styles 有、rooms/colors 空）');
+
+  // Drop 维度：未标注 → untagged（不冒充 current/previous）
+  const cur = ds.getCurrentDropSocialConfig();
+  ok(cards.every((c) => reg.sceneDropBucket(c, cur) === 'untagged'), '存量场景 drop 维度全部 untagged（不冒充 Current/Previous）');
+  const fake = { ...cards[0], dropId: 'drop-01' };
+  ok(reg.sceneDropBucket(fake, cur) === 'current' && reg.sceneDropBucket({ ...fake, dropId: 'drop-99' }, cur) === 'previous', 'dropId 标注后 current/previous 判定正确');
+
+  // 源码守卫：/inspiration 仅开关开启时渲染浏览器；Lookbook 原区块未动；空态英文诚实文案
+  const pg = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/inspiration/page.tsx'), 'utf8');
+  ok(pg.includes('DROP_SOCIAL_ENABLED &&') && pg.includes('drop-social'), '/inspiration 场景浏览由开关门控');
+  ok(pg.includes("getInspirationSceneCards() : []") && pg.includes('mergedLookbookItems()'), '关闭开关 = socialScenes 空数组且 Lookbook 原区块保留');
+  const br = fs.readFileSync(path.join(ROOT, 'src/components/v2/InspirationSceneBrowser.tsx'), 'utf8');
+  ok(br.includes('No official scenes for the current Drop yet') && br.includes('Editorial'), '浏览器组件：Editorial 标识 + Current Drop 诚实空态');
+}
+
 (async () => {
   try {
     await testCallback();
@@ -1669,6 +1699,7 @@ async function testDropSocialPhase() {
     await testRewardsDiscountEligibility();
     await testFrontendQueue();
     await testDropSocialPhase();
+    await testInspirationRegistry();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);

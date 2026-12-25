@@ -1,0 +1,112 @@
+/**
+ * 官方场景注册表视图（社交四期 4A 任务2，2026-12-25）。
+ *
+ * 在 scenes.ts 的 SceneDef（创作视角：图 + 热区）之上提供「运营/社交视角」的卡片数据：
+ * Drop 归属、房间/风格/颜色标签、状态与精选标记——方案 6.3 InspirationScene 的落地层。
+ *
+ * 存量口径（有意为之）：
+ * - 85 个存量场景在 scenes.ts 中没有 dropId/roomType/colorTags 字段——一律视为
+ *   `dropId 未标注`（不进 Current Drop 筛选）、标签留空（过滤项里不出现对应 chip）。
+ *   运营标注后由 SCENES 条目的可选字段覆盖（SceneDef 扩展字段见下）。
+ * - status 缺省 = 'published'：存量场景均已上线；新场景必须显式声明 'draft' 才会隐藏。
+ */
+
+import { SCENES } from './scenes';
+import { type ResolvedDrop } from './drop-social';
+
+/** SceneDef 的四期社交扩展字段（全部可选；缺失时走本文件的存量默认口径） */
+export interface SceneSocialMeta {
+  /** 所属 Drop（与 drop-social.ts 的 dropId 对齐；未标注 = 不进 Current Drop 筛选） */
+  dropId?: string;
+  /** 房间类型（Bedroom / Living Room / Outdoor…；未标注 = ''，Room 筛选不出该项） */
+  roomType?: string;
+  /** 风格标签（缺省回落到 SceneDef.style 单标签） */
+  styleTags?: string[];
+  /** 颜色标签（未标注 = []） */
+  colorTags?: string[];
+  /** 运营精选（场景卡排序加权位；缺省 false） */
+  featured?: boolean;
+  /** 上架状态（缺省 'published'——存量场景均已上线） */
+  status?: 'draft' | 'published';
+}
+
+/** /inspiration 场景卡（方案 6.2B：封面/标题/Drop/标签/商品数/Editorial 标识/详情入口） */
+export interface InspirationSceneCard {
+  slug: string;
+  title: string;
+  tagline: string;
+  heroImage: string;
+  heroAlt: string;
+  roomType: string;
+  styleTags: string[];
+  colorTags: string[];
+  dropId?: string;
+  /** 关联商品数（热区去重 handle 数——卡的"关联商品数量"） */
+  productCount: number;
+  featured: boolean;
+  status: 'published' | 'draft';
+}
+
+function sceneSocialMeta(def: (typeof SCENES)[number]): SceneSocialMeta {
+  // SceneDef 上若声明了同名可选字段则直接取（后续运营标注走这里）；否则走存量默认
+  const meta = def as SceneSocialMeta;
+  return {
+    dropId: meta.dropId,
+    roomType: meta.roomType ?? '',
+    styleTags: meta.styleTags ?? (def.style ? [def.style] : []),
+    colorTags: meta.colorTags ?? [],
+    featured: meta.featured ?? false,
+    status: meta.status ?? 'published',
+  };
+}
+
+/** 全部已发布场景卡（addedAt 新→旧在前，featured 置顶加权；同 scenes.ts 排序口径） */
+export function getInspirationSceneCards(): InspirationSceneCard[] {
+  const cards = SCENES.map((def) => {
+    const meta = sceneSocialMeta(def);
+    return {
+      slug: def.slug,
+      title: def.title,
+      tagline: def.tagline,
+      heroImage: def.heroImage,
+      heroAlt: def.heroAlt,
+      roomType: meta.roomType ?? '',
+      styleTags: meta.styleTags ?? [],
+      colorTags: meta.colorTags ?? [],
+      dropId: meta.dropId,
+      productCount: new Set(def.hotspots.map((h) => h.handle)).size,
+      featured: meta.featured ?? false,
+      status: meta.status ?? 'published',
+    } satisfies InspirationSceneCard;
+  }).filter((c) => c.status === 'published');
+  return cards.sort((a, b) => {
+    if (a.featured !== b.featured) return a.featured ? -1 : 1;
+    const ta = Date.parse(SCENES.find((s) => s.slug === a.slug)?.addedAt ?? '') || 0;
+    const tb = Date.parse(SCENES.find((s) => s.slug === b.slug)?.addedAt ?? '') || 0;
+    return tb - ta;
+  });
+}
+
+/** 筛选可选项（只出现真实有值的项——没有数据的筛选项不渲染 chip，诚实原则） */
+export function getInspirationFilterOptions(cards: InspirationSceneCard[]): {
+  rooms: string[];
+  styles: string[];
+  colors: string[];
+} {
+  const uniq = (list: string[]) => Array.from(new Set(list.filter(Boolean))).sort();
+  return {
+    rooms: uniq(cards.map((c) => c.roomType)),
+    styles: uniq(cards.flatMap((c) => c.styleTags)),
+    colors: uniq(cards.flatMap((c) => c.colorTags)),
+  };
+}
+
+/** Drop 维度判定：当前 Drop（dropId 匹配）/ Previous Drops（有 dropId 但不匹配）/ 未标注（两边都不进） */
+export function sceneDropBucket(
+  card: InspirationSceneCard,
+  current: ResolvedDrop | null
+): 'current' | 'previous' | 'untagged' {
+  if (!card.dropId) return 'untagged';
+  if (current && card.dropId === current.dropId) return 'current';
+  return 'previous';
+}

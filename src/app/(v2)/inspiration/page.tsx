@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import V2Lookbook from '@/components/v2/V2Lookbook';
+import InspirationSceneBrowser from '@/components/v2/InspirationSceneBrowser';
 import { lookbookHotspotsByImage, mergedLookbookItems } from '@/data/lookbook-hotspots';
+import { DROP_SOCIAL_ENABLED, getCurrentDropSocialConfig } from '@/data/drop-social';
+import { getInspirationSceneCards } from '@/data/scene-registry';
 import { v2url } from '@/lib/v2paths';
 
 export const metadata: Metadata = {
@@ -17,10 +20,28 @@ export const metadata: Metadata = {
  * 2026-11-05 用户定：数据源改为合并列表（85 个场景图 addedAt 新→旧在前 +
  * 原 LOOKBOOK 去重，见 src/data/lookbook-hotspots.ts），预览前 12 张 = 最新场景卡，
  * 全部带产品热区圆点（直跳 PDP）。
+ * 2026-12-25 四期 4A（方案 6.2B）：顶部新增官方场景筛选浏览（Current Drop / Previous
+ * Drops / Room / Style / Color + Editorial 标识卡片）——仅 NEXT_PUBLIC_DROP_SOCIAL_ENABLED=1
+ * 时渲染；关闭时本页与历史版本完全一致。存量场景 dropId 未标注：Current Drop 为诚实空态。
  */
 export default function InspirationPage() {
+  const socialScenes = DROP_SOCIAL_ENABLED ? getInspirationSceneCards() : [];
+  const currentDrop = DROP_SOCIAL_ENABLED ? getCurrentDropSocialConfig() : null;
+
   return (
     <div className="pb-16 pt-6 lg:pt-10">
+      {/* ── 官方场景浏览（4A；开关关闭 = 不渲染，与历史版本完全一致）── */}
+      {DROP_SOCIAL_ENABLED && (
+        <div className="px-4 lg:px-6 pb-12">
+          <div className="mb-5">
+            <p className="text-xs font-semibold tracking-[0.25em] uppercase text-brand">Official Inspiration</p>
+            <h2 className="mt-2 text-xl lg:text-2xl font-extrabold tracking-tight text-charcoal">
+              Shop the look, room by room
+            </h2>
+          </div>
+          <InspirationSceneBrowser scenes={socialScenes} currentDropId={currentDrop?.dropId ?? null} />
+        </div>
+      )}
       {/* ── The Lookbook 预览（前 12 张，全量在 /scenes/；移动端图片全出血）── */}
       <div className="px-0 lg:px-6">
         <div className="mb-5 flex items-end justify-between gap-4 px-4 lg:px-0">
