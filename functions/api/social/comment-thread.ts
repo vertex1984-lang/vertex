@@ -1,0 +1,154 @@
+/**
+ * GET/POST/DELETE /api/social/comment-thread —— 统一评论服务（4A 任务6，方案 6.3）。
+ *
+ * 与旧两套的关系：收敛目标实现（SceneComments 替换前先核旧提交路径——见任务单）。
+ * - GET  ?target_type=scene&target_id={slug}&page=1 → approved 公开列表（游客可读）；
+ * - POST {targetType,targetId,body,parentId?,requestId} → 登录写入 pending（审核后公开）；
+ *   UNIQUE(customer_id, request_id) 幂等：重复提交返回既有记录；
+ * - DELETE ?id → 作者软删除（跨账号零权限）。
+ * 铁律：同源守卫 + verified Shopify cookie 会话（token 不出服务端）；公开只返回 approved；
+ * 纯文本 1..500 字符；单层回复；限频 KV；游客可读、登录才能写。
+ */
+import { corsJson, corsPreflight, sameOriginGuard } from '../_cors';
+import { resolveActorDetailed } from '../shopify-auth/_shopify-auth';
+import type { SocialEnv } from './_shared';
+import {
+  d1Missing,
+  findOwnByRequestId,
+  getCommentById,
+  insertCommentReport,
+  insertPendingComment,
+  isCommentTargetType,
+  listApprovedComments,
+  softDeleteOwnComment,
+} from './_comments-d1';
+
+const PAGE_LIMIT = 10;
+const BODY_MAX = 500;
+/** 发表限频：同一买家 5 分钟窗口最多 5 条（KV 计数，窗口外自动过期） */
+const POST_WINDOW_MS = 5 * 60 * 1000;
+const POST_WINDOW_MAX = 5;
+
+interface Env extends SocialEnv {}
+
+export const onRequestOptions: PagesFunction<Env> = async () => corsPreflight();
+
+function json(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+}
+
+/** KV 限频（滑动窗口计数；SOCIAL_KV 未绑定时跳过——降级口径与站内一致） */
+async function rateLimited(env: Env, key: string, windowMs: number, max: number): Promise<boolean> {
+  if (!env.SOCIAL_KV) return false;
+  const now = Date.now();
+  const windowStart = now - windowMs;
+  const raw = await env.SOCIAL_KV.get(`rl:${key}`).catch(() => null);
+  const stamps: number[] = raw ? (JSON.parse(raw) as number[]).filter((t) => t > windowStart) : [];
+  if (stamps.length >= max) return true;
+  stamps.push(now);
+  await env.SOCIAL_KV.put(`rl:${key}`, JSON.stringify(stamps), { expirationTtl: Math.ceil(windowMs / 1000) + 60 });
+  return false;
+}
+
+export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
+  const blocked = sameOriginGuard(request);
+  if (blocked) return blocked;
+  if (!env.SOCIAL_D1) return json({ ok: false, error: 'Comments are temporarily unavailable. Please try again later.', retryable: true }, 503);
+  const url = new URL(request.url);
+  const targetType = url.searchParams.get('target_type') ?? '';
+  const targetId = (url.searchParams.get('target_id') ?? '').trim();
+  const page = Math.max(1, Math.min(100, Number(url.searchParams.get('page') ?? '1') || 1));
+  if (!isCommentTargetType(targetType) || !targetId) {
+    return json({ ok: false, error: 'Invalid comment target' }, 400);
+  }
+  const result = await listApprovedComments(env.SOCIAL_D1, targetType, targetId, page, PAGE_LIMIT);
+  return json({ ok: true, targetType, targetId, page, limit: PAGE_LIMIT, ...result });
+};
+
+export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+  const blocked = sameOriginGuard(request);
+  if (blocked) return blocked;
+  if (!env.SOCIAL_D1) return json({ ok: false, error: 'Comments are temporarily unavailable. Please try again later.', retryable: true }, 503);
+  const { actor, degraded } = await resolveActorDetailed(request, env);
+  if (degraded) return json({ ok: false, error: 'Service temporarily unavailable. Please retry.', retryable: true }, 503);
+  if (!actor) return json({ ok: false, error: 'Sign in to comment', needLogin: true }, 401);
+
+  const body = (await request.json().catch(() => null)) as {
+    targetType?: string;
+    targetId?: string;
+    body?: string;
+    parentId?: string;
+    requestId?: string;
+  } | null;
+  const targetType = body?.targetType ?? '';
+  const targetId = (body?.targetId ?? '').trim();
+  const text = typeof body?.body === 'string' ? body.body.trim() : '';
+  const requestId = typeof body?.requestId === 'string' ? body.requestId.slice(0, 80) : '';
+  if (!isCommentTargetType(targetType) || !targetId) return json({ ok: false, error: 'Invalid comment target' }, 400);
+  if (!requestId) return json({ ok: false, error: 'Missing request id' }, 400);
+  if (text.length < 1 || text.length > BODY_MAX) {
+    return json({ ok: false, error: `Comment must be 1-${BODY_MAX} characters of plain text` }, 400);
+  }
+  // 控制字符剔除（纯文本口径）
+  const clean = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  if (clean.length === 0) return json({ ok: false, error: 'Comment must be plain text' }, 400);
+
+  // 幂等：同买家同 requestId 直接返回既有记录（UNIQUE(customer_id, request_id)）
+  const existing = await findOwnByRequestId(env.SOCIAL_D1, actor.customerId, requestId);
+  if (existing) {
+    return json({
+      ok: true,
+      status: existing.status,
+      id: existing.id,
+      duplicate: true,
+    });
+  }
+
+  // 单层回复：父评论必须存在、approved、同 target，且自身不是回复（不允许楼中楼）
+  let parentId: string | null = null;
+  if (body?.parentId) {
+    const parent = await getCommentById(env.SOCIAL_D1, body.parentId);
+    if (!parent || parent.target_type !== targetType || parent.target_id !== targetId || parent.status !== 'approved') {
+      return json({ ok: false, error: 'Parent comment is not available' }, 400);
+    }
+    if (parent.parent_id) return json({ ok: false, error: 'Replies to replies are not supported' }, 400);
+    parentId = parent.id;
+  }
+
+  if (await rateLimited(env, `cmt:${actor.customerId}`, POST_WINDOW_MS, POST_WINDOW_MAX)) {
+    return json({ ok: false, error: 'Too many comments right now. Please try again later.', retryable: true }, 429);
+  }
+
+  const now = Date.now();
+  const id = `comment_${crypto.randomUUID()}`;
+  await insertPendingComment(env.SOCIAL_D1, {
+    id,
+    targetType,
+    targetId,
+    customerId: actor.customerId,
+    parentId,
+    body: clean,
+    requestId,
+    now,
+  });
+  // pending 审核后公开——响应如实告知，绝不冒充已公开
+  return json({ ok: true, status: 'pending', id, message: 'Your comment was submitted and will appear after review.' });
+};
+
+export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
+  const blocked = sameOriginGuard(request);
+  if (blocked) return blocked;
+  if (!env.SOCIAL_D1) return json({ ok: false, error: 'Comments are temporarily unavailable. Please try again later.', retryable: true }, 503);
+  const { actor, degraded } = await resolveActorDetailed(request, env);
+  if (degraded) return json({ ok: false, error: 'Service temporarily unavailable. Please retry.', retryable: true }, 503);
+  if (!actor) return json({ ok: false, error: 'Sign in to manage your comments', needLogin: true }, 401);
+  const id = (new URL(request.url).searchParams.get('id') ?? '').trim();
+  if (!id) return json({ ok: false, error: 'Missing comment id' }, 400);
+  const row = await getCommentById(env.SOCIAL_D1, id);
+  // 跨账号零权限：不存在的 id 与他人的 id 返回完全相同响应（不泄露存在性）
+  if (!row || row.customer_id !== actor.customerId) {
+    return json({ ok: false, error: 'Comment not found' }, 404);
+  }
+  await softDeleteOwnComment(env.SOCIAL_D1, id, actor.customerId, Date.now());
+  return json({ ok: true, deleted: true });
+};

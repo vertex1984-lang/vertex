@@ -77,8 +77,9 @@ export const DROPS: DropSocialConfig[] = [
       },
       between: {
         heroTitle: 'Drop 01 · The First Collection',
+        // 不提 Share your space（4B 才有发布功能，现在没有落点）；Top Wished 现在就能用
         heroDescription:
-          'The next Drop is in preparation. Share your space and inspire what we make next.',
+          'The next Drop is in preparation. Wishlist your favorites and help shape what we make next.',
       },
     },
     // phase 不写 override：由 PREORDER_SALE_DEADLINE 推导（当前配置截止前 = preorder）
