@@ -27,6 +27,10 @@ export interface PublicCommentView {
   isAuthorReply: boolean;
 }
 
+/** 请求路径常量（测试窗口对照用）：列表/发表/删除 = THREAD_API，举报 = REPORT_API */
+export const THREAD_API = '/api/social/comment-thread';
+export const REPORT_API = '/api/social/comment-report';
+
 function fmtTime(ts: number): string {
   const d = new Date(ts);
   return `${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
@@ -57,7 +61,7 @@ export default function CommentThread({ targetType, targetId }: { targetType: st
       setLoadFailed(false);
       try {
         const r = await fetch(
-          `/api/social/comment-thread?target_type=${encodeURIComponent(targetType)}&target_id=${encodeURIComponent(targetId)}&page=${p}`,
+          `${THREAD_API}?target_type=${encodeURIComponent(targetType)}&target_id=${encodeURIComponent(targetId)}&page=${p}`,
           { credentials: 'same-origin' }
         );
         const j = (await r.json().catch(() => null)) as
@@ -90,7 +94,7 @@ export default function CommentThread({ targetType, targetId }: { targetType: st
     setBusy(true);
     setError('');
     try {
-      const r = await fetch('/api/social/comment-thread', {
+      const r = await fetch(THREAD_API, {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
@@ -126,7 +130,7 @@ export default function CommentThread({ targetType, targetId }: { targetType: st
     if (busy) return;
     setBusy(true);
     try {
-      const r = await fetch(`/api/social/comment-thread?id=${encodeURIComponent(id)}`, {
+      const r = await fetch(`${THREAD_API}?id=${encodeURIComponent(id)}`, {
         method: 'DELETE',
         credentials: 'same-origin',
       });
@@ -144,7 +148,7 @@ export default function CommentThread({ targetType, targetId }: { targetType: st
     setBusy(true);
     setError('');
     try {
-      const r = await fetch('/api/social/comment-report', {
+      const r = await fetch(REPORT_API, {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },

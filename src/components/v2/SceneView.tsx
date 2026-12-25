@@ -26,6 +26,10 @@ import { preorderOf } from '@/data/preorder';
 import V2LikeHeart from './V2LikeHeart';
 import { useSocialLikeState } from './useSocialLikes';
 import SceneComments from './SceneComments';
+import CommentThread from './CommentThread';
+
+/** 四期社交总开关（构建期常量，与 NotifyMe 同模式）：开 = D1 统一评论，关 = 旧 KV 评论区 */
+const DROP_SOCIAL_ENABLED = process.env.NEXT_PUBLIC_DROP_SOCIAL_ENABLED === '1';
 
 type SceneCard = Pick<
   SceneViewData,
@@ -359,7 +363,9 @@ const hasUnpriced = pricedItems.length < selectedItems.length;
           </button>
         </div>
       )}
-      <SceneComments scene={scene.slug} />
+      {/* 场景评论区（4A 方案 6.3）：开关开 = D1 统一评论（CommentThread，审核后公开、
+          可回复/删除/举报）；开关关 = 旧 KV 评论区 SceneComments（登录即公开，端点不动） */}
+      {DROP_SOCIAL_ENABLED ? <CommentThread targetType="scene" targetId={scene.slug} /> : <SceneComments scene={scene.slug} />}
 
       {/* 换风格切换 */}
       {otherScenes.length > 0 && (

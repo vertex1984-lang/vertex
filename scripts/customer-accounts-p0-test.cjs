@@ -1983,7 +1983,18 @@ async function testCommentThread() {
   ok(th.includes('listApprovedComments'), '公开列表走数据层 approved 过滤');
   const rp = fs.readFileSync(path.join(ROOT, 'functions/api/social/comment-report.ts'), 'utf8');
   ok(rp.includes('insertCommentReport'), '举报写 comment_reports（open，处置归 VPS Admin）');
-  ok(fs.existsSync(path.join(ROOT, 'src/components/v2/CommentThread.tsx')), '通用评论组件 CommentThread.tsx 已建（SceneComments 替换待旧提交路径核查后另行提交）');
+  ok(fs.existsSync(path.join(ROOT, 'src/components/v2/CommentThread.tsx')), '通用评论组件 CommentThread.tsx 已建');
+  ok(!fs.existsSync(path.join(ROOT, 'migrations/0003_unified_comments.sql')) && fs.existsSync(path.join(ROOT, 'migrations/0004_unified_comments.sql')), '迁移文件名 0004（不与 0003_buyer_public_api 撞序）');
+
+  // (11) 场景评论挂载（4A 交付物）：开关开 = CommentThread（D1），关 = 旧 SceneComments；
+  //      CommentThread 请求路径为常量且不触旧两套 KV API
+  const sv2 = fs.readFileSync(path.join(ROOT, 'src/components/v2/SceneView.tsx'), 'utf8');
+  ok(sv2.includes('DROP_SOCIAL_ENABLED') && sv2.includes('<CommentThread targetType="scene" targetId={scene.slug} />') && sv2.includes('<SceneComments scene={scene.slug} />'), '场景页评论按开关挂载：开 = CommentThread(D1)，关 = 旧 SceneComments');
+  const ct = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommentThread.tsx'), 'utf8');
+  ok(ct.includes("export const THREAD_API = '/api/social/comment-thread'") && ct.includes("export const REPORT_API = '/api/social/comment-report'"), 'CommentThread 请求路径为导出常量（测试窗口对照）');
+  ok(!ct.includes('/api/social/comments') && !ct.includes("'/api/social/comment'"), 'CommentThread 不触旧两套 KV 评论 API');
+  const mig4 = fs.readFileSync(path.join(ROOT, 'migrations/0004_unified_comments.sql'), 'utf8');
+  ok(mig4.includes('CREATE TABLE IF NOT EXISTS comments') && mig4.includes('CREATE TABLE IF NOT EXISTS comment_reports'), '0004 建表 comments + comment_reports');
 }
 
 // ── 四期 4A 任务4：Drop 主主页四态编排 + 条带生成脚本 + 埋点 ──
