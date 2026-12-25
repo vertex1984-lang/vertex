@@ -40,8 +40,9 @@ NEXT_PUBLIC_POINTS_ENABLED = "1"
 POINTS_ENABLED = "1"
 ORDER_WEBHOOKS_ENABLED = "1"
 ORDER_WEBHOOK_REVOCATION_ENABLED = "1"
-# 4A 主页 Drop 阶段预览覆盖（preview|preorder|ended|between）——仅预览验收用，生产不设
-DROP_PHASE_PREVIEW = "ended"
+# 4A 主页 Drop 阶段预览覆盖（preview|preorder|ended|between）——仅预览验收用，生产不设。
+# 不设置时按 admin-preorder 截止时间推导；需要演示其它状态时再取消注释并改值。
+# DROP_PHASE_PREVIEW = "ended"
 
 [env.production]
 kv_namespaces = [

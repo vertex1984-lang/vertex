@@ -240,10 +240,15 @@ export default function CommentThread({ targetType, targetId }: { targetType: st
                 <span className="ml-2 font-normal text-charcoal-light">{fmtTime(c.createdAt)}</span>
               </p>
               <div className="flex items-center gap-3 text-[11px] text-charcoal-light">
-                {c.isAuthorReply && (
+                {/* Reply：已审核评论对任何登录用户开放（单层回复）；游客点 Reply 走统一登录 */}
+                {loggedIn ? (
                   <button onClick={() => setReplyTo(c.id)} className="hover:text-brand">
                     Reply
                   </button>
+                ) : (
+                  <a href={v2url('/login/')} className="hover:text-brand">
+                    Reply
+                  </a>
                 )}
                 {loggedIn && (
                   <button onClick={() => setReportTarget(c.id)} className="hover:text-charcoal">

@@ -1,8 +1,8 @@
 /**
  * 统一评论 D1 数据访问层（4A 任务6，方案 6.3）。
  *
- * 独立于店主的 _d1.ts（owner 范围不动），只服务 comments / comment_reports 两张表
- * （migrations/0003_unified_comments.sql）。铁律：
+ * 独立于店主的 _d1.ts（owner 范围不动），只服务 migrations/0004_unified_comments.sql
+ * 的 comments / comment_reports 两张表。铁律：
  * - 公开接口只返回 approved 且未删除；
  * - 写入 status=pending（新评论审核后公开）；
  * - (customer_id, request_id) UNIQUE 幂等——重复提交返回既有记录，不报错；
@@ -192,6 +192,40 @@ export async function moderateComment(
     .bind(status, now, moderatedBy, now, id)
     .run();
   return (result.meta?.changes ?? 0) > 0;
+}
+
+/** 审核语句（可 batch 与 public_api_audit 审计写入同事务批执行——/api/admin/comments/moderate 用） */
+export function moderateCommentStatement(
+  db: D1Database,
+  id: string,
+  status: Extract<CommentStatus, 'approved' | 'rejected' | 'removed' | 'deleted'>,
+  moderatedBy: string,
+  now: number
+): D1PreparedStatement {
+  return db
+    .prepare(`UPDATE comments SET status = ?, moderated_at = ?, moderated_by = ?, updated_at = ? WHERE id = ?`)
+    .bind(status, now, moderatedBy, now, id);
+}
+
+/** 管理端按状态/目标筛选列表（/api/admin/comments GET；pending 优先，其余按时间倒序） */
+export async function listCommentsForAdmin(
+  db: D1Database,
+  filters: { status?: string; targetType?: string; targetId?: string }
+): Promise<CommentRow[]> {
+  const clauses: string[] = ["status != 'deleted'"];
+  const args: unknown[] = [];
+  if (filters.status) { clauses.push('status = ?'); args.push(filters.status); }
+  if (filters.targetType) { clauses.push('target_type = ?'); args.push(filters.targetType); }
+  if (filters.targetId) { clauses.push('target_id = ?'); args.push(filters.targetId); }
+  const result = await db
+    .prepare(
+      `SELECT id, target_type, target_id, customer_id, parent_id, body, status, request_id, created_at, updated_at, moderated_at, moderated_by
+       FROM comments WHERE ${clauses.join(' AND ')}
+       ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, created_at DESC LIMIT 5000`
+    )
+    .bind(...args)
+    .all<CommentRow>();
+  return result.results ?? [];
 }
 
 /** 环境缺 D1 的统一降级（友好提示非 5xx，与 SOCIAL_KV 未绑定口径一致） */
