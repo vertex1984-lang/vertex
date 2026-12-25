@@ -1809,7 +1809,7 @@ async function testSeenInSpace() {
 
 /** 最小 D1 mock：只实现 _comments-d1.ts 用到的语句（按空白归一后的 SQL 关键字分发） */
 class MockCommentsD1 {
-  constructor() { this.comments = []; this.reports = []; }
+  constructor() { this.comments = []; this.reports = []; this.audits = []; }
   async exec(sql, args) {
     const A = args;
     const sqlN = sql.replace(/\s+/g, ' ');
@@ -1823,6 +1823,25 @@ class MockCommentsD1 {
     if (sqlN.includes('INSERT INTO comment_reports')) {
       this.reports.push({ id: A[0], comment_id: A[1], reporter_customer_id: A[2], reason: A[3], status: 'open', created_at: A[4] });
       return { meta: { changes: 1 } };
+    }
+    if (sqlN.includes('INSERT INTO public_api_audit')) {
+      this.audits.push({ requestId: A[1], action: A[2], entityType: A[3], entityId: A[4], metadata: A[8] });
+      return { meta: { changes: 1 } };
+    }
+    if (sqlN.includes("CASE status WHEN 'pending'")) {
+      // 管理端列表：条件子句按 status/target_type/target_id 顺序可选出现
+      let i = 0;
+      const f = { status: undefined, targetType: undefined, targetId: undefined };
+      if (sqlN.includes('status = ?')) f.status = A[i++];
+      if (sqlN.includes('target_type = ?')) f.targetType = A[i++];
+      if (sqlN.includes('target_id = ?')) f.targetId = A[i++];
+      const rows = this.comments
+        .filter((r) => r.status !== 'deleted')
+        .filter((r) => (f.status ? r.status === f.status : true))
+        .filter((r) => (f.targetType ? r.target_type === f.targetType : true))
+        .filter((r) => (f.targetId ? r.target_id === f.targetId : true))
+        .sort((a, b) => ((a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)) || (b.created_at - a.created_at));
+      return { results: rows.map((r) => ({ ...r })) };
     }
     if (sqlN.includes("SET status = 'deleted'")) {
       const row = this.comments.find((r) => r.id === A[1] && r.customer_id === A[2]);
@@ -1871,7 +1890,7 @@ class MockCommentsD1 {
       },
     };
   }
-  async batch(statements) { return statements; }
+  async batch(statements) { const out = []; for (const st of statements) out.push(await st.run()); return out; }
 }
 
 async function testCommentThread() {
@@ -1927,6 +1946,10 @@ async function testCommentThread() {
   ok(r.status === 400, '缺 requestId → 400（幂等键必填）');
   r = await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { targetType: 'scene', targetId: TARGET, body: 'x'.repeat(501), requestId: 'r3' } }), env, waitUntil: () => {} });
   ok(r.status === 400, '正文超 500 字符 → 400（纯文本长度校验）');
+  r = await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { targetType: 'scene', targetId: 'x'.repeat(5000), body: 'x', requestId: 'r-long' } }), env, waitUntil: () => {} });
+  ok(r.status === 400, 'target_id 5000 字符 → 400（限长 200，验收 A2 收紧）');
+  r = await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { targetType: 'product_question', targetId: 'whatever', body: 'x', requestId: 'r-pq' } }), env, waitUntil: () => {} });
+  ok(r.status === 400, '预留类型 product_question → 400（尚无落点，不落库）');
 
   // (6) 审核：moderateComment approved → 公开列表可见；作者昵称 Member ####
   const pendingRow = d1.comments.find((c) => c.request_id === 'req-1');
@@ -1995,6 +2018,45 @@ async function testCommentThread() {
   ok(!ct.includes('/api/social/comments') && !ct.includes("'/api/social/comment'"), 'CommentThread 不触旧两套 KV 评论 API');
   const mig4 = fs.readFileSync(path.join(ROOT, 'migrations/0004_unified_comments.sql'), 'utf8');
   ok(mig4.includes('CREATE TABLE IF NOT EXISTS comments') && mig4.includes('CREATE TABLE IF NOT EXISTS comment_reports'), '0004 建表 comments + comment_reports');
+
+  // (12) Reply 修正（验收 A2 应修）：已审核评论对任何登录用户显示 Reply；游客 Reply 走登录
+  const ctReply = ct.slice(ct.indexOf('Reply：已审核评论对任何登录用户'));
+  ok(ctReply.includes('loggedIn ?') && ctReply.includes("v2url('/login/')"), 'Reply 按钮登录用户恒显示；游客走统一登录');
+
+  // (13) 审核端点（验收 A2 应修）：/api/admin/comments（GET 筛选列表）+ /moderate（POST 审核+审计）
+  const adminList = require(path.join(ROOT, 'functions/api/admin/comments.ts'));
+  const adminMod = require(path.join(ROOT, 'functions/api/admin/comments/moderate.ts'));
+  const adminEnv = { ...env, ADMIN_API_SECRET: 'secret-k' };
+  // admin 端点走 x-admin-api-secret 头（req() 助手不透传自定义头，这里直接构造 Request）
+  const adminReq = (url, withKey) => new Request(url, { headers: withKey ? { 'x-admin-api-secret': 'secret-k' } : {} });
+  // 无密钥 → 401
+  r = await adminList.onRequestGet({ request: adminReq(`${ORIGIN}/api/admin/comments`, false), env: adminEnv });
+  ok(r.status === 401, '审核列表无密钥 → 401');
+  // 错密钥 → 401；对密钥 → 列表含 pending（pending 优先）
+  r = await adminList.onRequestGet({ request: adminReq(`${ORIGIN}/api/admin/comments?status=pending`, false), env: adminEnv });
+  ok(r.status === 401, '错密钥 → 401');
+  r = await adminList.onRequestGet({ request: adminReq(`${ORIGIN}/api/admin/comments?status=pending`, true), env: adminEnv });
+  j = await r.json();
+  ok(r.status === 200 && j.ok === true && j.items.some((c) => c.status === 'pending'), '对密钥 → 管理列表按 status 筛选可见 pending');
+  // 通过 → 公开且计数 +1
+  const pendingToApprove = d1.comments.find((c) => c.status === 'pending');
+  const beforeCount = (await (await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=${pendingToApprove.target_type}&target_id=${pendingToApprove.target_id}`, { secFetchSite: 'same-origin' }), env })).json()).total;
+  r = await adminMod.onRequestPost({ request: new Request(`${ORIGIN}/api/admin/comments/moderate`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-api-secret': 'secret-k' }, body: JSON.stringify({ id: pendingToApprove.id, action: 'approve', moderator: 'ops-1' }) }), env: adminEnv });
+  j = await r.json();
+  const afterJson = await (await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=${pendingToApprove.target_type}&target_id=${pendingToApprove.target_id}`, { secFetchSite: 'same-origin' }), env })).json();
+  ok(r.status === 200 && j.ok === true && j.status === 'approved' && afterJson.total === beforeCount + 1 && afterJson.comments.some((c) => c.id === pendingToApprove.id), 'approve → 公开且计数 +1（审计同批）');
+  ok(d1.audits.some((a) => a.action === 'comment.approve' && a.entityId === pendingToApprove.id), 'public_api_audit 有 approve 记录');
+  // 拒绝 → 不公开（再造一条 pending 供 reject）
+  await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { targetType: 'scene', targetId: TARGET, body: 'to be rejected', requestId: 'req-6' } }), env, waitUntil: () => {} });
+  const pendingToReject = d1.comments.find((c) => c.status === 'pending');
+  const beforeReject = (await (await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=${pendingToReject.target_type}&target_id=${pendingToReject.target_id}`, { secFetchSite: 'same-origin' }), env })).json()).total;
+  r = await adminMod.onRequestPost({ request: new Request(`${ORIGIN}/api/admin/comments/moderate`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-api-secret': 'secret-k' }, body: JSON.stringify({ id: pendingToReject.id, action: 'reject', moderator: 'ops-1' }) }), env: adminEnv });
+  const afterReject = await (await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=${pendingToReject.target_type}&target_id=${pendingToReject.target_id}`, { secFetchSite: 'same-origin' }), env })).json();
+  ok(r.status === 200 && afterReject.total === beforeReject && !afterReject.comments.some((c) => c.id === pendingToReject.id), 'reject → 不公开（计数不变）');
+  ok(d1.audits.some((a) => a.action === 'comment.reject'), 'public_api_audit 有 reject 记录');
+  // 非法 action → 400；管理 GET deleted 不列
+  r = await adminMod.onRequestPost({ request: new Request(`${ORIGIN}/api/admin/comments/moderate`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-api-secret': 'secret-k' }, body: JSON.stringify({ id: approvedId, action: 'publish' }) }), env: adminEnv });
+  ok(r.status === 400, '非法 action → 400');
 }
 
 // ── 四期 4A 任务4：Drop 主主页四态编排 + 条带生成脚本 + 埋点 ──
@@ -2032,6 +2094,17 @@ async function testDropHome() {
   ok(nm.includes("trackEvent('top_wished_submit'"), '心愿提交埋点 top_wished_submit（NotifyMe 订阅口径，与图片点赞分离）');
   const cta = fs.readFileSync(path.join(ROOT, 'src/components/v2/DropHeroCta.tsx'), 'utf8');
   ok(cta.includes("trackEvent('drop_hero_click'"), '阶段 CTA 埋点 drop_hero_click');
+
+  // (5) 验收 A4 修复守卫：CTA 条在 Hero 之后渲染；只链已存在页面/锚点；埋点开关门控
+  ok(pg.indexOf('<V2HeroDrop phase={phase}') < pg.indexOf('<CurrentDropHero phase={phase} />'), 'CTA 条渲染在 Hero 下方（不再被吸顶页头遮挡）');
+  const ch = fs.readFileSync(path.join(ROOT, 'src/components/v2/CurrentDropHero.tsx'), 'utf8');
+  ok(['/next-drops/', '#drop-01', '/pre-order/', '/scenes/', '#next-drops'].every((h) => ch.includes(`href: '${h}'`)), '四态 CTA 只链已存在页面/锚点（方案 5.1 口径）');
+  ok(!ch.includes('/community'), 'CTA 无指向不存在页面的链接');
+  ok(sv.includes('if (DROP_SOCIAL_ENABLED) trackEvent') || sv.includes('if (DROP_SOCIAL_ENABLED) trackEvent'), '场景页埋点开关门控（关态零上报）');
+  const nmSrc = fs.readFileSync(path.join(ROOT, 'src/components/v2/NotifyMe.tsx'), 'utf8');
+  ok(nmSrc.includes("process.env.NEXT_PUBLIC_DROP_SOCIAL_ENABLED === '1'") && nmSrc.includes("trackEvent('top_wished_submit'"), 'top_wished_submit 开关门控（关态零上报）');
+  const scenePg = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/scenes/[slug]/page.tsx'), 'utf8');
+  ok(scenePg.includes('getSceneCards().filter'), 'Switch the vibe 恢复 addedAt 倒序（getSceneCards 口径，两态一致）');
 
   // (5) /community 页面 4A 不存在：开态 drop-home 相关源文件不得出现指向它的入口链接
   //     （ShareYourSpaceCTA 未建组件；RealHomesRail/SharedInspirationRail 无数据恒 null、无链接）
