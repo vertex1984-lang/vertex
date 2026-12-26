@@ -40,6 +40,8 @@ export default function CommentThread({ targetType, targetId }: { targetType: st
   const { status } = useShopifyStatus();
   const loggedIn = status?.loggedIn === true;
   const [items, setItems] = useState<PublicCommentView[]>([]);
+  // 4B f1（方案 7.9）：登录用户自己的 pending/rejected 评论（仅本人可见，API `mine` 字段）
+  const [mine, setMine] = useState<Array<{ id: string; body: string; status: string; createdAt: number; author: string }>>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -65,10 +67,11 @@ export default function CommentThread({ targetType, targetId }: { targetType: st
           { credentials: 'same-origin' }
         );
         const j = (await r.json().catch(() => null)) as
-          | { ok?: boolean; comments?: PublicCommentView[]; total?: number; hasMore?: boolean }
+          | { ok?: boolean; comments?: PublicCommentView[]; total?: number; hasMore?: boolean; mine?: Array<{ id: string; body: string; status: string; createdAt: number; author: string }> }
           | null;
         if (r.ok && j?.ok) {
           setItems((prev) => (append ? [...prev, ...(j.comments ?? [])] : j.comments ?? []));
+          setMine(j.mine ?? []);
           setTotal(j.total ?? 0);
           setHasMore(j.hasMore === true);
           setPage(p);
@@ -222,6 +225,26 @@ export default function CommentThread({ targetType, targetId }: { targetType: st
       {/* 列表（approved 公开；主楼 + 单层回复） */}
       <div className="mt-6 space-y-5">
         {loading && page === 1 && <div className="animate-pulse text-xs text-charcoal-light">Loading comments…</div>}
+        {/* 4B f1：自己的 pending/rejected 评论（仅登录本人可见，API mine 字段；方案 7.9） */}
+        {mine.length > 0 && (
+          <div className="space-y-3">
+            <p className="text-xs font-semibold text-charcoal-light">Your comments awaiting review</p>
+            {mine.map((m) => (
+              <div key={m.id} className="rounded-2xl border border-dashed border-warm-gray bg-white p-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-semibold text-charcoal-light">
+                    {m.status === 'pending' ? 'Awaiting review' : 'Rejected — see review note in your account'}
+                    <span className="ml-2 font-normal text-charcoal-light">{fmtTime(m.createdAt)}</span>
+                  </p>
+                  <button onClick={() => void remove(m.id)} className="text-[11px] text-charcoal-light hover:text-charcoal">
+                    Delete
+                  </button>
+                </div>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-charcoal-light">{m.body}</p>
+              </div>
+            ))}
+          </div>
+        )}
         {loadFailed && (
           <p className="text-sm text-charcoal-light">
             Couldn&apos;t load comments right now — please try again later.

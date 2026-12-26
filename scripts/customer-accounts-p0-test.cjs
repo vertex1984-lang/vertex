@@ -1906,6 +1906,13 @@ class MockCommentsD1 {
       const row = this.comments.find((r) => r.id === A[0]);
       return row ? { ...row } : null;
     }
+    if (sqlN.includes("status IN ('pending', 'rejected')")) {
+      const [tt, ti, cid] = A;
+      const rows = this.comments
+        .filter((c) => c.target_type === tt && c.target_id === ti && c.customer_id === cid && (c.status === 'pending' || c.status === 'rejected'))
+        .sort((a, b) => b.created_at - a.created_at);
+      return { results: rows.map((r) => ({ ...r })) };
+    }
     throw new Error('MockCommentsD1: unsupported SQL ' + sql.slice(0, 60));
   }
   prepare(sql) {
@@ -2007,6 +2014,21 @@ class MockCommunityD1 {
     if (S.includes('FROM comments WHERE id = ?')) {
       const row = this.comments.find((c) => c.id === A[0]);
       return row ? { ...row } : null;
+    }
+    if (S.includes("status IN ('pending', 'rejected')")) {
+      const [tt, ti, cid] = A;
+      const rows = this.comments
+        .filter((c) => c.target_type === tt && c.target_id === ti && c.customer_id === cid && (c.status === 'pending' || c.status === 'rejected'))
+        .sort((a, b) => b.created_at - a.created_at);
+      return { results: rows.map((r) => ({ ...r })) };
+    }
+    if (S.includes("status IN ('pending', 'rejected')")) {
+      // 4B f1：作者在本目标下的 pending/rejected 评论（仅本人）
+      const [tt, ti, cid] = A;
+      const rows = this.comments
+        .filter((c) => c.target_type === tt && c.target_id === ti && c.customer_id === cid && (c.status === 'pending' || c.status === 'rejected'))
+        .sort((a, b) => b.created_at - a.created_at);
+      return { results: rows.map((r) => ({ ...r })) };
     }
     if (S.includes("comments WHERE customer_id = ? AND request_id = ?")) {
       const row = this.comments.find((c) => c.customer_id === A[0] && c.request_id === A[1]);
@@ -2601,6 +2623,80 @@ async function testCommunityComments() {
   ok(sceneCount >= 1, 'scene 评论链路回归通过（4A 行为不变）');
 }
 
+// ── 4B 步骤 f1：作者可见自己的 pending/rejected 评论（mine）+ /community 页面守卫 ──
+async function testCommunityMineComments() {
+  section('作者审核前可见（4B f1：mine 字段只含本人 / 删自己的 pending / 页面守卫）');
+  const thread = require(path.join(ROOT, 'functions/api/social/comment-thread.ts'));
+  const adminMod = require(path.join(ROOT, 'functions/api/admin/comments/moderate.ts'));
+  auth.resetAuthCachesForTest();
+  const kv = new MockKV();
+  const d1 = new MockCommentsD1();
+  const env = { ...makeEnv(kv), SOCIAL_D1: d1 };
+  const sidA = 'x'.repeat(43);
+  const sidB = 'y'.repeat(43);
+  seedSession(kv, sidA, CID_A, { email: 'a@example.com' });
+  seedSession(kv, sidB, CID_B, { email: 'b@example.com' });
+  const cookieA = `mk_shopify_session=${sidA}`;
+  const cookieB = `mk_shopify_session=${sidB}`;
+  const TARGET = 'mine-scene';
+
+  // A 发 pending 评论；B 发 pending 评论
+  await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { targetType: 'scene', targetId: TARGET, body: 'A own pending', requestId: 'm-1' } }), env });
+  await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieB, secFetchSite: 'same-origin', body: { targetType: 'scene', targetId: TARGET, body: 'B own pending', requestId: 'm-2' } }), env });
+
+  // (1) 游客 GET：无 mine 字段、公开列表 0（语义不变）
+  let r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=scene&target_id=${TARGET}`, { secFetchSite: 'same-origin' }), env });
+  let j = await r.json();
+  ok(r.status === 200 && j.total === 0 && j.mine === undefined, '游客 GET：无 mine 字段（公开语义不变）');
+
+  // (2) A GET：mine 只含自己的 pending（看不到 B 的）
+  r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=scene&target_id=${TARGET}`, { cookie: cookieA, secFetchSite: 'same-origin' }), env });
+  j = await r.json();
+  ok(Array.isArray(j.mine) && j.mine.length === 1 && j.mine[0].body === 'A own pending' && j.mine[0].status === 'pending', 'A 能看到自己的 pending 评论（mine 字段）');
+  ok(j.mine && !JSON.stringify(j.mine).includes('B own pending'), 'A 看不到别人的 pending（只多返回自己的）');
+
+  // (3) B GET：mine 只含 B 自己的
+  r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=scene&target_id=${TARGET}`, { cookie: cookieB, secFetchSite: 'same-origin' }), env });
+  j = await r.json();
+  ok(Array.isArray(j.mine) && j.mine.length === 1 && j.mine[0].body === 'B own pending', 'B 只看到自己的 pending');
+
+  // (4) 计数不含 pending：total 仍 0
+  ok(j.total === 0, '计数不含 pending（公开列表语义不变）');
+
+  // (5) 作者删自己的 pending → mine 清空
+  r = await thread.onRequestDelete({ request: req(`${ORIGIN}/api/social/comment-thread?id=${j.mine[0].id}`, { method: 'DELETE', cookie: cookieB, secFetchSite: 'same-origin' }), env });
+  ok(r.status === 200 && (await r.json()).deleted === true, '作者可删自己的 pending 评论');
+  r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=scene&target_id=${TARGET}`, { cookie: cookieB, secFetchSite: 'same-origin' }), env });
+  j = await r.json();
+  ok(Array.isArray(j.mine) && j.mine.length === 0, '删除后 mine 清空');
+
+  // (6) community_post 目标同口径：approve 后进公开列表、mine 消失
+  const cd1 = require(path.join(ROOT, 'functions/api/community/_community-d1.ts'));
+  const d1c = new MockCommunityD1();
+  const envC = { ...makeEnv(kv), SOCIAL_D1: d1c };
+  const NOW = 1766400000000;
+  await cd1.insertPendingPost(d1c, { id: 'post_m1', customerId: CID_A, body: 'mine target', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'm-p', images: [], products: [], now: NOW });
+  await d1c.batch([cd1.moderatePostStatement(d1c, 'post_m1', 'approve', 'admin', null, NOW)]);
+  await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: 'post_m1', body: 'A on post', requestId: 'm-3' } }), env: envC });
+  r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=community_post&target_id=post_m1`, { cookie: cookieA, secFetchSite: 'same-origin' }), env: envC });
+  j = await r.json();
+  ok(Array.isArray(j.mine) && j.mine.length === 1, 'community_post 目标同口径（作者可见 pending）');
+  await adminMod.onRequestPost({ request: new Request(`${ORIGIN}/api/admin/comments/moderate`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-api-secret': 'secret-k' }, body: JSON.stringify({ id: j.mine[0].id, action: 'approve', moderator: 'ops-1' }) }), env: { ...envC, ADMIN_API_SECRET: 'secret-k' } });
+  r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=community_post&target_id=post_m1`, { cookie: cookieA, secFetchSite: 'same-origin' }), env: envC });
+  j = await r.json();
+  ok(j.total === 1 && (!j.mine || j.mine.length === 0), 'approve 后进公开列表且 mine 清空');
+
+  // (7) 页面守卫：/community catch-all 由开关门控生成 + 客户端拉 API 口径
+  const pg = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/community/[[...slug]]/page.tsx'), 'utf8');
+  ok(pg.includes('COMMUNITY_ENABLED ? [{ slug: [] }] : []') && pg.includes('notFound()'), '/community 由 COMMUNITY_ENABLED 门控（关=不生成页面）');
+  ok(pg.includes('dynamicParams') && pg.includes('return false'), '未列出的 slug 一律 404（防运行时注入路由）');
+  const br = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommunityBrowser.tsx'), 'utf8');
+  ok(br.includes('/api/community/posts') && br.includes("targetType=\"community_post\""), 'CommunityBrowser 客户端拉 API + 帖内评论用 community_post 目标');
+  ok(br.includes("v2url(`/community/?p=${encodeURIComponent(p.id)}`)"), '详情走同路由 ?p=<id>（静态导出口径，已回报 lead）');
+  const ct = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommentThread.tsx'), 'utf8');
+  ok(ct.includes('mine') && ct.includes('Your comments awaiting review'), 'CommentThread 渲染自己的待审评论（有 mine 才渲染，游客不受影响）');
+}
+
 // ── 4B 步骤 e：Verified purchase 服务端重算（提交时 + approve 时；前端字段一律忽略）──
 async function testVerifiedPurchase() {
   section('Verified purchase（4B 步骤 e：Admin 订单重算 / 降级诚实 / 前端不可伪造）');
@@ -2925,6 +3021,7 @@ async function testDropHome() {
     await testCommunityAdmin();
     await testCommunityComments();
     await testVerifiedPurchase();
+    await testCommunityMineComments();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);

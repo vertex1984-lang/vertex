@@ -20,6 +20,8 @@ import {
   insertPendingComment,
   isCommentTargetType,
   listApprovedComments,
+  listOwnModerableComments,
+  publicAuthor,
   softDeleteOwnComment,
 } from './_comments-d1';
 // 4B 步骤 d：评论目标放开 community_post——帖子状态联查与评论计数冗余字段在 community D1 层
@@ -96,11 +98,28 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (!targetCheck.ok) return json({ ok: false, error: targetCheck.error }, 400);
   try {
     // community_post：帖非 approved（pending/rejected/unpublished/deleted）→ 诚实空列表
-    if (targetType === 'community_post' && !(await communityPostReadable(env.SOCIAL_D1, targetId))) {
-      return json({ ok: true, targetType, targetId, page, limit: PAGE_LIMIT, comments: [], total: 0, hasMore: false });
+    let postHidden = false;
+    if (targetType === 'community_post' && !(await communityPostReadable(env.SOCIAL_D1, targetId))) postHidden = true;
+    const result = postHidden
+      ? { comments: [], total: 0, hasMore: false }
+      : await listApprovedComments(env.SOCIAL_D1, targetType, targetId, page, PAGE_LIMIT);
+    // 4B f1（方案 7.9）：登录时额外返回自己在该目标下的 pending/rejected 评论——
+    // 公开列表语义不变（游客/他人看不到任何未审核内容），`mine` 只含本人
+    let mine: Array<{ id: string; body: string; status: string; createdAt: number; author: string }> | undefined;
+    if (!postHidden) {
+      const { actor } = await resolveActorDetailed(request, env);
+      if (actor) {
+        const rows = await listOwnModerableComments(env.SOCIAL_D1, targetType, targetId, actor.customerId);
+        mine = rows.map((row) => ({
+          id: row.id,
+          body: row.body,
+          status: row.status,
+          createdAt: row.created_at,
+          author: publicAuthor(row.customer_id),
+        }));
+      }
     }
-    const result = await listApprovedComments(env.SOCIAL_D1, targetType, targetId, page, PAGE_LIMIT);
-    return json({ ok: true, targetType, targetId, page, limit: PAGE_LIMIT, ...result });
+    return json({ ok: true, targetType, targetId, page, limit: PAGE_LIMIT, ...(mine ? { mine } : {}), ...result });
   } catch {
     return d1Error();
   }

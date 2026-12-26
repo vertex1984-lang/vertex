@@ -114,6 +114,25 @@ export async function findOwnByRequestId(
     .first<CommentRow>();
 }
 
+/** 4B 步骤 f1：作者在本目标下的 pending/rejected 评论（仅本人可见——方案 7.9 审核前可见口径） */
+export async function listOwnModerableComments(
+  db: D1Database,
+  targetType: string,
+  targetId: string,
+  customerId: string
+): Promise<CommentRow[]> {
+  const result = await db
+    .prepare(
+      `SELECT id, target_type, target_id, customer_id, parent_id, body, status, request_id, created_at, updated_at
+       FROM comments
+       WHERE target_type = ? AND target_id = ? AND customer_id = ? AND status IN ('pending', 'rejected')
+       ORDER BY created_at DESC`
+    )
+    .bind(targetType, targetId, customerId)
+    .all<CommentRow>();
+  return result.results ?? [];
+}
+
 /** 插入 pending 评论（正文与长度校验在调用方；单层回复的父评论校验也在调用方） */
 export async function insertPendingComment(
   db: D1Database,
