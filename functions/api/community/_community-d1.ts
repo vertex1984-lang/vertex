@@ -242,6 +242,14 @@ export async function listImagesForPost(db: D1Database, postId: string): Promise
   return result.results ?? [];
 }
 
+/** 按 r2_key 反查图片行（受控读路由用；idx_cpimages_status + key 前缀索引可服务） */
+export async function getImageByKey(db: D1Database, r2Key: string): Promise<CommunityPostImageRow | null> {
+  return db
+    .prepare(`SELECT * FROM community_post_images WHERE r2_key = ? LIMIT 1`)
+    .bind(r2Key)
+    .first<CommunityPostImageRow>();
+}
+
 export async function listProductsForPost(db: D1Database, postId: string): Promise<CommunityPostProductRow[]> {
   const result = await db
     .prepare(`SELECT * FROM community_post_products WHERE post_id = ? ORDER BY position ASC`)

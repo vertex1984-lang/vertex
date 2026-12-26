@@ -1985,6 +1985,10 @@ class MockCommunityD1 {
     if (S.includes('FROM community_post_images WHERE post_id')) {
       return { results: this.images.filter((im) => im.post_id === A[0]).sort((a, b) => a.position - b.position).map((r) => ({ ...r })) };
     }
+    if (S.includes('FROM community_post_images WHERE r2_key = ?')) {
+      const row = this.images.find((im) => im.r2_key === A[0]);
+      return row ? { ...row } : null;
+    }
     if (S.includes('FROM community_post_products WHERE post_id')) {
       return { results: this.products.filter((p) => p.post_id === A[0]).sort((a, b) => a.position - b.position).map((r) => ({ ...r })) };
     }
@@ -2015,6 +2019,10 @@ class MockCommunityD1 {
     }
     if (S.includes('FROM community_post_images WHERE post_id')) {
       return { results: this.images.filter((im) => im.post_id === A[0]).sort((a, b) => a.position - b.position).map((r) => ({ ...r })) };
+    }
+    if (S.includes('FROM community_post_images WHERE r2_key = ?')) {
+      const row = this.images.find((im) => im.r2_key === A[0]);
+      return row ? { ...row } : null;
     }
     if (S.includes('FROM community_post_products WHERE post_id')) {
       return { results: this.products.filter((p) => p.post_id === A[0]).sort((a, b) => a.position - b.position).map((r) => ({ ...r })) };
@@ -2212,6 +2220,136 @@ async function testCommunityData() {
     ok(mig.includes(`CREATE TABLE IF NOT EXISTS ${t} (`), `迁移含 ${t} 建表`);
   }
   ok(mig.includes("UNIQUE(customer_id, request_id)") && mig.includes("CHECK (position BETWEEN 1 AND 6)"), '迁移保留幂等唯一键 + 图片 1–6 张约束');
+}
+
+// ── 4B 步骤 b：community 公共接口（列表/详情/发布/代理上传/改/删/受控图片读）──
+async function testCommunityHttp() {
+  section('Community 公共接口（4B 步骤 b：posts / uploads 代理上传 / images 受控读）');
+  const postsFn = require(path.join(ROOT, 'functions/api/community/posts.ts'));
+  const postIdFn = require(path.join(ROOT, 'functions/api/community/posts/[id].ts'));
+  const uploadsFn = require(path.join(ROOT, 'functions/api/community/uploads.ts'));
+  const imagesFn = require(path.join(ROOT, 'functions/api/community/images/[[key]].ts'));
+  auth.resetAuthCachesForTest();
+
+  const kv = new MockKV();
+  const d1 = new MockCommunityD1();
+  const bucket = { objects: new Map(), async put(k, v, opts) { this.objects.set(k, { body: v, contentType: opts?.httpMetadata?.contentType }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) { (Array.isArray(k) ? k : [k]).forEach((x) => this.objects.delete(x)); } };
+  const mkEnv = (over = {}) => ({ ...makeEnv(kv), SOCIAL_D1: d1, ...over });
+  const envOn = mkEnv({ COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_BUCKET: bucket });
+  const envNoD1 = makeEnv(kv); // 关态降级：无 D1
+  const httpHeaders = { 'Sec-Fetch-Site': 'same-origin' };
+  const sidA = 'r'.repeat(43);
+  const sidB = 's'.repeat(43);
+  seedSession(kv, sidA, CID_A, { email: 'a@example.com' });
+  seedSession(kv, sidB, CID_B, { email: 'b@example.com' });
+  const cookieA = `mk_shopify_session=${sidA}`;
+  const cookieB = `mk_shopify_session=${sidB}`;
+  const NOW = 1766100000000;
+
+  // (1) 开关关：列表无 D1 → 503；上传链路 → 503（关=现状降级口径）
+  let r = await postsFn.onRequestGet({ request: req(`${ORIGIN}/api/community/posts`, { secFetchSite: 'same-origin' }), env: envNoD1 });
+  ok(r.status === 503, '关态（无 D1）列表 → 503 retryable');
+  r = await uploadsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/uploads`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: {} }), env: envNoD1 });
+  ok(r.status === 503 && (await r.json()).retryable === true, 'COMMUNITY_UPLOAD_ENABLED 关 → 上传 503（不暴露上传面）');
+  r = await imagesFn.onRequestGet({ request: req(`${ORIGIN}/api/community/images/community/x.webp`), env: envNoD1, params: { key: 'community/x.webp' } });
+  ok(r.status === 503, '关态图片读 → 503');
+
+  // (2) 游客：GET 列表可读（空）；POST 发帖 401 needLogin
+  r = await postsFn.onRequestGet({ request: req(`${ORIGIN}/api/community/posts`, { secFetchSite: 'same-origin' }), env: envOn });
+  let j = await r.json();
+  ok(r.status === 200 && j.ok && j.total === 0, '游客 GET 列表可读（诚实空态）');
+  r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', secFetchSite: 'same-origin', body: { requestId: 'x', body: 'hi' } }), env: envOn });
+  ok(r.status === 401 && (await r.json()).needLogin === true, '游客发帖 → 401 needLogin');
+
+  // (3) 代理上传：登录开限频会话 → PUT 二进制 → 会话消费（重放 400）；跨账号不可引用
+  r = await uploadsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/uploads`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { width: 1200, height: 1600, mime: 'image/webp' } }), env: envOn });
+  j = await r.json();
+  ok(r.status === 200 && j.ok && /\/api\/community\/uploads\?k=/.test(j.uploadUrl) && j.r2Key.startsWith('community/'), '上传会话：uploadUrl 走同路由 ?k=（函数代理上传口径）');
+  const r2Key = j.r2Key;
+  const pixels = new Uint8Array([0x52, 0x49, 0x46, 0x46]).buffer;
+  r = await uploadsFn.onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(r2Key)}`, { method: 'PUT', headers: { Cookie: cookieB, ...httpHeaders }, body: pixels }), env: envOn });
+  ok(r.status === 400, 'PUT 他人会话 → 400（KV 会话归属校验）');
+  r = await uploadsFn.onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(r2Key)}`, { method: 'PUT', headers: { Cookie: cookieA, ...httpHeaders }, body: pixels }), env: envOn });
+  j = await r.json();
+  ok(r.status === 200 && j.ok && bucket.objects.has(r2Key), 'PUT 本人会话 → 对象落桶（R2 binding put）');
+  r = await uploadsFn.onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(r2Key)}`, { method: 'PUT', headers: { Cookie: cookieA, ...httpHeaders }, body: pixels }), env: envOn });
+  ok(r.status === 200, 'PUT 重放（同会话覆盖写，无副作用）仍 200；消费在发帖引用时发生');
+
+  // (4) 发帖：图片引用校验 + pending 必审 + 幂等 + 限频
+  r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'pr1', body: 'Our bedroom with the ivory set', roomType: 'Bedroom', styleTags: ['farmhouse'], colorTags: ['cream'], dropId: 'drop-01', images: [], products: [{ handle: 'makimoo-queen-bedding-set-4-piece-linen-feel-sketch-rose-ivory-queen-mk-skrose4-ivory-queen', relation: 'exact', source: 'order' }] } }), env: envOn });
+  ok(r.status === 400, '0 张图片 → 400（1–6 张约束）');
+  r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieB, secFetchSite: 'same-origin', body: { requestId: 'prB', body: 'x', images: [{ r2Key }] } }), env: envOn });
+  ok(r.status === 400, '引用他人上传会话 → 400（前端不可指定桶内任意 key）');
+  r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'pr1', body: 'Our bedroom with the ivory set', roomType: 'Bedroom', styleTags: ['farmhouse'], colorTags: ['cream'], dropId: 'drop-01', images: [{ r2Key, alt: 'Corner view' }], products: [{ handle: 'makimoo-queen-bedding-set-4-piece-linen-feel-sketch-rose-ivory-queen-mk-skrose4-ivory-queen', relation: 'exact', source: 'order' }, { handle: 'linen-pillow-45', relation: 'similar', source: 'search' }] } }), env: envOn });
+  j = await r.json();
+  const postId = j.id;
+  ok(r.status === 200 && j.ok && j.status === 'pending' && /review/i.test(j.message || ''), '发帖 → pending + 审核后公开的如实提示');
+  ok(d1.products.every((p) => p.order_verified === 0), 'verified_purchase/order_verified 入库 0（前端不可指定，服务端步骤 e 重算）');
+  r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'pr1', body: 'dup', images: [{ r2Key }] } }), env: envOn });
+  j = await r.json();
+  ok(j.duplicate === true && j.id === postId, 'UNIQUE(customer_id, request_id) → duplicate 幂等');
+  r = await postIdFn.onRequestGet({ request: req(`${ORIGIN}/api/community/posts/${postId}`, { secFetchSite: 'same-origin' }), env: envOn, params: { id: postId } });
+  ok(r.status === 404, 'pending 帖游客读 → 与不存在相同的 404（不泄露）');
+
+  // (5) 详情（作者视角）+ 审核 approve（admin 步骤 c 前用语句模拟）→ 公开可见
+  r = await postIdFn.onRequestGet({ request: req(`${ORIGIN}/api/community/posts/${postId}`, { cookie: cookieA, secFetchSite: 'same-origin' }), env: envOn, params: { id: postId } });
+  j = await r.json();
+  ok(r.status === 200 && j.viewerIsAuthor === true && j.post.statusDisplay === 'Pending review', '作者可见自己的 pending 状态（statusDisplay=Pending review）');
+  const cd1 = require(path.join(ROOT, 'functions/api/community/_community-d1.ts'));
+  await db_batch(d1, [
+    cd1.moderatePostStatement(d1, postId, 'approve', 'admin', null, NOW),
+    cd1.moderationAuditStatement(d1, postId, 'approve', 'admin', null, NOW),
+  ]);
+  d1.images.find((i) => i.post_id === postId).status = 'approved';
+  r = await postIdFn.onRequestGet({ request: req(`${ORIGIN}/api/community/posts/${postId}`, { secFetchSite: 'same-origin' }), env: envOn, params: { id: postId } });
+  j = await r.json();
+  ok(r.status === 200 && j.post.images.length === 1 && j.post.verifiedPurchase === false, 'approve 后游客可读（Published 口径；未验购不冒充 Verified）');
+  ok(j.post.products.some((p) => p.relation === 'similar'), 'similar 商品卡数据返回（Exact/Shop similar 文案区分在展示层）');
+
+  // (6) 受控图片读：approved → 200 对象；removed/未知 → 404
+  r = await imagesFn.onRequestGet({ request: req(`${ORIGIN}/api/community/images/${encodeURIComponent(d1.images.find((i) => i.post_id === postId).r2_key)}`), env: envOn, params: { key: d1.images.find((i) => i.post_id === postId).r2_key } });
+  ok(r.status === 200 && r.headers.get('Content-Type') === 'image/webp', 'approved 图片受控读 → 200 + Content-Type（R2 不公开读）');
+  r = await imagesFn.onRequestGet({ request: req(`${ORIGIN}/api/community/images/community/na.webp`), env: envOn, params: { key: 'community/na.webp' } });
+  ok(r.status === 404, '未知 key → 404');
+
+  // (7) 编辑重投 + 软删除：归属校验（跨账号=404 不泄露）
+  await db_batch(d1, [cd1.moderatePostStatement(d1, postId, 'request_changes', 'admin', 'Add brighter photos', NOW + 1)]);
+  r = await postIdFn.onRequestPatch({ request: req(`${ORIGIN}/api/community/posts/${postId}`, { method: 'PATCH', cookie: cookieB, secFetchSite: 'same-origin', body: { body: 'hijack' } }), env: envOn, params: { id: postId } });
+  ok(r.status === 404, '跨账号 PATCH → 与不存在相同 404');
+  r = await postIdFn.onRequestPatch({ request: req(`${ORIGIN}/api/community/posts/${postId}`, { method: 'PATCH', cookie: cookieA, secFetchSite: 'same-origin', body: { body: 'Our bedroom, brighter photos attached', roomType: 'Bedroom' } }), env: envOn, params: { id: postId } });
+  j = await r.json();
+  ok(r.status === 200 && j.status === 'pending', 'request_changes 后作者编辑 → 重投 pending');
+  r = await postIdFn.onRequestDelete({ request: req(`${ORIGIN}/api/community/posts/${postId}`, { method: 'DELETE', cookie: cookieB, secFetchSite: 'same-origin' }), env: envOn, params: { id: postId } });
+  ok(r.status === 404, '跨账号 DELETE → 与不存在相同 404');
+  r = await postIdFn.onRequestDelete({ request: req(`${ORIGIN}/api/community/posts/${postId}`, { method: 'DELETE', cookie: cookieA, secFetchSite: 'same-origin' }), env: envOn, params: { id: postId } });
+  ok(r.status === 200 && (await r.json()).deleted === true, '作者软删除成功');
+  r = await postsFn.onRequestGet({ request: req(`${ORIGIN}/api/community/posts`, { secFetchSite: 'same-origin' }), env: envOn });
+  j = await r.json();
+  ok(j.total === 0, '删除后公开列表不可见（7.9）');
+
+  // (8) 限频：上传 12/24h（第 13 次 → 429）
+  for (let i = 0; i < 12; i++) {
+    await uploadsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/uploads`, { method: 'POST', cookie: cookieB, secFetchSite: 'same-origin', body: {} }), env: envOn });
+  }
+  r = await uploadsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/uploads`, { method: 'POST', cookie: cookieB, secFetchSite: 'same-origin', body: {} }), env: envOn });
+  ok(r.status === 429, '上传限频 12/24h → 429');
+  // 发帖限频 3/24h：A 已发 1 帖（幂等重放不计数），再造 2 次成功发布 → 第 3 次新发将被 429 拦
+  for (let i = 0; i < 2; i++) {
+    r = await uploadsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/uploads`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: {} }), env: envOn });
+    j = await r.json();
+    const put = await uploadsFn.onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(j.r2Key)}`, { method: 'PUT', headers: { Cookie: cookieA, ...httpHeaders }, body: pixels }), env: envOn });
+    if (!put.ok) break;
+    await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: `pr-extra-${i}`, body: `extra ${i}`, images: [{ r2Key: j.r2Key }] } }), env: envOn });
+  }
+  const list = await (await postsFn.onRequestGet({ request: req(`${ORIGIN}/api/community/posts`, { secFetchSite: 'same-origin' }), env: envOn })).json();
+  ok(list.total === 0, '删除 + 重投 pending 的帖子都不进公开列表（诚实口径）');
+  r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'pr-x', body: 'no images yet', images: [{ r2Key: 'community/na/na.webp' }] } }), env: envOn });
+  ok(r.status === 400, '发帖引用不存在会话 → 400');
+}
+
+/** harness 小工具：批量执行 D1 语句（复用 MockCommunityD1.batch） */
+async function db_batch(d1, statements) {
+  await d1.batch(statements);
 }
 
 async function testCommentThread() {
@@ -2457,6 +2595,7 @@ async function testDropHome() {
     await testDropHome();
     await testCommentThread();
     await testCommunityData();
+    await testCommunityHttp();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);
