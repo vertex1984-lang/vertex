@@ -10,12 +10,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import CommunityBrowser from '@/components/v2/CommunityBrowser';
+import CommunityNewForm from '@/components/v2/CommunityNewForm';
 import { COMMUNITY_ENABLED } from '@/data/community-flag';
 
 export function generateStaticParams(): Array<{ slug: string[] }> {
   // output:export 要求动态路由必须声明 generateStaticParams（存在性）；
-  // 开关关闭时页面组件 notFound() → 路由不产出 HTML（关=现状）。
-  return [{ slug: [] }];
+  // 开关关闭时页面组件 notFound() + prune-disabled-routes.js 清壳 → 路由不产出 HTML（关=现状）。
+  // slug=[] = 列表/详情（?p=<id>）；slug=['new'] = Share Your Space 发布页（4B f2）。
+  return COMMUNITY_ENABLED ? [{ slug: [] }, { slug: ['new'] }] : [{ slug: [] }];
 }
 
 // 静态导出：未列出的 slug 一律 404（防运行时注入路由）
@@ -30,7 +32,9 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function CommunityPage() {
+export default function CommunityPage({ params }: { params: { slug?: string[] } }) {
   if (!COMMUNITY_ENABLED) notFound();
+  const path = params.slug?.[0];
+  if (path === 'new') return <CommunityNewForm />;
   return <CommunityBrowser />;
 }

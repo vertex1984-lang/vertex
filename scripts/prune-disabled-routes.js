@@ -10,7 +10,10 @@ const path = require('path');
 
 const COMMUNITY_ENABLED = process.env.NEXT_PUBLIC_COMMUNITY_ENABLED === '1';
 const root = path.join(__dirname, '..', 'out');
-const targets = COMMUNITY_ENABLED ? [] : [path.join(root, 'community')];
+// 注意：此处目标与开关一一对应；新增门控页面时在此登记（lead 2026-12-26 提示）
+const targets = COMMUNITY_ENABLED
+  ? []
+  : [path.join(root, 'community'), path.join(root, 'account', 'community')];
 
 for (const target of targets) {
   if (fs.existsSync(target)) {

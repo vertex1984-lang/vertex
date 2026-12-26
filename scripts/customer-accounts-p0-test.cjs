@@ -2050,6 +2050,13 @@ class MockCommunityD1 {
       const row = this.posts.find((p) => p.customer_id === A[0] && p.request_id === A[1]);
       return row ? { ...row } : null;
     }
+    if (S.includes("community_posts WHERE customer_id = ? AND status != 'deleted'")) {
+      // 4B f2：我的内容（本人全状态，pending 优先；不跨账号）
+      const rows = this.posts
+        .filter((p) => p.customer_id === A[0] && p.status !== 'deleted')
+        .sort((a, b) => ((a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)) || (b.created_at - a.created_at));
+      return { results: rows.map((r) => ({ ...r })) };
+    }
     if (S.includes('SELECT * FROM community_posts WHERE id = ?')) {
       const row = this.posts.find((p) => p.id === A[0]);
       return row ? { ...row } : null;
@@ -2123,6 +2130,13 @@ class MockCommunityD1 {
     if (S.includes('community_posts WHERE customer_id = ? AND request_id = ?')) {
       const row = this.posts.find((p) => p.customer_id === A[0] && p.request_id === A[1]);
       return row ? { ...row } : null;
+    }
+    if (S.includes("community_posts WHERE customer_id = ? AND status != 'deleted'")) {
+      // 4B f2：我的内容（本人全状态，pending 优先；不跨账号）
+      const rows = this.posts
+        .filter((p) => p.customer_id === A[0] && p.status !== 'deleted')
+        .sort((a, b) => ((a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)) || (b.created_at - a.created_at));
+      return { results: rows.map((r) => ({ ...r })) };
     }
     if (S.includes("status IN ('draft', 'rejected', 'unpublished')")) {
       const row = this.posts.find((p) => p.id === A[A.length - 2] && p.customer_id === A[A.length - 1]);
@@ -2521,6 +2535,73 @@ async function testCommunityAdmin() {
   ok(r.status === 404, '审核不存在帖 → 404');
 }
 
+// ── 4B 步骤 f2：我的内容（mine 列表/编辑重投/删除）+ 发布页/账户页守卫 ──
+async function testCommunityMyContent() {
+  section('我的内容（4B f2：/api/community/mine + 页面守卫 + 压缩口径源码守卫）');
+  const mineFn = require(path.join(ROOT, 'functions/api/community/mine.ts'));
+  const postIdFn = require(path.join(ROOT, 'functions/api/community/posts/[id].ts'));
+  const cd1 = require(path.join(ROOT, 'functions/api/community/_community-d1.ts'));
+  auth.resetAuthCachesForTest();
+  const kv = new MockKV();
+  const d1 = new MockCommunityD1();
+  const env = { ...makeEnv(kv), SOCIAL_D1: d1 };
+  const sidA = 'z'.repeat(43);
+  const sidB = '0'.repeat(43);
+  seedSession(kv, sidA, CID_A, { email: 'a@example.com' });
+  seedSession(kv, sidB, CID_B, { email: 'b@example.com' });
+  const cookieA = `mk_shopify_session=${sidA}`;
+  const cookieB = `mk_shopify_session=${sidB}`;
+  const NOW = 1766500000000;
+
+  // 游客 → 401 needLogin
+  let r = await mineFn.onRequestGet({ request: req(`${ORIGIN}/api/community/mine`, { secFetchSite: 'same-origin' }), env });
+  ok(r.status === 401 && (await r.json()).needLogin === true, '游客拉我的内容 → 401 needLogin');
+
+  // A：两帖（approved + rejected），B 一帖（approved）
+  await cd1.insertPendingPost(d1, { id: 'my_p1', customerId: CID_A, body: 'A first space', roomType: 'Bedroom', styleTags: [], colorTags: [], dropId: null, requestId: 'mm1', images: [], products: [], now: NOW });
+  await cd1.insertPendingPost(d1, { id: 'my_p2', customerId: CID_A, body: 'A second space', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'mm2', images: [], products: [], now: NOW + 1 });
+  await cd1.insertPendingPost(d1, { id: 'my_b1', customerId: CID_B, body: 'B space', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'mm3', images: [], products: [], now: NOW + 2 });
+  await d1.batch([
+    cd1.moderatePostStatement(d1, 'my_p1', 'approve', 'admin', null, NOW + 3),
+    cd1.moderatePostStatement(d1, 'my_p2', 'reject', 'admin', 'Add brighter photos', NOW + 3),
+  ]);
+
+  // (1) A 的列表：两帖、pending 优先、状态显示 + 驳回原因；不含 B 的帖
+  r = await mineFn.onRequestGet({ request: req(`${ORIGIN}/api/community/mine`, { cookie: cookieA, secFetchSite: 'same-origin' }), env });
+  let j = await r.json();
+  ok(r.status === 200 && j.items.length === 2 && j.items[0].id === 'my_p2', 'mine 列表：本人帖、pending 优先');
+  ok(j.items.some((i) => i.status === 'approved' && i.statusDisplay === 'Published') && j.items.some((i) => i.status === 'rejected' && i.rejectionNote === 'Add brighter photos'), '状态显示 Published + 驳回原因透出');
+  ok(!JSON.stringify(j.items).includes('my_b1'), '不跨账号（B 的帖不出现在 A 列表）');
+  const rejectedId = 'my_p2';
+
+  // (2) 编辑重投：B 改 A 的帖 → 404；A 自己改 → 回 pending
+  r = await postIdFn.onRequestPatch({ request: req(`${ORIGIN}/api/community/posts/${rejectedId}`, { method: 'PATCH', cookie: cookieB, secFetchSite: 'same-origin', body: { body: 'hijack' } }), env, params: { id: rejectedId } });
+  ok(r.status === 404, '跨账号编辑 → 404');
+  r = await postIdFn.onRequestPatch({ request: req(`${ORIGIN}/api/community/posts/${rejectedId}`, { method: 'PATCH', cookie: cookieA, secFetchSite: 'same-origin', body: { body: 'A second space (brighter)' } }), env, params: { id: rejectedId } });
+  j = await r.json();
+  ok(r.status === 200 && j.status === 'pending', '作者编辑 rejected 帖 → 重投 pending');
+  ok(d1.posts.find((p) => p.id === rejectedId).body === 'A second space (brighter)', '编辑内容落库');
+
+  // (3) 删除：A 软删 approved 帖 → mine 列表不再显示
+  r = await postIdFn.onRequestDelete({ request: req(`${ORIGIN}/api/community/posts/my_p1`, { method: 'DELETE', cookie: cookieA, secFetchSite: 'same-origin' }), env, params: { id: 'my_p1' } });
+  ok(r.status === 200, '作者删除成功');
+  r = await mineFn.onRequestGet({ request: req(`${ORIGIN}/api/community/mine`, { cookie: cookieA, secFetchSite: 'same-origin' }), env });
+  j = await r.json();
+  ok(j.items.length === 1 && !JSON.stringify(j.items).includes('my_p1'), 'deleted 帖不进 mine 列表');
+
+  // (4) 页面/压缩口径源码守卫
+  const page = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/account/community/[[...slug]]/page.tsx'), 'utf8');
+  ok(page.includes('COMMUNITY_ENABLED') && page.includes('notFound()'), '/account/community 由开关门控');
+  const commPage = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/community/[[...slug]]/page.tsx'), 'utf8');
+  ok(commPage.includes("slug: ['new']"), '/community/new 由 catch-all 第二参数静态生成');
+  const form = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommunityNewForm.tsx'), 'utf8');
+  ok(form.includes('createImageBitmap') && form.includes('toBlob') && form.includes('image/webp') && form.includes('2000'), '发布表单：浏览器端解码+Canvas 重编码 WebP ≤2000px（重编码剥离 EXIF/GPS）');
+  ok(form.includes('consentOriginal') && form.includes('consentDisplay') && form.includes('Submit for review'), '发布表单：原创/授权双确认必勾');
+  ok(form.includes("credentials: 'same-origin'") && form.includes('/api/community/uploads'), '上传走代理会话链路（同源凭据）');
+  const prune = fs.readFileSync(path.join(ROOT, 'scripts/prune-disabled-routes.js'), 'utf8');
+  ok(prune.includes("'account', 'community'"), 'prune 脚本覆盖 /account/community 壳（lead 提示登记制）');
+}
+
 /** testCommunityAdmin 用的延迟引用（uploads 在同文件上方已 require） */
 function uploadsFnRef() {
   return require(path.join(ROOT, 'functions/api/community/uploads.ts'));
@@ -2688,8 +2769,8 @@ async function testCommunityMineComments() {
 
   // (7) 页面守卫：/community catch-all 由开关门控生成 + 客户端拉 API 口径
   const pg = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/community/[[...slug]]/page.tsx'), 'utf8');
-  ok(pg.includes('COMMUNITY_ENABLED ? [{ slug: [] }] : []') && pg.includes('notFound()'), '/community 由 COMMUNITY_ENABLED 门控（关=不生成页面）');
-  ok(pg.includes('dynamicParams') && pg.includes('return false'), '未列出的 slug 一律 404（防运行时注入路由）');
+  ok(pg.includes('COMMUNITY_ENABLED') && pg.includes('notFound()'), '/community 由 COMMUNITY_ENABLED 门控（关=notFound+prune 清壳）');
+  ok(pg.includes('export const dynamicParams = false'), '未列出的 slug 一律 404（防运行时注入路由）');
   const br = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommunityBrowser.tsx'), 'utf8');
   ok(br.includes('/api/community/posts') && br.includes("targetType=\"community_post\""), 'CommunityBrowser 客户端拉 API + 帖内评论用 community_post 目标');
   ok(br.includes("v2url(`/community/?p=${encodeURIComponent(p.id)}`)"), '详情走同路由 ?p=<id>（静态导出口径，已回报 lead）');
@@ -3022,6 +3103,7 @@ async function testDropHome() {
     await testCommunityComments();
     await testVerifiedPurchase();
     await testCommunityMineComments();
+    await testCommunityMyContent();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);

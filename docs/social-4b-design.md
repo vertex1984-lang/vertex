@@ -81,6 +81,12 @@
 
 API 层的防滥用审计仍批量写 `public_api_audit`（entity_type='community_post'），与 4A moderate 同一模式。
 
+**与方案 7.3/7.8 路径的差异（lead 认可 2026-12-26）**：方案 4 节的详情路径 `/community/posts/[id]`
+在静态导出（output:export）下生不成运行时动态路由——帖子 id 是 D1 运行时数据，build 时未知。
+落地形态：详情走同路由查询参数 `/community/?p=<post id>`（客户端 fetch + 渲染，分享链接可用，
+canonical 落 /community/）。方案 10.2 本允许社区详情走动态读取；以后要干净地址再单独做
+（届时需改 hybrid：预生成占位壳 + 客户端水合，或迁 Cloudflare Workers 渲染）。
+
 ---
 
 ## 2. API 清单（functions/api/community/*，鉴权/归属/限频）
