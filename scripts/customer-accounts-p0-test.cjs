@@ -1971,6 +1971,46 @@ class MockCommunityD1 {
       for (const im of this.images) if (im.post_id === A[1]) { im.status = A[0]; n++; }
       return { meta: { changes: n } };
     }
+    // 4B 步骤 d：comments 表支持（与 MockCommentsD1 同语义，供 comment-thread 复用同一 D1）
+    if (S.includes('INSERT INTO comments')) {
+      this.comments.push({
+        id: A[0], target_type: A[1], target_id: A[2], customer_id: A[3], parent_id: A[4],
+        body: A[5], status: 'pending', request_id: A[6], created_at: A[7], updated_at: A[8],
+      });
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes("status = 'approved' ORDER BY created_at DESC")) {
+      const [tt, ti, limit, offset] = A;
+      const rows = this.comments
+        .filter((c) => c.target_type === tt && c.target_id === ti && c.status === 'approved')
+        .sort((a, b) => b.created_at - a.created_at)
+        .slice(offset, offset + limit);
+      return { results: rows.map((r) => ({ ...r })) };
+    }
+    if (S.includes('SELECT COUNT(*) AS n FROM comments')) {
+      const [tt, ti] = A;
+      return { n: this.comments.filter((c) => c.target_type === tt && c.target_id === ti && c.status === 'approved').length };
+    }
+    if (S.includes('FROM comments WHERE id = ?')) {
+      const row = this.comments.find((c) => c.id === A[0]);
+      return row ? { ...row } : null;
+    }
+    if (S.includes("comments WHERE customer_id = ? AND request_id = ?")) {
+      const row = this.comments.find((c) => c.customer_id === A[0] && c.request_id === A[1]);
+      return row ? { ...row } : null;
+    }
+    if (S.includes("SET status = 'deleted', updated_at = ? WHERE id = ? AND customer_id = ?") && S.includes('comments')) {
+      const row = this.comments.find((c) => c.id === A[1] && c.customer_id === A[2]);
+      if (!row) return { meta: { changes: 0 } };
+      row.status = 'deleted'; row.updated_at = A[0];
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('SET status = ?, moderated_at = ?')) {
+      const row = this.comments.find((c) => c.id === A[4]);
+      if (!row) return { meta: { changes: 0 } };
+      row.status = A[0]; row.moderated_at = A[1]; row.moderated_by = A[2]; row.updated_at = A[3];
+      return { meta: { changes: 1 } };
+    }
     if (S.includes('community_posts WHERE customer_id = ? AND request_id = ?')) {
       const row = this.posts.find((p) => p.customer_id === A[0] && p.request_id === A[1]);
       return row ? { ...row } : null;
@@ -2061,7 +2101,7 @@ class MockCommunityD1 {
       if (S.includes('color_tags = ?')) { row.color_tags = A[ai++]; }
       return { meta: { changes: 1 } };
     }
-    if (S.includes("SET status = 'deleted', updated_at = ? WHERE id = ? AND customer_id = ?")) {
+    if (S.includes("SET status = 'deleted', updated_at = ? WHERE id = ? AND customer_id = ?") && S.includes('community_posts')) {
       const row = this.posts.find((p) => p.id === A[1] && p.customer_id === A[2]);
       if (!row) return { meta: { changes: 0 } };
       row.status = 'deleted'; row.updated_at = A[0];
@@ -2451,6 +2491,103 @@ function uploadsFnRef() {
   return require(path.join(ROOT, 'functions/api/community/uploads.ts'));
 }
 
+// ── 4B 步骤 d：评论放开 community_post + 帖子状态联查 + comment_count 联动 ──
+async function testCommunityComments() {
+  section('Community 评论联动（4B 步骤 d：targetType=community_post / 帖状态联查 / 计数同步）');
+  const thread = require(path.join(ROOT, 'functions/api/social/comment-thread.ts'));
+  const adminMod = require(path.join(ROOT, 'functions/api/admin/comments/moderate.ts'));
+  const adminModPost = require(path.join(ROOT, 'functions/api/admin/community/moderate.ts'));
+  auth.resetAuthCachesForTest();
+
+  const kv = new MockKV();
+  const d1 = new MockCommunityD1();
+  const envOn = { ...makeEnv(kv), SOCIAL_D1: d1 };
+  const adminEnv = { ...envOn, ADMIN_API_SECRET: 'secret-k' };
+  const sidA = 'u'.repeat(43);
+  const sidB = 'v'.repeat(43);
+  seedSession(kv, sidA, CID_A, { email: 'a@example.com' });
+  seedSession(kv, sidB, CID_B, { email: 'b@example.com' });
+  const cookieA = `mk_shopify_session=${sidA}`;
+  const cookieB = `mk_shopify_session=${sidB}`;
+  const NOW = 1766300000000;
+
+  // 建一帖并 approve（复用数据层语句）
+  const cd1 = require(path.join(ROOT, 'functions/api/community/_community-d1.ts'));
+  await cd1.insertPendingPost(d1, { id: 'post_c1', customerId: CID_A, body: 'Commented space', roomType: 'Bedroom', styleTags: [], colorTags: [], dropId: 'drop-01', requestId: 'cr1', images: [], products: [], now: NOW });
+  await d1.batch([cd1.moderatePostStatement(d1, 'post_c1', 'approve', 'admin', null, NOW)]);
+  const TARGET = 'post_c1';
+
+  // (1) 校验：非法帖子 id → 400；预留类型仍 400
+  let r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=community_post&target_id=not-a-post`, { secFetchSite: 'same-origin' }), env: envOn });
+  ok(r.status === 400, 'community_post targetId 非 post_ 形 → 400');
+  r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=drop_theme&target_id=dt1`, { secFetchSite: 'same-origin' }), env: envOn });
+  ok(r.status === 400, '预留类型 drop_theme 仍 → 400');
+
+  // (2) pending 帖不可评论 / 列表诚实空（联查帖子状态）
+  await cd1.insertPendingPost(d1, { id: 'post_c2', customerId: CID_B, body: 'pending space', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'cr2', images: [], products: [], now: NOW + 1 });
+  r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=community_post&target_id=post_c2`, { secFetchSite: 'same-origin' }), env: envOn });
+  let j = await r.json();
+  ok(r.status === 200 && j.total === 0 && j.comments.length === 0, 'pending 帖评论列表 → 诚实空（联查帖状态）');
+  r = await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: 'post_c2', body: 'early', requestId: 'cr-early' } }), env: envOn });
+  ok(r.status === 400, 'pending 帖发评论 → 400（只有 Published 帖可评论）');
+  r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=community_post&target_id=post_missing`, { secFetchSite: 'same-origin' }), env: envOn });
+  j = await r.json();
+  ok(r.status === 200 && j.total === 0, '不存在的帖 → 诚实空列表');
+
+  // (3) approved 帖：游客可读空列表；游客发评 401；登录发评 → pending（公开不可见）
+  r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=community_post&target_id=${TARGET}`, { secFetchSite: 'same-origin' }), env: envOn });
+  j = await r.json();
+  ok(r.status === 200 && j.total === 0, 'approved 帖游客可读评论列表（空）');
+  r = await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: TARGET, body: 'hi', requestId: 'cr-g' } }), env: envOn });
+  ok(r.status === 401 && (await r.json()).needLogin === true, '游客发评论 → 401 needLogin');
+  r = await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieB, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: TARGET, body: 'Love this space!', requestId: 'cr-1' } }), env: envOn });
+  j = await r.json();
+  const commentId = j.id;
+  ok(r.status === 200 && j.status === 'pending', '登录发评论 → pending');
+  ok(d1.posts.find((p) => p.id === TARGET).comment_count === 0, 'pending 评论不进 comment_count');
+  r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=community_post&target_id=${TARGET}`, { secFetchSite: 'same-origin' }), env: envOn });
+  j = await r.json();
+  ok(j.total === 0, 'pending 评论公开不可见');
+
+  // (4) 幂等：同买家同 requestId
+  r = await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieB, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: TARGET, body: 'Love this space!', requestId: 'cr-1' } }), env: envOn });
+  j = await r.json();
+  ok(j.duplicate === true && j.id === commentId, '评论幂等（duplicate + 同 id）');
+
+  // (5) 管理端审核评论（4A 端点）→ 评论公开 + 帖 comment_count 同步重算（recount 同批）
+  r = await adminMod.onRequestPost({ request: new Request(`${ORIGIN}/api/admin/comments/moderate`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-api-secret': 'secret-k' }, body: JSON.stringify({ id: commentId, action: 'approve', moderator: 'ops-1' }) }), env: adminEnv });
+  ok(r.status === 200 && (await r.json()).audited === true, '管理端 approve 评论（4A 端点复用）');
+  r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=community_post&target_id=${TARGET}`, { secFetchSite: 'same-origin' }), env: envOn });
+  j = await r.json();
+  ok(j.total === 1 && j.comments[0].body === 'Love this space!' && j.comments[0].targetType === 'community_post', 'approve 后评论公开可见');
+  ok(d1.posts.find((p) => p.id === TARGET).comment_count === 1, 'comment_count 冗余字段同步重算（admin moderate 同批 recount）');
+
+  // (6) 单层回复：B 楼中楼 400；作者删除已公开评论 → 公开不可见 + 计数同步
+  r = await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: TARGET, body: 'reply to reply', parentId: commentId, requestId: 'cr-2' } }), env: envOn });
+  j = await r.json();
+  const replyId = j.id;
+  ok(r.status === 200 && j.status === 'pending', '单层回复可发（pending）');
+  await adminMod.onRequestPost({ request: new Request(`${ORIGIN}/api/admin/comments/moderate`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-api-secret': 'secret-k' }, body: JSON.stringify({ id: replyId, action: 'approve', moderator: 'ops-1' }) }), env: adminEnv });
+  r = await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieB, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: TARGET, body: 'nested', parentId: replyId, requestId: 'cr-3' } }), env: envOn });
+  ok(r.status === 400, '楼中楼 → 400');
+  r = await thread.onRequestDelete({ request: req(`${ORIGIN}/api/social/comment-thread?id=${commentId}`, { method: 'DELETE', cookie: cookieB, secFetchSite: 'same-origin' }), env: envOn });
+  ok(r.status === 200 && (await r.json()).deleted === true, '作者软删除自己的评论');
+  ok(d1.posts.find((p) => p.id === TARGET).comment_count === 1, '删除后 comment_count 同步（仅剩 approved 回复）');
+
+  // (7) 帖下架 → 评论列表即刻诚实空（联查帖状态）
+  await adminModPost.onRequestPost({ request: new Request(`${ORIGIN}/api/admin/community/moderate`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-api-secret': 'secret-k' }, body: JSON.stringify({ id: TARGET, action: 'unpublish', moderator: 'ops-1' }) }), env: adminEnv });
+  r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=community_post&target_id=${TARGET}`, { secFetchSite: 'same-origin' }), env: envOn });
+  j = await r.json();
+  ok(r.status === 200 && j.total === 0, '帖 unpublish 后评论列表即刻空（7.9 联动）');
+  r = await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: TARGET, body: 'late', requestId: 'cr-4' } }), env: envOn });
+  ok(r.status === 400, '下架帖发评论 → 400');
+
+  // (8) scene 评论回归：旧 targetType 行为不变（关态一致性）
+  await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { targetType: 'scene', targetId: 'scene-comment-regression', body: 'scene comment', requestId: 'sc-1' } }), env: envOn });
+  const sceneCount = d1.comments.filter((c) => c.target_type === 'scene').length;
+  ok(sceneCount >= 1, 'scene 评论链路回归通过（4A 行为不变）');
+}
+
 /** harness 小工具：批量执行 D1 语句（复用 MockCommunityD1.batch） */
 async function db_batch(d1, statements) {
   await d1.batch(statements);
@@ -2701,6 +2838,7 @@ async function testDropHome() {
     await testCommunityData();
     await testCommunityHttp();
     await testCommunityAdmin();
+    await testCommunityComments();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);

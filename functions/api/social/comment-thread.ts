@@ -22,6 +22,8 @@ import {
   listApprovedComments,
   softDeleteOwnComment,
 } from './_comments-d1';
+// 4B 步骤 d：评论目标放开 community_post——帖子状态联查与评论计数冗余字段在 community D1 层
+import { getPostById, recountCommentsStatement } from '../community/_community-d1';
 
 const PAGE_LIMIT = 10;
 const BODY_MAX = 500;
@@ -31,18 +33,29 @@ const POST_WINDOW_MS = 5 * 60 * 1000;
 const POST_WINDOW_MAX = 5;
 
 /**
- * 目标校验（4A 验收 A2 收紧）：target_type=scene 时 slug 必须真实存在；
- * community_post/drop_theme/product_question 为预留类型——尚无落点，一律 400，
- * 绝不落库（此前 5000 字符 target_id / 不存在 slug / 预留类型均 200 已修）。
- * slug 存在性校验在挂载层（/scenes/[slug] 只为真实场景生成页面 + 构建期热区校验兜底），
- * 数据层不 import 产品库（functions 不引 src 大表）。
+ * 目标校验（4A 验收 A2 收紧；4B 步骤 d 放开 community_post）：
+ * - scene：slug 必须真实存在（页面只挂载真实场景 + 构建期热区校验兜底，数据层不引产品库）；
+ * - community_post：targetId 必须是 post_{rand} 形帖子 id，且帖子必须存在——
+ *   GET 联查帖子状态（非 approved 帖返回诚实空列表，帖下架/删除后评论即刻不可见）；
+ *   POST 要求帖子 approved 才可评论；
+ * - drop_theme/product_question 为预留类型——尚无落点，一律 400，绝不落库。
  */
 function validateTarget(targetType: string, targetId: string): { ok: true } | { ok: false; error: string } {
   if (!isCommentTargetType(targetType)) return { ok: false, error: 'Invalid comment target' };
   if (!targetId || targetId.length > TARGET_ID_MAX) return { ok: false, error: 'Invalid comment target' };
+  if (targetType === 'community_post') {
+    if (!/^post_[a-z0-9-]{1,80}$/.test(targetId)) return { ok: false, error: 'Invalid comment target' };
+    return { ok: true };
+  }
   if (targetType !== 'scene') return { ok: false, error: 'Comments for this target are not available yet' };
   if (!/^[a-z0-9-]{1,120}$/.test(targetId)) return { ok: false, error: 'Invalid comment target' };
   return { ok: true };
+}
+
+/** community_post 帖子状态联查（4B 步骤 d）：非 approved 帖 → null（调用方降级） */
+async function communityPostReadable(db: D1Database, postId: string): Promise<boolean> {
+  const post = await getPostById(db, postId);
+  return Boolean(post && post.status === 'approved');
 }
 
 /** D1 抛错的统一 503（验收 A2：原直接兜底 500 HTML——已修） */
@@ -82,6 +95,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const targetCheck = validateTarget(targetType, targetId);
   if (!targetCheck.ok) return json({ ok: false, error: targetCheck.error }, 400);
   try {
+    // community_post：帖非 approved（pending/rejected/unpublished/deleted）→ 诚实空列表
+    if (targetType === 'community_post' && !(await communityPostReadable(env.SOCIAL_D1, targetId))) {
+      return json({ ok: true, targetType, targetId, page, limit: PAGE_LIMIT, comments: [], total: 0, hasMore: false });
+    }
     const result = await listApprovedComments(env.SOCIAL_D1, targetType, targetId, page, PAGE_LIMIT);
     return json({ ok: true, targetType, targetId, page, limit: PAGE_LIMIT, ...result });
   } catch {
@@ -119,6 +136,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (clean.length === 0) return json({ ok: false, error: 'Comment must be plain text' }, 400);
 
   try {
+    // community_post：只有 approved（Published）帖可评论（4B 步骤 d）
+    if (targetType === 'community_post' && !(await communityPostReadable(env.SOCIAL_D1, targetId))) {
+      return json({ ok: false, error: 'Comments for this post are not available' }, 400);
+    }
     // 幂等：同买家同 requestId 直接返回既有记录（UNIQUE(customer_id, request_id)）
     const existing = await findOwnByRequestId(env.SOCIAL_D1, actor.customerId, requestId);
     if (existing) {
@@ -149,7 +170,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const id = `comment_${crypto.randomUUID()}`;
     await insertPendingComment(env.SOCIAL_D1, {
       id,
-      targetType,
+      // validateTarget 已通过 isCommentTargetType 收窄（运行时守卫）；此处类型断言仅为 TS 层
+      targetType: targetType as Parameters<typeof insertPendingComment>[1]['targetType'],
       targetId,
       customerId: actor.customerId,
       parentId,
@@ -158,6 +180,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       now,
     });
     // pending 审核后公开——响应如实告知，绝不冒充已公开
+    // community_post：冗余计数不因 pending 变化，跳过重算（approve/删除路径在管理端同步）
     return json({ ok: true, status: 'pending', id, message: 'Your comment was submitted and will appear after review.' });
   } catch {
     return d1Error();
@@ -180,6 +203,10 @@ export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
       return json({ ok: false, error: 'Comment not found' }, 404);
     }
     await softDeleteOwnComment(env.SOCIAL_D1, id, actor.customerId, Date.now());
+    // community_post：作者删已公开评论 → 同步冗余计数（approved 未删数）
+    if (row.target_type === 'community_post') {
+      try { await recountCommentsStatement(env.SOCIAL_D1, row.target_id).run(); } catch { /* 计数冗余失败不阻塞删除 */ }
+    }
     return json({ ok: true, deleted: true });
   } catch {
     return d1Error();

@@ -7,7 +7,9 @@
  */
 import { corsJson, corsPreflight } from '../../_cors';
 import { publicAuditStatement, publicError, readJsonBody, adminAuthorized, type BuyerApiEnv } from '../../_buyer';
-import { moderateCommentStatement } from '../../social/_comments-d1';
+import { getCommentById, moderateCommentStatement } from '../../social/_comments-d1';
+// 4B 步骤 d：评论目标是 community_post 时，approve/删除后同步帖子冗余计数
+import { recountCommentsStatement } from '../../community/_community-d1';
 
 interface Env extends BuyerApiEnv {}
 
@@ -35,8 +37,17 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     }
     const now = Date.now();
     const status = ACTIONS[action];
+    // 4B：community_post 目标 → 审核后同步帖子 comment_count（approved 未删数）
+    let recount: D1PreparedStatement | null = null;
+    try {
+      const row = await getCommentById(env.SOCIAL_D1, id);
+      if (row && row.target_type === 'community_post') {
+        recount = recountCommentsStatement(env.SOCIAL_D1, row.target_id);
+      }
+    } catch { /* 计数同步失败不阻塞审核 */ }
     const statements = [
       moderateCommentStatement(env.SOCIAL_D1, id, status, moderator, now),
+      ...(recount ? [recount] : []),
       // 审计与操作同批：public_api_audit 记录操作人、动作、对象与结果
       await publicAuditStatement(env, request, {
         requestId: crypto.randomUUID(),
