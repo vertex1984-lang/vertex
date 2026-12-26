@@ -24,10 +24,11 @@ export const onRequestOptions: PagesFunction<Env> = async () => corsPreflight();
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (!await adminAuthorized(request, env)) return corsJson({ ok: false, error: 'Not authorized' }, { status: 401 });
   if (!env.SOCIAL_D1) return corsJson({ ok: false, error: 'D1 is unavailable' }, { status: 503 });
-  const url = new URL(request.url);
-  const status = url.searchParams.get('status') ?? undefined;
-  const dropId = url.searchParams.get('drop_id') ?? undefined;
-  const rows = await listPostsForAdmin(env.SOCIAL_D1, { status, dropId });
+  try {
+    const url = new URL(request.url);
+    const status = url.searchParams.get('status') ?? undefined;
+    const dropId = url.searchParams.get('drop_id') ?? undefined;
+    const rows = await listPostsForAdmin(env.SOCIAL_D1, { status, dropId });
   const items = [];
   for (const row of rows) {
     const images = await listImagesForPost(env.SOCIAL_D1, row.id);
@@ -60,6 +61,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     });
   }
   return corsJson({ ok: true, items, storage: 'd1' });
+  } catch {
+    return corsJson({ ok: false, error: 'D1 is unavailable' }, { status: 503 });
+  }
 };
 
 function safeTags(raw: string): string[] {

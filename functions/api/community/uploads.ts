@@ -54,6 +54,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
  */
 const MAX_OBJECT_BYTES = 10 * 1024 * 1024;
 
+/** F3：图片魔数校验（WebP/JPEG/PNG），并与登记会话的 mime 一致——不符 400 且不落桶 */
+function sniffImage(bytes: Uint8Array): 'image/webp' | 'image/jpeg' | 'image/png' | null {
+  if (bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return 'image/webp';
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg';
+  if (bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'image/png';
+  return null;
+}
+
 export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
   const blocked = sameOriginGuard(request);
   if (blocked) return blocked;
@@ -70,6 +79,12 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
     const buf = await request.arrayBuffer();
     if (buf.byteLength === 0 || buf.byteLength > MAX_OBJECT_BYTES) {
       return json({ ok: false, error: 'Photo must be 1 byte - 10MB after compression' }, 400);
+    }
+    // F3：魔数必须是真实图片，且与登记 mime 一致——不符 400 且不落桶（7.9 恶意文件项）
+    const sniffed = sniffImage(new Uint8Array(buf));
+    if (!sniffed) return json({ ok: false, error: 'The uploaded file is not a valid image.' }, 400);
+    if (sniffed !== session.mime) {
+      return json({ ok: false, error: 'The file content does not match the declared image type.' }, 400);
     }
     await env.COMMUNITY_BUCKET!.put(r2Key, buf, { httpMetadata: { contentType: session.mime } });
     const head = await env.COMMUNITY_BUCKET!.head(r2Key);

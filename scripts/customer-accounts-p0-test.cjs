@@ -2162,6 +2162,7 @@ class MockCommunityD1 {
     if (S.includes('SET status = ?, rejection_note = ?')) {
       const row = this.posts.find((p) => p.id === A[A.length - 1]);
       if (!row) return { meta: { changes: 0 } };
+      if (row.status === 'deleted') return { meta: { changes: 0 } }; // 顺手项 6：deleted 帖不可再审核
       const action = A[5];
       row.status = action === 'approve' ? 'approved' : action === 'reject' || action === 'request_changes' ? 'rejected'
         : action === 'unpublish' ? 'unpublished' : 'deleted';
@@ -2283,9 +2284,8 @@ async function testCommunityData() {
   ok(await cd1.updateOwnPost(db, { id: 'post_1', customerId: CID_A, body: 'x', now: NOW + 5 }) === false, 'approved(Published) 帖不可走编辑重投路径');
   ok(await cd1.updateOwnPost(db, { id: 'post_2', customerId: CID_A, body: 'x', now: NOW + 5 }) === false, '跨账号编辑零权限');
 
-  // (7) 作者软删除：仅本人；跨账号 0 变更
+  // (7) 作者软删除：仅本人；跨账号 0 变更（删除挪到 (9)：deleted 帖不可再审核——顺手项 6）
   ok(await cd1.softDeleteOwnPost(db, 'post_2', CID_A, NOW + 6) === false, '跨账号删除零权限（changes=0）');
-  ok(await cd1.softDeleteOwnPost(db, 'post_2', CID_B, NOW + 6) === true, '作者软删除成功');
 
   // (8) 审核语句批量：approve 写 published_at；unpublish；审计语句与 feature 同批
   const stmts = [
@@ -2297,6 +2297,13 @@ async function testCommunityData() {
   const p2 = await cd1.getPostById(db, 'post_2');
   ok(p2.status === 'approved' && p2.published_at === NOW + 7 && p2.featured === 1 && p2.featured_order === 1, 'approve 语句：published_at + Featured 落库');
   ok(d1.audit.some((a) => a.entity_id === 'post_2' && a.action === 'approve' && a.actor === 'admin'), '审核动作进流水（actor/note）');
+
+  // (9b) B 删除 post_2（作者）→ deleted；deleted 帖不可再审核（顺手项 6 守卫）
+  ok(await cd1.softDeleteOwnPost(db, 'post_2', CID_B, NOW + 7) === true, '作者软删除成功');
+  let threwDel = false;
+  try { await db.batch([cd1.moderatePostStatement(db, 'post_2', 'approve', 'admin', null, NOW + 7)]); } catch { threwDel = false; }
+  ok((await cd1.getPostById(db, 'post_2')).status === 'deleted', 'deleted 帖不可被 approve（WHERE 状态守卫，changes=0）');
+  ok(!threwDel, '守卫走 changes=0 而非抛错');
 
   // (9) 管理端列表：pending 优先 + deleted 隐藏
   await cd1.insertPendingPost(db, { id: 'post_3', customerId: CID_A, body: 'third', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'pr3', images: [], products: [], now: NOW + 8 });
@@ -2334,9 +2341,9 @@ async function testCommunityHttp() {
 
   const kv = new MockKV();
   const d1 = new MockCommunityD1();
-  const bucket = { objects: new Map(), async put(k, v, opts) { this.objects.set(k, { body: v, contentType: opts?.httpMetadata?.contentType }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) { (Array.isArray(k) ? k : [k]).forEach((x) => this.objects.delete(x)); } };
+  const bucket = { objects: new Map(), deleted: [], async put(k, v, opts) { this.objects.set(k, { body: v, contentType: opts?.httpMetadata?.contentType }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) { (Array.isArray(k) ? k : [k]).forEach((x) => { this.objects.delete(x); this.deleted.push(x); }); } };
   const mkEnv = (over = {}) => ({ ...makeEnv(kv), SOCIAL_D1: d1, ...over });
-  const envOn = mkEnv({ COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_BUCKET: bucket });
+  const envOn = mkEnv({ COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_ENABLED: '1', COMMUNITY_BUCKET: bucket });
   const envNoD1 = makeEnv(kv); // 关态降级：无 D1
   const httpHeaders = { 'Sec-Fetch-Site': 'same-origin' };
   const sidA = 'r'.repeat(43);
@@ -2367,12 +2374,23 @@ async function testCommunityHttp() {
   j = await r.json();
   ok(r.status === 200 && j.ok && /\/api\/community\/uploads\?k=/.test(j.uploadUrl) && j.r2Key.startsWith('community/'), '上传会话：uploadUrl 走同路由 ?k=（函数代理上传口径）');
   const r2Key = j.r2Key;
-  const pixels = new Uint8Array([0x52, 0x49, 0x46, 0x46]).buffer;
+  const pixels = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, 1, 2, 3]).buffer; // RIFF…WEBP 魔数
   r = await uploadsFn.onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(r2Key)}`, { method: 'PUT', headers: { Cookie: cookieB, ...httpHeaders }, body: pixels }), env: envOn });
   ok(r.status === 400, 'PUT 他人会话 → 400（KV 会话归属校验）');
   r = await uploadsFn.onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(r2Key)}`, { method: 'PUT', headers: { Cookie: cookieA, ...httpHeaders }, body: pixels }), env: envOn });
   j = await r.json();
   ok(r.status === 200 && j.ok && bucket.objects.has(r2Key), 'PUT 本人会话 → 对象落桶（R2 binding put）');
+  // F3：魔数校验——非图片字节 → 400 不落桶
+  {
+    const s2 = await (await uploadsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/uploads`, { method: 'POST', cookie: cookieB, secFetchSite: 'same-origin', body: {} }), env: envOn })).json();
+    const html = '<script>alert(1)</script>';
+    const rHtml = await uploadsFn.onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(s2.r2Key)}`, { method: 'PUT', headers: { Cookie: cookieB, 'Content-Type': 'text/html', ...httpHeaders }, body: html }), env: envOn });
+    ok(rHtml.status === 400 && !bucket.objects.has(s2.r2Key), 'F3：非图片字节（HTML/script）→ 400 且不落桶');
+    // F3：魔数与登记 mime 不一致（登记 webp、上传 JPEG）→ 400
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0]);
+    const rMime = await uploadsFn.onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(s2.r2Key)}`, { method: 'PUT', headers: { Cookie: cookieB, ...httpHeaders }, body: jpeg }), env: envOn });
+    ok(rMime.status === 400 && !bucket.objects.has(s2.r2Key), 'F3：魔数与登记 mime 不一致 → 400 不落桶');
+  }
   r = await uploadsFn.onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(r2Key)}`, { method: 'PUT', headers: { Cookie: cookieA, ...httpHeaders }, body: pixels }), env: envOn });
   ok(r.status === 200, 'PUT 重放（同会话覆盖写，无副作用）仍 200；消费在发帖引用时发生');
 
@@ -2424,6 +2442,10 @@ async function testCommunityHttp() {
   ok(r.status === 404, '跨账号 DELETE → 与不存在相同 404');
   r = await postIdFn.onRequestDelete({ request: req(`${ORIGIN}/api/community/posts/${postId}`, { method: 'DELETE', cookie: cookieA, secFetchSite: 'same-origin' }), env: envOn, params: { id: postId } });
   ok(r.status === 200 && (await r.json()).deleted === true, '作者软删除成功');
+  // F4：删除同步——图片 removed + 审计流水（actor=author）+ R2 对象删除
+  ok(d1.images.filter((i) => i.post_id === postId).every((i) => i.status === 'removed'), 'F4：作者删除 → 图片随批 removed');
+  ok(d1.audit.some((a) => a.entity_id === postId && a.action === 'delete' && a.actor === 'author'), 'F4：作者删除写审计流水');
+  ok(bucket.deleted.includes(r2Key), 'F4：作者删除 → R2 对象已删（不永久留桶）');
   r = await postsFn.onRequestGet({ request: req(`${ORIGIN}/api/community/posts`, { secFetchSite: 'same-origin' }), env: envOn });
   j = await r.json();
   ok(j.total === 0, '删除后公开列表不可见（7.9）');
@@ -2461,8 +2483,8 @@ async function testCommunityAdmin() {
 
   const kv = new MockKV();
   const d1 = new MockCommunityD1();
-  const bucket = { objects: new Map(), async put(k, v) { this.objects.set(k, { body: v, contentType: 'image/webp' }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) { (Array.isArray(k) ? k : [k]).forEach((x) => this.objects.delete(x)); } };
-  const envOn = { ...makeEnv(kv), SOCIAL_D1: d1, COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_BUCKET: bucket };
+  const bucket = { objects: new Map(), deleted: [], async put(k, v) { this.objects.set(k, { body: v, contentType: 'image/webp' }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) { (Array.isArray(k) ? k : [k]).forEach((x) => { this.objects.delete(x); this.deleted.push(x); }); } };
+  const envOn = { ...makeEnv(kv), SOCIAL_D1: d1, COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_ENABLED: '1', COMMUNITY_BUCKET: bucket };
   const adminEnv = { ...envOn, ADMIN_API_SECRET: 'secret-k' };
   const sidA = 't'.repeat(43);
   seedSession(kv, sidA, CID_A, { email: 'a@example.com' });
@@ -2475,7 +2497,7 @@ async function testCommunityAdmin() {
   let r = await uploadsFnRef().onRequestPost({ request: req(`${ORIGIN}/api/community/uploads`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { width: 800, height: 1000, mime: 'image/webp' } }), env: envOn });
   let j = await r.json();
   const r2Key = j.r2Key;
-  await uploadsFnRef().onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(r2Key)}`, { method: 'PUT', headers: { Cookie: cookieA, 'Sec-Fetch-Site': 'same-origin' }, body: new Uint8Array([1, 2, 3]).buffer }), env: envOn });
+  await uploadsFnRef().onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(r2Key)}`, { method: 'PUT', headers: { Cookie: cookieA, 'Sec-Fetch-Site': 'same-origin' }, body: new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]).buffer }), env: envOn });
   r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'ca1', body: 'Admin flow test space', roomType: 'Living Room', dropId: 'drop-01', images: [{ r2Key }], products: [{ handle: 'sample-handle', relation: 'exact', source: 'order' }] } }), env: envOn });
   j = await r.json();
   const postId = j.id;
@@ -2510,9 +2532,16 @@ async function testCommunityAdmin() {
   ok(d1.audit.some((a) => a.entity_id === postId && a.action === 'approve' && a.actor === 'ops-1'), 'community_moderation_audit 有 approve 流水');
   ok((d1.apiAudits || []).some((a) => a.action === 'community.approve' && a.entityId === postId), 'public_api_audit 有 community.approve 记录（双审计）');
 
-  // (5) 图片受控读：approved 帖的 approved 图 → 200 + nosniff/CSP 头（lead 2026-12-26）
+  // (5) 图片受控读：approved 帖的 approved 图 → 200 + nosniff/CSP + 短缓存（lead 2026-12-26 / 顺手项 5）
   r = await imagesFn.onRequestGet({ request: req(`${ORIGIN}/api/community/images/${encodeURIComponent(r2Key)}`), env: envOn, params: { key: r2Key } });
   ok(r.status === 200 && r.headers.get('X-Content-Type-Options') === 'nosniff' && (r.headers.get('Content-Security-Policy') || '').includes("default-src 'none'; sandbox"), '图片 200 带 nosniff + CSP sandbox 头（客户端字节不当作脚本）');
+  ok((r.headers.get('Cache-Control') || '').includes('max-age=60') && (r.headers.get('Cache-Control') || '').includes('must-revalidate'), 'Cache-Control ≤60s + must-revalidate（下架尽快生效）');
+  // F1：params.key 数组形态（CF catch-all 多段路径）→ join 后正常 200
+  r = await imagesFn.onRequestGet({ request: req(`${ORIGIN}/api/community/images/${encodeURIComponent(r2Key)}`), env: envOn, params: { key: r2Key.split('/') } });
+  ok(r.status === 200, 'F1：params.key 数组形态 → join 后 200（不再逗号串 404）');
+  // 顺手项 4：读路由只看 COMMUNITY_ENABLED + 桶绑定（与上传开关解耦）
+  r = await imagesFn.onRequestGet({ request: req(`${ORIGIN}/api/community/images/${encodeURIComponent(r2Key)}`), env: { ...envOn, COMMUNITY_UPLOAD_ENABLED: undefined, COMMUNITY_ENABLED: '1' }, params: { key: r2Key } });
+  ok(r.status === 200, '关上传开关、开 COMMUNITY_ENABLED → 图片读仍 200（解耦）');
 
   // (6) Feature：仅 approved 可设；再验证列表展示
   r = await adminFeatureFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/feature`, { id: postId, featured: true, order: 1, moderator: 'ops-1' }), env: adminEnv });
@@ -2532,6 +2561,18 @@ async function testCommunityAdmin() {
   r = await adminPostsFn.onRequestGet({ request: adminReq(`${ORIGIN}/api/admin/community/posts`, true), env: adminEnv });
   j = await r.json();
   ok((j.items || []).some((i) => i.id === postId && i.status === 'unpublished'), '下架帖对管理端仍可见（可恢复）');
+
+  // (7b) admin delete：图片 removed + R2 对象删除（F4）
+  r = await adminModFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/moderate`, { id: postId, action: 'delete', moderator: 'ops-1' }), env: adminEnv });
+  ok(r.status === 200 && d1.posts.find((p) => p.id === postId).status === 'deleted', 'admin delete → deleted');
+  ok(d1.images.filter((i) => i.post_id === postId).every((i) => i.status === 'removed'), 'admin delete → 图片 removed');
+  ok(bucket.deleted.includes(r2Key), 'admin delete → R2 对象已删');
+  // 顺手项 6：已 deleted 的帖不可再审核（approve 恢复被拒）
+  r = await adminModFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/moderate`, { id: postId, action: 'approve', moderator: 'ops-1' }), env: adminEnv });
+  ok(r.status === 404 && d1.posts.find((p) => p.id === postId).status === 'deleted', '已 deleted 帖不可 approve（404）');
+  // 顺手项 6：moderator 限长 ≤64
+  r = await adminModFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/moderate`, { id: 'post_none', action: 'unpublish', moderator: 'm'.repeat(600) }), env: adminEnv });
+  ok(r.status === 404, '超长 moderator 不报错（截断 ≤64 后走正常 404 流程）');
 
   // (8) 404：审核不存在的 id
   r = await adminModFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/moderate`, { id: 'post_none', action: 'approve', moderator: 'ops-1' }), env: adminEnv });
@@ -2951,7 +2992,7 @@ async function testVerifiedPurchase() {
   const kv = new MockKV();
   const d1 = new MockCommunityD1();
   const bucket = { objects: new Map(), async put(k, v) { this.objects.set(k, { body: v, contentType: 'image/webp' }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) {} };
-  const baseEnv = { ...makeEnv(kv), SOCIAL_D1: d1, COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_BUCKET: bucket };
+  const baseEnv = { ...makeEnv(kv), SOCIAL_D1: d1, COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_ENABLED: '1', COMMUNITY_BUCKET: bucket };
   // 未配 SHOPIFY_ADMIN_* → 核验降级（诚实 0），不阻塞发布/审核
   const envNoAdmin = baseEnv;
   const adminEnv = { ...baseEnv, ADMIN_API_SECRET: 'secret-k' };
@@ -2970,7 +3011,7 @@ async function testVerifiedPurchase() {
   const postId = j.id;
   ok(r.status === 200 && j.ok, '发帖成功（伪造字段不导致报错）');
   ok(d1.products.find((p) => p.post_id === postId).order_verified === 0 && d1.posts.find((p) => p.id === postId).verified_purchase === 0, '伪造 verified 字段被忽略：入库 0（服务端唯一数据源）');
-  ok(j.verification && j.verification.error === 'admin-not-configured', '提交时核验：Admin 未配置 → 诚实降级 error 标注（不阻塞发布）');
+  ok(j.verification && j.verification.verified === false && j.verification.error === undefined, '提交时核验：Admin 未配置 → verified=false 诚实降级，且 Admin 错误原文不回客户端（顺手项 2）');
 
   // (2) 直接核验函数：注入 fake fetcher → Admin 订单命中 exact handle
   const fakeFetcher = async (_url, init) => {

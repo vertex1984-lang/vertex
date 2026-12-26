@@ -7,7 +7,9 @@
  * - reject / request_changes → rejected（note 必填，写回 rejection_note 供"我的内容"展示；
  *   图片保持 pending 供作者重投）；
  * - unpublish → unpublished（下架，图片随批 removed）；
- * - delete → deleted（删除，图片随批 removed；R2 对象清理在删除路径执行——见 docs 延后清单）。
+ * - delete → deleted（删除，图片随批 removed；R2 对象随批 best-effort 删除——F4，
+ *   删除失败不阻塞主操作、读路由已 404，由孤儿清理脚本兜底）。
+ * 已 deleted 的帖不可再审核（顺手项 6）；moderator 限长 ≤64（顺手项 6）。
  * 操作、图片状态同步、审核流水（community_moderation_audit）与 public_api_audit 同一 D1 batch。
  */
 import { corsJson, corsPreflight } from '../../_cors';
@@ -33,7 +35,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const body = await readJsonBody(request);
     const id = typeof body.id === 'string' ? body.id : '';
     const action = typeof body.action === 'string' ? (body.action as CommunityModerateAction) : ('' as CommunityModerateAction);
-    const moderator = typeof body.moderator === 'string' && body.moderator.trim() ? body.moderator.trim() : 'admin';
+    const moderator = typeof body.moderator === 'string' && body.moderator.trim() ? body.moderator.trim().slice(0, 64) : 'admin';
     const note = typeof body.note === 'string' && body.note.trim() ? body.note.trim().slice(0, 500) : null;
     if (!id || !ACTIONS.includes(action)) {
       return corsJson({ ok: false, error: 'id and action (approve|reject|request_changes|unpublish|delete) are required' }, { status: 400 });
@@ -58,7 +60,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
           const products = await listProductsForPost(env.SOCIAL_D1, id);
           if (products.some((p) => p.relation === 'exact')) {
             const result = await verifyPostOrders(env, post.customer_id, id);
-            verifiedStatements = buildStatements(env.SOCIAL_D1, id, products, result, now);
+            // 顺手项 1：核验出错（Admin 未配置/网络/GraphQL 错）→ 不下发核验语句，
+            // 保持提交时的 verified 值，绝不出错把 verified=1 改写成 0
+            if (!(result.postVerified === false && result.error)) {
+              verifiedStatements = buildStatements(env.SOCIAL_D1, id, products, result, now);
+            }
             verificationMeta = { moderator, note, verified: result.postVerified, error: result.error, matched: result.matched };
           }
         }
@@ -83,7 +89,17 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     ];
     const results = await env.SOCIAL_D1.batch(statements);
     const changed = (results[0]?.meta as { changes?: number } | undefined)?.changes ?? 0;
-    if (changed === 0) return corsJson({ ok: false, error: 'Post not found' }, { status: 404 });
+    if (changed === 0) return corsJson({ ok: false, error: 'Post not found (deleted posts cannot be moderated)' }, { status: 404 });
+    // F4：delete 动作 → R2 对象随批 best-effort 删除（失败不阻塞主操作；审计已落库）
+    if (action === 'delete' && env.COMMUNITY_BUCKET) {
+      try {
+        const { listImagesForPost } = await import('../../community/_community-d1');
+        const images = await listImagesForPost(env.SOCIAL_D1, id);
+        if (images.length > 0) await env.COMMUNITY_BUCKET.delete(images.map((i) => i.r2_key));
+      } catch {
+        // 读路由已 404；残留对象由孤儿清理脚本兜底（docs 延后清单）
+      }
+    }
     return corsJson({ ok: true, id, action, moderatedBy: moderator, audited: true });
   } catch (error) {
     return publicError(error);

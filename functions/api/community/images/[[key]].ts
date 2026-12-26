@@ -8,7 +8,7 @@
  * Cloudflare Image Resizing 时前端/代理可用 /cdn-cgi/image/ 包此路由取衍生尺寸（lead 裁决：
  * 可用则用，不可用则单尺寸 WebP 上线）。
  */
-import { json, uploadsDisabled, uploadsEnabled, type CommunityEnv } from '../_http';
+import { json, type CommunityEnv } from '../_http';
 import { getImageByKey, getPostById, requireCommunityD1 } from '../_community-d1';
 
 interface Env extends CommunityEnv {}
@@ -20,11 +20,19 @@ function image404(): Response {
 }
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env, params }) => {
-  // 图片读不做 sameOriginGuard（公开内容，允许 <img> 直连；无写语义）
-  if (!uploadsEnabled(env)) return uploadsDisabled();
+  // 图片读不做 sameOriginGuard（公开内容，允许 <img> 直连；无写语义）。
+  // 4B 验收可延后 9：读路由只看 COMMUNITY_ENABLED + 桶绑定（与上传开关解耦——
+  // 只关上传时已公开帖的图片不受影响）
+  const communityEnabled = env.COMMUNITY_ENABLED === '1';
+  if (!communityEnabled || !env.COMMUNITY_BUCKET) {
+    return json({ ok: false, error: 'Community is temporarily unavailable. Please try again later.', retryable: true }, 503);
+  }
   const db = requireCommunityD1(env);
   if (!db) return json({ ok: false, error: 'Community is temporarily unavailable.', retryable: true }, 503);
-  const key = decodeURIComponent(String(params?.key ?? ''));
+  // F1：Pages 的 [[key]] catch-all 在 CF 上 params.key 是 string[]（多段路径）→ join；
+  // 兼容 harness/本地直接传字符串的形态
+  const rawKey = params?.key;
+  const key = decodeURIComponent(String(Array.isArray(rawKey) ? rawKey.join('/') : (rawKey ?? '')));
   if (!key || key.length > 200 || !key.startsWith('community/')) return image404();
   try {
     const image = await getImageByKey(db, key);
@@ -36,8 +44,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
     return new Response(obj.body, {
       status: 200,
       headers: {
-        // key 含 uploadId 一次性写入、内容不可变 → 缓存头保持短窗 + 状态可快速失效（见 docs §7）
-        'Cache-Control': 'public, max-age=86400',
+        // 短缓存 + must-revalidate：下架/删除后尽快失效（lead 顺手项 5）
+        'Cache-Control': 'public, max-age=60, must-revalidate',
         'Content-Type': obj.httpMetadata?.contentType || 'image/webp',
         // 桶内是客户端送来的字节，服务端只信登记时 mime——防 sniff/脚本化使用（lead 2026-12-26）
         'X-Content-Type-Options': 'nosniff',

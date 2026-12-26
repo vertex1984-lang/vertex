@@ -200,10 +200,11 @@ export async function listApprovedPosts(
   const offset = (filters.page - 1) * filters.limit;
 
   // handle 筛选经 community_post_products 反查（子查询，保持单 SQL 可 Mock 分发）
-  let sql = `SELECT * FROM community_posts WHERE ${where}`;
-  if (filters.handle) {
-    sql += ` AND id IN (SELECT post_id FROM community_post_products WHERE handle = '${filters.handle.replace(/'/g, "''")}')`;
-  }
+  // 顺手项 3：COUNT 同样带 handle 条件——否则 ?handle= 无命中时 total 仍是全部数、hasMore 算错
+  const handleClause = filters.handle
+    ? ` AND id IN (SELECT post_id FROM community_post_products WHERE handle = '${filters.handle.replace(/'/g, "''")}')`
+    : '';
+  let sql = `SELECT * FROM community_posts WHERE ${where}${handleClause}`;
   const order =
     filters.sort === 'verified'
       ? 'verified_purchase DESC, published_at DESC'
@@ -215,7 +216,7 @@ export async function listApprovedPosts(
   const listResult = await db.prepare(sql).bind(...args).all<CommunityPostRow>();
   const rows = listResult.results ?? [];
   const countResult = await db
-    .prepare(`SELECT COUNT(*) AS n FROM community_posts WHERE ${where}`)
+    .prepare(`SELECT COUNT(*) AS n FROM community_posts WHERE ${where}${handleClause}`)
     .bind(...args)
     .first<{ n: number }>();
   const total = Number(countResult?.n ?? 0);
@@ -429,7 +430,8 @@ const ACTION_TO_STATUS: Record<CommunityModerateAction, CommunityPostStatus> = {
   delete: 'deleted',
 };
 
-/** 单帖审核（approve 时写 published_at；request_changes 需带 note 写回 rejection_note） */
+/** 单帖审核（approve 时写 published_at；request_changes 需带 note 写回 rejection_note；
+    已 deleted 的帖不可再审核——顺手项 6，WHERE 带状态守卫） */
 export function moderatePostStatement(
   db: D1Database,
   id: string,
@@ -443,7 +445,7 @@ export function moderatePostStatement(
     .prepare(
       `UPDATE community_posts SET status = ?, rejection_note = ?, moderated_at = ?, moderated_by = ?, updated_at = ?,
        published_at = CASE WHEN ? = 'approve' THEN ? ELSE published_at END
-       WHERE id = ?`
+       WHERE id = ? AND status != 'deleted'`
     )
     .bind(status, note, now, moderatedBy, now, action, now, id);
 }

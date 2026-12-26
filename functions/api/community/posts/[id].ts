@@ -25,7 +25,9 @@ import {
   getPostById,
   listImagesForPost,
   listProductsForPost,
+  moderationAuditStatement,
   requireCommunityD1,
+  setImageStatusForPostStatement,
   softDeleteOwnPost,
   updateOwnPost,
 } from '../_community-d1';
@@ -146,9 +148,22 @@ export const onRequestDelete: PagesFunction<Env> = async ({ request, env, params
   const id = String(params?.id ?? '');
   if (!id || id.length > 80) return notFound();
   try {
+    const images = await listImagesForPost(db, id);
     const deleted = await softDeleteOwnPost(db, id, actor.customerId, Date.now());
     // 跨账号/不存在 → 相同 404（不泄露存在性，同 4A 口径）
     if (!deleted) return notFound();
+    // F4：作者删除同步——图片随批 removed + 审核流水（actor=author）+ R2 对象删除（失败不阻塞主操作）
+    await db.batch([
+      setImageStatusForPostStatement(db, id, 'removed'),
+      moderationAuditStatement(db, id, 'delete', 'author', null, Date.now()),
+    ]);
+    if (env.COMMUNITY_BUCKET && images.length > 0) {
+      try {
+        await env.COMMUNITY_BUCKET.delete(images.map((i) => i.r2_key));
+      } catch {
+        // 读路由已 404；R2 删除失败由孤儿清理脚本兜底（docs 延后清单）
+      }
+    }
     return json({ ok: true, deleted: true });
   } catch {
     return d1Error();

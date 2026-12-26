@@ -17,6 +17,8 @@ export interface R2BucketLike {
 export interface CommunityEnv extends SocialEnv {
   COMMUNITY_BUCKET?: R2BucketLike;
   COMMUNITY_UPLOAD_ENABLED?: string;
+  /** 前端页面/图片读路由的总开关（与上传开关解耦——4B 验收可延后 9） */
+  COMMUNITY_ENABLED?: string;
 }
 
 export function json(data: unknown, status = 200): Response {

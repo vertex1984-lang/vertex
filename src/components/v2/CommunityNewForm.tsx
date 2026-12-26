@@ -9,6 +9,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { v2url } from '@/lib/v2paths';
+import { useShopifyStatus } from '@/lib/use-shopify-status';
 import { trackEvent } from '@/lib/gtag';
 
 const MAX_IMAGES = 6;
@@ -24,6 +25,7 @@ interface PreparedImage {
 }
 
 export default function CommunityNewForm() {
+  const { status, loading: authLoading } = useShopifyStatus();
   const [photos, setPhotos] = useState<PreparedImage[]>([]);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState('');
@@ -157,13 +159,35 @@ export default function CommunityNewForm() {
     return busyState || uploading;
   }
 
+  // F2（方案 7.9）：未登录直接给登录引导（统一登录后回到发布页），不让用户填完才被拒；
+  // 登录态未知（加载中）时保持表单可见——登录失效会在上传/提交时收到 401，已填内容不丢
+  if (!authLoading && status?.loggedIn !== true) {
+    return (
+      <div className="mx-auto max-w-xl px-6 py-24 text-center">
+        <h1 className="text-2xl font-extrabold text-charcoal">Share your space</h1>
+        <p className="mt-4 text-sm leading-relaxed text-charcoal-light">
+          Sign in with your Shop account to share your space. Your photos stay yours — every
+          submission is reviewed before it appears publicly.
+        </p>
+        <a
+          href={v2url('/login/')}
+          className="mt-8 inline-block rounded-full bg-brand px-8 py-4 text-xs font-semibold text-white hover:opacity-90"
+        >
+          Sign in to continue
+        </a>
+        <p className="mt-4 text-[11px] text-charcoal-light">
+          Purchasing is not required — original photos from any home are welcome.
+        </p>
+      </div>
+    );
+  }
+
   if (done) {
     return (
       <div className="mx-auto max-w-xl px-6 py-24 text-center">
         <h1 className="text-2xl font-extrabold text-charcoal">Thank you for sharing!</h1>
         <p className="mt-4 text-sm leading-relaxed text-charcoal-light">
           Your space was submitted for review and will appear on Real Homes once approved.
-          {done.status === 'pending' ? '' : ''}
         </p>
         <div className="mt-8 flex justify-center gap-4 text-xs font-semibold">
           <a href={v2url('/account/community/')} className="rounded-full border border-charcoal px-6 py-3 text-charcoal hover:bg-charcoal hover:text-white">

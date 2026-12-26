@@ -183,7 +183,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       if (products.some((p) => p.relation === 'exact')) {
         const result = await verifyPostOrders(env, actor.customerId, id);
         await db.batch(verificationStatements(db, id, products, result, Date.now()));
-        verificationNote = { verified: result.postVerified, error: result.error };
+        // 顺手项 2：Admin 错误原文不回客户端（只回布尔结果；细节在服务端审计里）
+        verificationNote = { verified: result.postVerified };
       }
     } catch { /* 核验失败不阻塞发布 */ }
     return json({ ok: true, id, status: 'pending', message: 'Your space was submitted and will appear after review.', verification: verificationNote });

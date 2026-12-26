@@ -166,7 +166,7 @@ export default function CommunityMyContent() {
               {p.images.length} photo{p.images.length === 1 ? '' : 's'} · {p.products.length} linked product{p.products.length === 1 ? '' : 's'}
               {p.verifiedPurchase ? ' · Verified purchase' : ''}
             </p>
-            {(p.status === 'rejected' || p.status === 'unpublished' || p.status === 'approved') && editing !== p.id && (
+            {editing !== p.id && (
               <div className="mt-3 flex gap-3 text-[11px] font-semibold">
                 {(p.status === 'rejected' || p.status === 'unpublished') && (
                   <button
@@ -179,13 +179,21 @@ export default function CommunityMyContent() {
                     Edit & re-submit
                   </button>
                 )}
-                <button onClick={() => void remove(p.id)} className="text-charcoal-light hover:text-charcoal">
-                  Delete
-                </button>
+                {/* F5：Pending（含 draft）帖也可删除——发布页承诺 "delete it anytime"（方案 7.4） */}
+                {p.status !== 'approved' && (
+                  <button onClick={() => void remove(p.id)} className="text-charcoal-light hover:text-charcoal">
+                    Delete
+                  </button>
+                )}
                 {p.status === 'approved' && (
-                  <a href={v2url(`/community/?p=${encodeURIComponent(p.id)}`)} className="text-charcoal-light hover:text-charcoal">
-                    View public page
-                  </a>
+                  <>
+                    <button onClick={() => void remove(p.id)} className="text-charcoal-light hover:text-charcoal">
+                      Delete
+                    </button>
+                    <a href={v2url(`/community/?p=${encodeURIComponent(p.id)}`)} className="text-charcoal-light hover:text-charcoal">
+                      View public page
+                    </a>
+                  </>
                 )}
               </div>
             )}
