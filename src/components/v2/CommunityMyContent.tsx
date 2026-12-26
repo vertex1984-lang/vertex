@@ -163,9 +163,24 @@ export default function CommunityMyContent() {
               <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-charcoal">{p.body}</p>
             )}
             <p className="mt-3 text-[11px] text-charcoal-light">
-              {p.images.length} photo{p.images.length === 1 ? '' : 's'} · {p.products.length} linked product{p.products.length === 1 ? '' : 's'}
+              {p.products.length} linked product{p.products.length === 1 ? '' : 's'}
               {p.verifiedPurchase ? ' · Verified purchase' : ''}
             </p>
+            {/* 验收缺口 9：缩略图（作者分支可读自己的待审图；已删图 404 占位） */}
+            {p.images.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {p.images.map((img) => (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    key={img.id}
+                    src={`/api/community/images/${encodeURIComponent(img.r2Key)}`}
+                    alt={`Photo ${img.position}`}
+                    loading="lazy"
+                    className="h-16 w-16 rounded-lg border border-warm-gray object-cover"
+                  />
+                ))}
+              </div>
+            )}
             {editing !== p.id && (
               <div className="mt-3 flex gap-3 text-[11px] font-semibold">
                 {(p.status === 'rejected' || p.status === 'unpublished') && (

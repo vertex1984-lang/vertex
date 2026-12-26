@@ -211,7 +211,7 @@ export default function CommunityNewForm() {
       </p>
 
       {/* 照片（1–6 张；客户端压缩 + 去位置 + 代理上传） */}
-      <label className="mt-8 block text-xs font-semibold text-charcoal">Photos (1–6, JPG/PNG/WebP)</label>
+      <label htmlFor="cnf-photos" className="mt-8 block text-xs font-semibold text-charcoal">Photos (1–6, JPG/PNG/WebP)</label>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         {photos.map((p) => (
           <div key={p.r2Key} className="relative">
@@ -245,8 +245,9 @@ export default function CommunityNewForm() {
       {progress && <p className="mt-2 text-xs text-charcoal-light">{progress}</p>}
 
       {/* 正文 */}
-      <label className="mt-6 block text-xs font-semibold text-charcoal">About this space (required)</label>
+      <label htmlFor="cnf-body" className="mt-6 block text-xs font-semibold text-charcoal">About this space (required)</label>
       <textarea
+        id="cnf-body"
         value={body}
         onChange={(e) => setBody(e.target.value)}
         maxLength={500}
@@ -258,32 +259,32 @@ export default function CommunityNewForm() {
       {/* 空间类型 + 标签 */}
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         <div>
-          <label className="block text-xs font-semibold text-charcoal">Room</label>
-          <select value={room} onChange={(e) => setRoom(e.target.value)} className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-3 text-sm text-charcoal">
+          <label htmlFor="cnf-room" className="block text-xs font-semibold text-charcoal">Room</label>
+          <select id="cnf-room" value={room} onChange={(e) => setRoom(e.target.value)} className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-3 text-sm text-charcoal">
             {ROOMS.map((r) => (
               <option key={r}>{r}</option>
             ))}
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-charcoal">Style tags (comma)</label>
-          <input value={styles} onChange={(e) => setStyles(e.target.value)} placeholder="farmhouse, modern" className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-3 text-sm text-charcoal" />
+          <label htmlFor="cnf-styles" className="block text-xs font-semibold text-charcoal">Style tags (comma)</label>
+          <input id="cnf-styles" value={styles} onChange={(e) => setStyles(e.target.value)} placeholder="farmhouse, modern" className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-3 text-sm text-charcoal" />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-charcoal">Color tags (comma)</label>
-          <input value={colors} onChange={(e) => setColors(e.target.value)} placeholder="cream, sage" className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-3 text-sm text-charcoal" />
+          <label htmlFor="cnf-colors" className="block text-xs font-semibold text-charcoal">Color tags (comma)</label>
+          <input id="cnf-colors" value={colors} onChange={(e) => setColors(e.target.value)} placeholder="cream, sage" className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-3 text-sm text-charcoal" />
         </div>
       </div>
 
       {/* 关联商品（可空） */}
       <div className="mt-6 grid gap-4 sm:grid-cols-[2fr_1fr]">
         <div>
-          <label className="block text-xs font-semibold text-charcoal">Link a product (optional)</label>
-          <input value={productHandle} onChange={(e) => setProductHandle(e.target.value)} placeholder="product handle (from its page URL)" className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-3 text-sm text-charcoal" />
+          <label htmlFor="cnf-product" className="block text-xs font-semibold text-charcoal">Link a product (optional)</label>
+          <input id="cnf-product" value={productHandle} onChange={(e) => setProductHandle(e.target.value)} placeholder="product handle (from its page URL)" className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-3 text-sm text-charcoal" />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-charcoal">Relation</label>
-          <select value={productRelation} onChange={(e) => setProductRelation(e.target.value as 'exact' | 'similar')} className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-3 text-sm text-charcoal">
+          <label htmlFor="cnf-relation" className="block text-xs font-semibold text-charcoal">Relation</label>
+          <select id="cnf-relation" value={productRelation} onChange={(e) => setProductRelation(e.target.value as 'exact' | 'similar')} className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-3 text-sm text-charcoal">
             <option value="exact">Exact item (I bought it)</option>
             <option value="similar">Shop similar</option>
           </select>

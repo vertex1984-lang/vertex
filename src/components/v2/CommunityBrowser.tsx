@@ -56,6 +56,10 @@ function CommunityBrowserInner() {
 
   const [sort, setSort] = useState<(typeof SORTS)[number]['key']>('latest');
   const [room, setRoom] = useState('');
+  const [style, setStyle] = useState('');
+  const [color, setColor] = useState('');
+  const [productInput, setProductInput] = useState('');
+  const [handle, setHandle] = useState('');
   const [posts, setPosts] = useState<PostView[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -64,12 +68,19 @@ function CommunityBrowserInner() {
   const [failed, setFailed] = useState(false);
 
   const load = useCallback(
-    async (p: number, append: boolean, sortKey = sort, roomKey = room) => {
+    async (p: number, append: boolean, over?: Partial<{ sort: string; room: string; style: string; color: string; handle: string }>) => {
       setLoading(true);
       setFailed(false);
       try {
-        const q = new URLSearchParams({ page: String(p), limit: '12', sort: sortKey });
+        const q = new URLSearchParams({ page: String(p), limit: '12', sort: over?.sort ?? sort });
+        const roomKey = over?.room ?? room;
+        const styleKey = over?.style ?? style;
+        const colorKey = over?.color ?? color;
+        const handleKey = over?.handle ?? handle;
         if (roomKey) q.set('room', roomKey);
+        if (styleKey) q.set('style', styleKey);
+        if (colorKey) q.set('color', colorKey);
+        if (handleKey) q.set('handle', handleKey);
         const r = await fetch(`/api/community/posts?${q.toString()}`, { credentials: 'same-origin' });
         const j = (await r.json().catch(() => null)) as
           | { ok?: boolean; posts?: PostView[]; total?: number; hasMore?: boolean }
@@ -88,13 +99,13 @@ function CommunityBrowserInner() {
         setLoading(false);
       }
     },
-    [sort, room]
+    [sort, room, style, color, handle]
   );
 
   useEffect(() => {
     void load(1, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sort, room]);
+  }, [sort, room, style, color, handle]);
 
   if (activeId) return <PostDetail id={activeId} onBack={() => router.push(v2url('/community/'))} />;
 
@@ -106,14 +117,22 @@ function CommunityBrowserInner() {
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-charcoal-light">
           Original spaces from our community — every photo is reviewed before it appears here.
         </p>
+        {/* 方案 7.3：Share Your Space 固定入口（验收缺口 8） */}
+        <a
+          href={v2url('/community/new')}
+          className="mt-5 inline-block rounded-full bg-brand px-8 py-3 text-xs font-semibold text-white hover:opacity-90"
+        >
+          Share your space
+        </a>
       </header>
 
-      {/* 排序 + Room 筛选（方案 7.3：Latest / Most Loved / Verified Purchases + Room） */}
+      {/* 排序 + Room/Style/Color/Product 筛选（方案 7.3；选项只出当前加载数据里真实存在的值） */}
       <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
         {SORTS.map((s) => (
           <button
             key={s.key}
             onClick={() => setSort(s.key)}
+            aria-pressed={sort === s.key}
             className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
               sort === s.key ? 'border-brand bg-brand text-white' : 'border-warm-gray bg-white text-charcoal hover:border-brand'
             }`}
@@ -122,10 +141,11 @@ function CommunityBrowserInner() {
           </button>
         ))}
         <span className="mx-2 h-4 w-px bg-warm-gray" aria-hidden="true" />
-        {['', 'Bedroom', 'Living Room', 'Outdoor'].map((r) => (
+        {['', 'Bedroom', 'Living Room', 'Outdoor', 'Bathroom', 'Dining', 'Entryway'].map((r) => (
           <button
             key={r || 'all'}
             onClick={() => setRoom(r)}
+            aria-pressed={room === r}
             className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
               room === r ? 'bg-charcoal text-white' : 'text-charcoal-light hover:text-charcoal'
             }`}
@@ -134,6 +154,77 @@ function CommunityBrowserInner() {
           </button>
         ))}
       </div>
+      {/* Style / Color / Product 筛选：选项来自已加载帖子的真实值（数据有才显示） */}
+      {(() => {
+        const styles = Array.from(new Set(posts.flatMap((p) => p.styleTags))).sort().slice(0, 12);
+        const colors = Array.from(new Set(posts.flatMap((p) => p.colorTags))).sort().slice(0, 12);
+        if (styles.length === 0 && colors.length === 0 && !handle) return null;
+        return (
+          <div className="mt-4 flex flex-wrap items-end justify-center gap-3 text-xs">
+            {styles.length > 0 && (
+              <div>
+                <label htmlFor="community-filter-style" className="block font-semibold text-charcoal">Style</label>
+                <select
+                  id="community-filter-style"
+                  value={style}
+                  onChange={(e) => setStyle(e.target.value)}
+                  className="mt-1 rounded-lg border border-warm-gray bg-white p-2 text-charcoal"
+                >
+                  <option value="">All</option>
+                  {styles.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            {colors.length > 0 && (
+              <div>
+                <label htmlFor="community-filter-color" className="block font-semibold text-charcoal">Color</label>
+                <select
+                  id="community-filter-color"
+                  value={color}
+                  onChange={(e) => setColor(e.target.value)}
+                  className="mt-1 rounded-lg border border-warm-gray bg-white p-2 text-charcoal"
+                >
+                  <option value="">All</option>
+                  {colors.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div>
+              <label htmlFor="community-filter-product" className="block font-semibold text-charcoal">Product</label>
+              <div className="mt-1 flex gap-2">
+                <input
+                  id="community-filter-product"
+                  value={productInput}
+                  onChange={(e) => setProductInput(e.target.value)}
+                  placeholder="product handle"
+                  className="w-52 rounded-lg border border-warm-gray bg-white p-2 text-charcoal"
+                />
+                <button
+                  onClick={() => setHandle(productInput.trim().toLowerCase())}
+                  className="rounded-lg border border-charcoal px-3 py-2 font-semibold text-charcoal hover:bg-charcoal hover:text-white"
+                >
+                  Filter
+                </button>
+                {handle && (
+                  <button
+                    onClick={() => {
+                      setProductInput('');
+                      setHandle('');
+                    }}
+                    className="rounded-lg px-3 py-2 text-charcoal-light hover:text-charcoal"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
       <p className="mt-3 text-center text-xs text-charcoal-light">
         {loading ? '' : `${total} space${total === 1 ? '' : 's'}`}
       </p>

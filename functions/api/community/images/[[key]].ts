@@ -36,16 +36,26 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
   if (!key || key.length > 200 || !key.startsWith('community/')) return image404();
   try {
     const image = await getImageByKey(db, key);
-    if (!image || image.status !== 'approved') return image404();
+    if (!image) return image404();
     const post = await getPostById(db, image.post_id);
-    if (!post || post.status !== 'approved') return image404();
+    if (!post) return image404();
+    // 公开口径：post approved 且 image approved；否则 404——除一种例外（4B 验收缺口 9）：
+    // 帖作者本人可在审核前预览自己的 pending/rejected 图（"我的内容"缩略图）
+    const publiclyVisible = image.status === 'approved' && post.status === 'approved';
+    if (!publiclyVisible) {
+      const { resolveActorDetailed } = await import('../../shopify-auth/_shopify-auth');
+      const { actor, degraded } = await resolveActorDetailed(request, env);
+      if (degraded || !actor || actor.customerId !== post.customer_id || image.status === 'removed' || post.status === 'deleted') {
+        return image404();
+      }
+    }
     const obj = await env.COMMUNITY_BUCKET!.get(key);
     if (!obj) return image404();
     return new Response(obj.body, {
       status: 200,
       headers: {
-        // 短缓存 + must-revalidate：下架/删除后尽快失效（lead 顺手项 5）
-        'Cache-Control': 'public, max-age=60, must-revalidate',
+        // 作者预览分支带会话 → 不得共享缓存；公开分支短缓存 + must-revalidate（顺手项 5）
+        'Cache-Control': publiclyVisible ? 'public, max-age=60, must-revalidate' : 'private, no-store',
         'Content-Type': obj.httpMetadata?.contentType || 'image/webp',
         // 桶内是客户端送来的字节，服务端只信登记时 mime——防 sniff/脚本化使用（lead 2026-12-26）
         'X-Content-Type-Options': 'nosniff',

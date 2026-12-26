@@ -2644,6 +2644,42 @@ async function testCommunityMyContent() {
   ok(form.includes("credentials: 'same-origin'") && form.includes('/api/community/uploads'), '上传走代理会话链路（同源凭据）');
   const prune = fs.readFileSync(path.join(ROOT, 'scripts/prune-disabled-routes.js'), 'utf8');
   ok(prune.includes("'account', 'community'"), 'prune 脚本覆盖 /account/community 壳（lead 提示登记制）');
+
+  // (5) 验收缺口 7-10 源码守卫
+  const rail = fs.readFileSync(path.join(ROOT, 'src/components/v2/RealHomesRail.tsx'), 'utf8');
+  ok(rail.includes("'use client'") && rail.includes('COMMUNITY_ENABLED') && rail.includes('/api/community/posts') && rail.includes('products.some'), 'RealHomesRail：客户端拉真实数据 + 开关门控 + Exact 优先（7.6）+ 空不渲染');
+  const pdp = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/products/[handle]/page.tsx'), 'utf8');
+  ok(pdp.includes('COMMUNITY_ENABLED && <CommunityPdpRail handle={params.handle} />'), 'PDP Real Homes 接入（开关门控 + handle 反查）');
+  const pdpRail = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommunityPdpRail.tsx'), 'utf8');
+  ok(pdpRail.includes('sort=verified') && pdpRail.includes('exact') && pdpRail.includes('if (!posts || posts.length === 0) return null;'), 'PDP Rail：Verified→Exact 排序 + 空不渲染（7.6）');
+  const cb = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommunityBrowser.tsx'), 'utf8');
+  ok(cb.includes('Share your space') && cb.includes("v2url('/community/new')"), '/community 固定 Share Your Space 入口（缺口 8）');
+  ok(cb.includes("q.set('style'") && cb.includes("q.set('color'") && cb.includes("q.set('handle'"), 'Style/Color/Product 筛选走 API 参数（缺口 8）');
+  ok(cb.includes('htmlFor='), '筛选控件 label 关联（无障碍，缺口 10 同口径）');
+  const myc = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommunityMyContent.tsx'), 'utf8');
+  ok(myc.includes('/api/community/images/') && myc.includes('img.r2Key'), '我的内容缩略图走受控读路由（缺口 9）');
+  const imgRoute = fs.readFileSync(path.join(ROOT, 'functions/api/community/images/[[key]].ts'), 'utf8');
+  ok(imgRoute.includes('actor.customerId !== post.customer_id') && imgRoute.includes("'private, no-store'"), '作者预览分支：仅本人可读非公开图 + private no-store（缺口 9）');
+  const formHtml = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommunityNewForm.tsx'), 'utf8');
+  ok((formHtml.match(/htmlFor=/g) || []).length >= 7, '发布表单 label 与控件关联（缺口 10）');
+
+  // (6) 作者预览分支（缺口 9 API 层）：A 可读自己 pending 帖的图，B/游客 404
+  const uploadsFnMine = require(path.join(ROOT, 'functions/api/community/uploads.ts'));
+  const imagesFnMine = require(path.join(ROOT, 'functions/api/community/images/[[key]].ts'));
+  const postsFnMine = require(path.join(ROOT, 'functions/api/community/posts.ts'));
+  const bucketMine = { objects: new Map(), async put(k, v, opts) { this.objects.set(k, { body: v, contentType: opts?.httpMetadata?.contentType }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete() {} };
+  const envImg = { ...env, COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_ENABLED: '1', COMMUNITY_BUCKET: bucketMine };
+  auth.resetAuthCachesForTest();
+  const upj = await (await uploadsFnMine.onRequestPost({ request: req(`${ORIGIN}/api/community/uploads`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: {} }), env: envImg })).json();
+  await uploadsFnMine.onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(upj.r2Key)}`, { method: 'PUT', headers: { Cookie: cookieA, 'Sec-Fetch-Site': 'same-origin' }, body: new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]).buffer }), env: envImg });
+  const prj = await (await postsFnMine.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'mine-img', body: 'pending thumb test', images: [{ r2Key: upj.r2Key }] } }), env: envImg })).json();
+  ok(prj.ok === true, '发帖 pending（作者预览分支前置）');
+  const readA = await imagesFnMine.onRequestGet({ request: req(`${ORIGIN}/api/community/images/${encodeURIComponent(upj.r2Key)}`, { cookie: cookieA }), env: envImg, params: { key: upj.r2Key } });
+  ok(readA.status === 200 && readA.headers.get('Cache-Control') === 'private, no-store', '作者读自己 pending 帖的图 → 200 + private no-store（缺口 9）');
+  const readB = await imagesFnMine.onRequestGet({ request: req(`${ORIGIN}/api/community/images/${encodeURIComponent(upj.r2Key)}`, { cookie: cookieB }), env: envImg, params: { key: upj.r2Key } });
+  ok(readB.status === 404, '他人读 pending 帖的图 → 404（公开语义不变）');
+  const readGuest = await imagesFnMine.onRequestGet({ request: req(`${ORIGIN}/api/community/images/${encodeURIComponent(upj.r2Key)}`), env: envImg, params: { key: upj.r2Key } });
+  ok(readGuest.status === 404, '游客读 pending 帖的图 → 404');
 }
 
 // ── 4B 步骤 f3：导航入口（仅开态）+ 埋点 + approved 服务端事件延后记录 ──
@@ -3275,7 +3311,13 @@ async function testDropHome() {
   const home = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/drop-home/page.tsx'), 'utf8');
   const rails = ['RealHomesRail', 'SharedInspirationRail', 'CurrentDropHero', 'DropHeroCta', 'DropInspirationRail']
     .map((n) => fs.readFileSync(path.join(ROOT, `src/components/v2/${n}.tsx`), 'utf8'));
-  ok(!home.includes('/community') && rails.every((src) => !src.includes('/community')), '开态 drop-home 无指向 /community 的链接（页面不存在，一律不渲染入口）');
+  const railsNames = ['RealHomesRail', 'SharedInspirationRail', 'CurrentDropHero', 'DropHeroCta', 'DropInspirationRail'];
+  // 4B 验收缺口 7 落地后：drop-home 的 /community 链接只允许来自 RealHomesRail（真实数据、空不渲染）；
+  // 页面本体与其余组件仍不得硬编码 /community 入口
+  const homeNoRail = home.replace(/<RealHomesRail[^/]*\/>/, '');
+  const railsSansRealHomes = rails.filter((src, i) => railsNames[i] !== 'RealHomesRail');
+  ok(!homeNoRail.includes('/community'), 'drop-home 页面本体无 /community 硬编码入口');
+  ok(railsSansRealHomes.every((src) => !src.includes('/community')), '除 RealHomesRail 外组件无 /community 链接（RealHomesRail 空数据不渲染，验收缺口 7 口径）');
 }
 
 (async () => {

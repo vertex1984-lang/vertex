@@ -8,6 +8,8 @@ import { preorderOf } from '@/data/preorder';
 import V2FabricCrossSell from '@/components/v2/V2FabricCrossSell';
 import PdpEntryRedirect from '@/components/v2/PdpEntryRedirect';
 import SceneSeenInSpace from '@/components/v2/SceneSeenInSpace';
+import CommunityPdpRail from '@/components/v2/CommunityPdpRail';
+import { COMMUNITY_ENABLED } from '@/data/community-flag';
 import { PRODUCTS_DATA, enrichProductsWithShopifyData, isHiddenProduct, MakimooProduct } from '@/data/products';
 import { getVariantGroupOf, isVariantColorHidden } from '@/data/variant-groups';
 import { BEDDING_FABRICS } from '@/data/bedding-fabrics';
@@ -257,6 +259,8 @@ export default function V2ProductDetailPage({ params }: { params: { handle: stri
       {/* 4A（方案 6.2D）：购买主区之后的官方场景入口 "Seen in This Space"——
           含该商品热区的已发布官方场景；开关关闭/无匹配场景时不渲染（与历史 PDP 一致） */}
       <SceneSeenInSpace handle={params.handle} />
+      {/* 4B 验收缺口 7：PDP Real Homes（Verified purchase → Exact item；空不渲染；开关门控） */}
+      {COMMUNITY_ENABLED && <CommunityPdpRail handle={params.handle} />}
       {/* 面料互导轮播（仅 bedding PDP，2026-09-29 用户定："Other High Quality Materials" 横滑卡条，
           与面料二级 PLP 底部同款；数量统计口径与 bedding/[slug] 一致） */}
       {product && product.productType.toLowerCase() === 'bedding' && (
