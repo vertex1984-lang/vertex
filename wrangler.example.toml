@@ -43,6 +43,17 @@ ORDER_WEBHOOK_REVOCATION_ENABLED = "1"
 # 4A 主页 Drop 阶段预览覆盖（preview|preorder|ended|between）——仅预览验收用，生产不设。
 # 不设置时按 admin-preorder 截止时间推导；需要演示其它状态时再取消注释并改值。
 # DROP_PHASE_PREVIEW = "ended"
+# 4B Community（社交四期）：开态预览需要以下三项，缺一不可——
+# - COMMUNITY_ENABLED：页面生成 + 图片读路由总开关（读图片也要它，漏配则图片全部 503）
+# - COMMUNITY_UPLOAD_ENABLED：上传链路（发帖必开）
+# - COMMUNITY_BUCKET：R2 绑定（需在 CF 建桶；本地 wrangler pages dev 会自动模拟）
+# 生产先不配（community 页面不生成、图片读 503 降级）。
+COMMUNITY_ENABLED = "1"
+COMMUNITY_UPLOAD_ENABLED = "1"
+
+[[r2_buckets]]
+binding = "COMMUNITY_BUCKET"
+bucket_name = "REPLACE_WITH_PREVIEW_COMMUNITY_BUCKET_NAME"
 
 [env.production]
 kv_namespaces = [

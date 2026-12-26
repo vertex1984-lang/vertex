@@ -1940,8 +1940,7 @@ class MockCommunityD1 {
     if (S.includes('drop_id = ?')) f.drop = A[i++];
     if (S.includes('style_tags LIKE ?')) f.style = String(A[i++]).replace(/["%]/g, '');
     if (S.includes('color_tags LIKE ?')) f.color = String(A[i++]).replace(/["%]/g, '');
-    const hm = S.match(/handle = '([^']+)'/);
-    if (hm) f.handle = hm[1];
+    if (S.includes('handle = ? COLLATE NOCASE')) f.handle = String(A[i++]).toLowerCase();
     return f;
   }
   async exec(sql, args) {
@@ -2155,7 +2154,8 @@ class MockCommunityD1 {
     }
     if (S.includes("SET status = 'deleted', updated_at = ? WHERE id = ? AND customer_id = ?") && S.includes('community_posts')) {
       const row = this.posts.find((p) => p.id === A[1] && p.customer_id === A[2]);
-      if (!row) return { meta: { changes: 0 } };
+      // 复测 5：已 deleted → changes 0（真实 SQLite 语义；重复删除走 404 同 4A 口径）
+      if (!row || row.status === 'deleted') return { meta: { changes: 0 } };
       row.status = 'deleted'; row.updated_at = A[0];
       return { meta: { changes: 1 } };
     }
@@ -2446,6 +2446,14 @@ async function testCommunityHttp() {
   ok(d1.images.filter((i) => i.post_id === postId).every((i) => i.status === 'removed'), 'F4：作者删除 → 图片随批 removed');
   ok(d1.audit.some((a) => a.entity_id === postId && a.action === 'delete' && a.actor === 'author'), 'F4：作者删除写审计流水');
   ok(bucket.deleted.includes(r2Key), 'F4：作者删除 → R2 对象已删（不永久留桶）');
+  // 复测 5：重复删除自己已删的帖 → 与 4A 评论同口径 404，且不再写流水
+  const delAuditBefore = d1.audit.filter((a) => a.entity_id === postId && a.action === 'delete').length;
+  r = await postIdFn.onRequestDelete({ request: req(`${ORIGIN}/api/community/posts/${postId}`, { method: 'DELETE', cookie: cookieA, secFetchSite: 'same-origin' }), env: envOn, params: { id: postId } });
+  ok(r.status === 404, '重复删除已删帖 → 404（4A 同口径）');
+  ok(d1.audit.filter((a) => a.entity_id === postId && a.action === 'delete').length === delAuditBefore, '重复删除不追加流水');
+  // 复测 2：登录引导 redirect 固定为站内相对路径
+  const formSrc = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommunityNewForm.tsx'), 'utf8');
+  ok(formSrc.includes("v2url('/login/?redirect=/community/new')"), '未登录引导链接带站内相对 redirect=/community/new');
   r = await postsFn.onRequestGet({ request: req(`${ORIGIN}/api/community/posts`, { secFetchSite: 'same-origin' }), env: envOn });
   j = await r.json();
   ok(j.total === 0, '删除后公开列表不可见（7.9）');
@@ -2524,6 +2532,10 @@ async function testCommunityAdmin() {
   ok(item && item.images.length === 1 && item.products.length === 1 && item.consentOriginal && item.consentDisplay && item.authorLabel.startsWith('Member '), '待审条目附大图 r2Key/商品/原创授权确认/Member 显示名');
 
   // (4) approve：帖子 approved + 图片随批 approved + 双审计（流水 + public_api_audit）
+  // 复测 4 前置：pending 帖设 featured → 404 且不写审计
+  const featAuditBefore = d1.audit.filter((a) => a.entity_id === postId && a.action === 'feature').length;
+  r = await adminFeatureFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/feature`, { id: postId, featured: true, moderator: 'ops-1' }), env: adminEnv });
+  ok(r.status === 404 && d1.audit.filter((a) => a.entity_id === postId && a.action === 'feature').length === featAuditBefore, 'pending 帖设 featured → 404 且不写审计（复测 4）');
   r = await adminModFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/moderate`, { id: postId, action: 'approve', moderator: 'ops-1' }), env: adminEnv });
   j = await r.json();
   ok(r.status === 200 && j.ok && j.audited === true, 'approve → 200 + audited');
@@ -2573,6 +2585,10 @@ async function testCommunityAdmin() {
   // 顺手项 6：moderator 限长 ≤64
   r = await adminModFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/moderate`, { id: 'post_none', action: 'unpublish', moderator: 'm'.repeat(600) }), env: adminEnv });
   ok(r.status === 404, '超长 moderator 不报错（截断 ≤64 后走正常 404 流程）');
+  // 复测 4：不存在 / 已 deleted 的 id → 404 且不写 accepted 审计（整批不执行）
+  const approveAuditsForNone = (d1.apiAudits || []).filter((a) => a.entityId === 'post_none').length;
+  r = await adminModFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/moderate`, { id: 'post_none', action: 'approve', moderator: 'ops-1' }), env: adminEnv });
+  ok(r.status === 404 && (d1.apiAudits || []).filter((a) => a.entityId === 'post_none').length === approveAuditsForNone, '不存在 id 审核 → 404 且不写 accepted 审计（复测 4）');
 
   // (8) 404：审核不存在的 id
   r = await adminModFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/moderate`, { id: 'post_none', action: 'approve', moderator: 'ops-1' }), env: adminEnv });
@@ -2662,6 +2678,13 @@ async function testCommunityMyContent() {
   ok(imgRoute.includes('actor.customerId !== post.customer_id') && imgRoute.includes("'private, no-store'"), '作者预览分支：仅本人可读非公开图 + private no-store（缺口 9）');
   const formHtml = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommunityNewForm.tsx'), 'utf8');
   ok((formHtml.match(/htmlFor=/g) || []).length >= 7, '发布表单 label 与控件关联（缺口 10）');
+  // 复测 6：removed 图不渲染缩略图 + onError 防破图
+  ok(myc.includes("img.status !== 'removed'") && myc.includes('onError'), '我的内容：removed 缩略图不渲染 + onError 隐藏（复测 6）');
+  // 复测 1：wrangler 示例与 docs 部署节
+  const wr = fs.readFileSync(path.join(ROOT, 'wrangler.example.toml'), 'utf8');
+  ok(wr.includes('COMMUNITY_ENABLED = "1"') && wr.includes('COMMUNITY_UPLOAD_ENABLED = "1"') && wr.includes('COMMUNITY_BUCKET'), 'wrangler.example.toml preview 含 community 开关与 R2 绑定（复测 1）');
+  const docB = fs.readFileSync(path.join(ROOT, 'docs/social-4b-design.md'), 'utf8');
+  ok(docB.includes('部署所需变量与绑定'), 'docs 部署节（复测 1）');
 
   // (6) 作者预览分支（缺口 9 API 层）：A 可读自己 pending 帖的图，B/游客 404
   const uploadsFnMine = require(path.join(ROOT, 'functions/api/community/uploads.ts'));
@@ -2808,6 +2831,9 @@ async function testRealSqliteD1() {
   ok(pub && pub.images.length === 2 && pub.products.length === 2 && pub.verifiedPurchase === true, 'getApprovedPostPublic 真实联查（图/商品/verified）');
   ok((await cd1.getImageByKey(db, 'community/2026/u1.webp')).id === 'img_r1', 'getImageByKey 真实语义（受控读路由用）');
   ok((await cd1.listApprovedPosts(db, { page: 1, limit: 10, handle: 'h-exact', sort: 'verified' })).total === 1, 'listApprovedPosts 真实语义（handle 反查 + verified 排序）');
+  ok((await cd1.listApprovedPosts(db, { page: 1, limit: 10, handle: 'h-nope' })).total === 0, 'handle 无命中 → total 0（顺手项 3：COUNT 带筛选）');
+  sqlite.prepare("UPDATE community_post_products SET handle='Mixed-Case' WHERE id='cpp_r2'").run();
+  ok((await cd1.listApprovedPosts(db, { page: 1, limit: 10, handle: 'mixed-case' })).total === 1, 'handle 筛选 COLLATE NOCASE（大小写不静默空——PDP 排查项）');
   ok((await cd1.listPostsForAdmin(db, {})).some((r) => r.id === 'rs_1'), 'listPostsForAdmin 真实语义');
 
   // (5) comments 写入路径（4A 表 + community_post 计数联动）

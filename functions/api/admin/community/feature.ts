@@ -20,9 +20,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const id = typeof body.id === 'string' ? body.id : '';
     const featured = body.featured === true;
     const order = Number.isFinite(body.order) ? Math.max(1, Math.min(100, Number(body.order))) : null;
-    const moderator = typeof body.moderator === 'string' && body.moderator.trim() ? body.moderator.trim() : 'admin';
+    const moderator = typeof body.moderator === 'string' && body.moderator.trim() ? body.moderator.trim().slice(0, 64) : 'admin';
     if (!id) return corsJson({ ok: false, error: 'id is required' }, { status: 400 });
     const now = Date.now();
+    // 验收复测 4 同口径：不存在 / 非 approved（pending/deleted 等）→ 404 且不写 accepted 审计
+    const { getPostById } = await import('../../community/_community-d1');
+    const target = await getPostById(env.SOCIAL_D1, id);
+    if (!target || target.status !== 'approved') {
+      return corsJson({ ok: false, error: 'Post not found (only approved/Published posts can be featured)' }, { status: 404 });
+    }
     const statements = [
       setFeaturedStatement(env.SOCIAL_D1, id, featured, featured ? order : null, now),
       moderationAuditStatement(env.SOCIAL_D1, id, featured ? 'feature' : 'unfeature', moderator, null, now),

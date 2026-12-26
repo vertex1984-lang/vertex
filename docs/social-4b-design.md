@@ -235,6 +235,23 @@ VPS Admin 界面另派。其余原问题的**默认做法**（不再问店主，
 - **community_approved 埋点**：审核通过发生在服务端（Admin 接口），客户端埋不了——
   需服务端事件上报方案（GA Measurement Protocol 或运营报表侧统计），与运营报表一起排 4C。
 - **R2 孤儿对象清理**：上传会话 30 分钟过期但从未被任何帖子引用的对象会在桶里残留。
+
+## 8. 部署所需变量与绑定（4B 验收补，2026-12-26）
+
+开态预览（`wrangler pages deploy out --project-name makimoohome-web --branch <分支>` + `--env preview`）需要：
+
+| 项 | 值 | 缺失后果 |
+|---|---|---|
+| var `COMMUNITY_ENABLED` | `"1"` | 页面不生成、**图片读路由 503（已公开帖的图片全部裂图）** |
+| var `COMMUNITY_UPLOAD_ENABLED` | `"1"` | 上传/发帖链路 503 |
+| R2 绑定 `COMMUNITY_BUCKET` | CF 建桶后填 bucket_name | 上传 503、图片读 503 |
+| D1 `SOCIAL_D1` | 已应用 0001→0005 迁移 | community 接口 503 |
+
+示例见 wrangler.example.toml 的 `[env.preview.vars]` + `[[r2_buckets]]`。
+**生产先不配**（默认关：页面不生成、导航无入口、图片读 503 降级，与现状一致）。
+迁移应用：`npx wrangler d1 execute SOCIAL_D1 --file migrations/0005_community_posts.sql`（远端）。
+另注意 `NEXT_PUBLIC_COMMUNITY_ENABLED`（构建期）必须与 `COMMUNITY_ENABLED`（运行时）同时设，
+否则页面生成了但图片读被关（反之则导航入口缺失）。
   清理方式（默认做法，暂不做）：到期清理走 CF Cron Trigger（如每日一次）列 `community/`
   前缀对象，删除「既无 community_post_images 引用、也无未过期 KV 会话」的对象；测试内容
   清理复用同一脚本按 key 前缀批量删。对象删除接口 = R2 binding `delete()`（admin 步骤 c

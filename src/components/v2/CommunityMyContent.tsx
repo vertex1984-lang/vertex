@@ -166,19 +166,24 @@ export default function CommunityMyContent() {
               {p.products.length} linked product{p.products.length === 1 ? '' : 's'}
               {p.verifiedPurchase ? ' · Verified purchase' : ''}
             </p>
-            {/* 验收缺口 9：缩略图（作者分支可读自己的待审图；已删图 404 占位） */}
-            {p.images.length > 0 && (
+            {/* 验收缺口 9：缩略图（作者分支可读自己的待审图；removed 图不渲染、onError 隐藏防破图——复测 6） */}
+            {p.images.filter((img) => img.status !== 'removed').length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">
-                {p.images.map((img) => (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    key={img.id}
-                    src={`/api/community/images/${encodeURIComponent(img.r2Key)}`}
-                    alt={`Photo ${img.position}`}
-                    loading="lazy"
-                    className="h-16 w-16 rounded-lg border border-warm-gray object-cover"
-                  />
-                ))}
+                {p.images
+                  .filter((img) => img.status !== 'removed')
+                  .map((img) => (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      key={img.id}
+                      src={`/api/community/images/${encodeURIComponent(img.r2Key)}`}
+                      alt={`Photo ${img.position}`}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                      className="h-16 w-16 rounded-lg border border-warm-gray object-cover"
+                    />
+                  ))}
               </div>
             )}
             {editing !== p.id && (

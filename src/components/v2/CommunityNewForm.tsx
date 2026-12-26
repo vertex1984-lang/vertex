@@ -170,7 +170,8 @@ export default function CommunityNewForm() {
           submission is reviewed before it appears publicly.
         </p>
         <a
-          href={v2url('/login/')}
+          // F2：登录后回到发布页（LoginForm 支持站内相对 ?redirect=，防开放重定向）
+          href={v2url('/login/?redirect=/community/new')}
           className="mt-8 inline-block rounded-full bg-brand px-8 py-4 text-xs font-semibold text-white hover:opacity-90"
         >
           Sign in to continue

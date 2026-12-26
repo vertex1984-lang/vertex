@@ -199,12 +199,11 @@ export async function listApprovedPosts(
   const where = clauses.join(' AND ');
   const offset = (filters.page - 1) * filters.limit;
 
-  // handle 筛选经 community_post_products 反查（子查询，保持单 SQL 可 Mock 分发）
-  // 顺手项 3：COUNT 同样带 handle 条件——否则 ?handle= 无命中时 total 仍是全部数、hasMore 算错
-  const handleClause = filters.handle
-    ? ` AND id IN (SELECT post_id FROM community_post_products WHERE handle = '${filters.handle.replace(/'/g, "''")}')`
-    : '';
+  // handle 筛选经 community_post_products 反查（COLLATE NOCASE：运营/D1 种子数据大小写
+  // 不一致时不静默空结果——4B 复测 PDP 空显示排查项）；绑定参数，避免内联拼接
+  const handleClause = filters.handle ? ` AND id IN (SELECT post_id FROM community_post_products WHERE handle = ? COLLATE NOCASE)` : '';
   let sql = `SELECT * FROM community_posts WHERE ${where}${handleClause}`;
+  const listArgs = filters.handle ? [...args, filters.handle] : args;
   const order =
     filters.sort === 'verified'
       ? 'verified_purchase DESC, published_at DESC'
@@ -213,11 +212,11 @@ export async function listApprovedPosts(
         : 'featured DESC, published_at DESC';
   sql += ` ORDER BY ${order} LIMIT ${filters.limit} OFFSET ${offset}`;
 
-  const listResult = await db.prepare(sql).bind(...args).all<CommunityPostRow>();
+  const listResult = await db.prepare(sql).bind(...listArgs).all<CommunityPostRow>();
   const rows = listResult.results ?? [];
   const countResult = await db
     .prepare(`SELECT COUNT(*) AS n FROM community_posts WHERE ${where}${handleClause}`)
-    .bind(...args)
+    .bind(...listArgs)
     .first<{ n: number }>();
   const total = Number(countResult?.n ?? 0);
   const posts: PublicCommunityPost[] = [];

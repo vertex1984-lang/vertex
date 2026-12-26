@@ -44,6 +44,13 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       return corsJson({ ok: false, error: 'note is required for reject/request_changes (shown to the author)' }, { status: 400 });
     }
     const now = Date.now();
+    // 验收复测 4：先查状态——不存在 / 已 deleted 的帖整批不执行（图片不被改成 approved、
+    // 不写 accepted 审计）
+    const { getPostById, listProductsForPost } = await import('../../community/_community-d1');
+    const target = await getPostById(env.SOCIAL_D1, id);
+    if (!target || target.status === 'deleted') {
+      return corsJson({ ok: false, error: 'Post not found (deleted posts cannot be moderated)' }, { status: 404 });
+    }
     // 图片状态随帖同步（approve → approved；unpublish/delete → removed；拒绝保持 pending）
     const imageStatus: 'approved' | 'removed' | 'pending' =
       action === 'approve' ? 'approved' : action === 'unpublish' || action === 'delete' ? 'removed' : 'pending';
@@ -54,19 +61,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     if (action === 'approve') {
       try {
         const { verifyPostOrders, verificationStatements: buildStatements } = await import('../../community/_verified');
-        const { getPostById, listProductsForPost } = await import('../../community/_community-d1');
-        const post = await getPostById(env.SOCIAL_D1, id);
-        if (post) {
-          const products = await listProductsForPost(env.SOCIAL_D1, id);
-          if (products.some((p) => p.relation === 'exact')) {
-            const result = await verifyPostOrders(env, post.customer_id, id);
-            // 顺手项 1：核验出错（Admin 未配置/网络/GraphQL 错）→ 不下发核验语句，
-            // 保持提交时的 verified 值，绝不出错把 verified=1 改写成 0
-            if (!(result.postVerified === false && result.error)) {
-              verifiedStatements = buildStatements(env.SOCIAL_D1, id, products, result, now);
-            }
-            verificationMeta = { moderator, note, verified: result.postVerified, error: result.error, matched: result.matched };
+        const products = await listProductsForPost(env.SOCIAL_D1, id);
+        if (products.some((p) => p.relation === 'exact')) {
+          const result = await verifyPostOrders(env, target.customer_id, id);
+          // 顺手项 1：核验出错（Admin 未配置/网络/GraphQL 错）→ 不下发核验语句，
+          // 保持提交时的 verified 值，绝不出错把 verified=1 改写成 0
+          if (!(result.postVerified === false && result.error)) {
+            verifiedStatements = buildStatements(env.SOCIAL_D1, id, products, result, now);
           }
+          verificationMeta = { moderator, note, verified: result.postVerified, error: result.error, matched: result.matched };
         }
       } catch (e) {
         verificationMeta = { moderator, note, verifiedError: (e as Error).message?.slice(0, 200) };
