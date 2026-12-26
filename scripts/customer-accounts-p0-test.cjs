@@ -1971,6 +1971,19 @@ class MockCommunityD1 {
       for (const im of this.images) if (im.post_id === A[1]) { im.status = A[0]; n++; }
       return { meta: { changes: n } };
     }
+    // 4B 步骤 e：订单核验结果落库
+    if (S.includes('UPDATE community_post_products SET order_verified = ?')) {
+      const row = this.products.find((p) => p.id === A[2]);
+      if (!row) return { meta: { changes: 0 } };
+      row.order_verified = A[0]; row.verified_at = A[1];
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('UPDATE community_posts SET verified_purchase = ?')) {
+      const row = this.posts.find((p) => p.id === A[1]);
+      if (!row) return { meta: { changes: 0 } };
+      row.verified_purchase = A[0];
+      return { meta: { changes: 1 } };
+    }
     // 4B 步骤 d：comments 表支持（与 MockCommentsD1 同语义，供 comment-thread 复用同一 D1）
     if (S.includes('INSERT INTO comments')) {
       this.comments.push({
@@ -2588,6 +2601,78 @@ async function testCommunityComments() {
   ok(sceneCount >= 1, 'scene 评论链路回归通过（4A 行为不变）');
 }
 
+// ── 4B 步骤 e：Verified purchase 服务端重算（提交时 + approve 时；前端字段一律忽略）──
+async function testVerifiedPurchase() {
+  section('Verified purchase（4B 步骤 e：Admin 订单重算 / 降级诚实 / 前端不可伪造）');
+  const verified = require(path.join(ROOT, 'functions/api/community/_verified.ts'));
+  const postsFn = require(path.join(ROOT, 'functions/api/community/posts.ts'));
+  const uploads = require(path.join(ROOT, 'functions/api/community/uploads.ts'));
+  const adminModPost = require(path.join(ROOT, 'functions/api/admin/community/moderate.ts'));
+  auth.resetAuthCachesForTest();
+
+  const kv = new MockKV();
+  const d1 = new MockCommunityD1();
+  const bucket = { objects: new Map(), async put(k, v) { this.objects.set(k, { body: v, contentType: 'image/webp' }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) {} };
+  const baseEnv = { ...makeEnv(kv), SOCIAL_D1: d1, COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_BUCKET: bucket };
+  // 未配 SHOPIFY_ADMIN_* → 核验降级（诚实 0），不阻塞发布/审核
+  const envNoAdmin = baseEnv;
+  const adminEnv = { ...baseEnv, ADMIN_API_SECRET: 'secret-k' };
+  const sidA = 'w'.repeat(43);
+  seedSession(kv, sidA, CID_A, { email: 'a@example.com' });
+  const cookieA = `mk_shopify_session=${sidA}`;
+  const EXACT_HANDLE = 'makimoo-queen-bedding-set-4-piece-linen-feel-sketch-rose-ivory-queen-mk-skrose4-ivory-queen';
+
+  // (1) 前端伪造 verified 字段 → 请求体被忽略（入库仍 0）
+  let r = await uploads.onRequestPost({ request: req(`${ORIGIN}/api/community/uploads`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: {} }), env: envNoAdmin });
+  let j = await r.json();
+  const r2Key = j.r2Key;
+  await uploads.onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(r2Key)}`, { method: 'PUT', headers: { Cookie: cookieA, 'Sec-Fetch-Site': 'same-origin' }, body: new Uint8Array([9]).buffer }), env: envNoAdmin });
+  r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'vp1', body: 'Forged verified test', roomType: 'Bedroom', verifiedPurchase: true, images: [{ r2Key }], products: [{ handle: EXACT_HANDLE, relation: 'exact', source: 'order', orderVerified: true }] } }), env: envNoAdmin });
+  j = await r.json();
+  const postId = j.id;
+  ok(r.status === 200 && j.ok, '发帖成功（伪造字段不导致报错）');
+  ok(d1.products.find((p) => p.post_id === postId).order_verified === 0 && d1.posts.find((p) => p.id === postId).verified_purchase === 0, '伪造 verified 字段被忽略：入库 0（服务端唯一数据源）');
+  ok(j.verification && j.verification.error === 'admin-not-configured', '提交时核验：Admin 未配置 → 诚实降级 error 标注（不阻塞发布）');
+
+  // (2) 直接核验函数：注入 fake fetcher → Admin 订单命中 exact handle
+  const fakeFetcher = async (_url, init) => {
+    const bodyQ = JSON.parse(init.body).variables.query || '';
+    if (bodyQ.includes('999')) {
+      // 无匹配订单：买家没买过该商品
+      return { json: async () => ({ data: { orders: { edges: [{ node: { lineItems: { edges: [{ node: { sku: 'OTHER', quantity: 2, product: { handle: 'other-handle' } } }] } } }] } } }) };
+    }
+    return {
+      json: async () => ({
+        data: {
+          orders: {
+            edges: [
+              { node: { lineItems: { edges: [{ node: { sku: 'MK-SKROSE4-IVORY-QUEEN', quantity: 1, product: { handle: EXACT_HANDLE } } }] } } },
+              { node: { lineItems: { edges: [{ node: { sku: 'OTHER', quantity: 2, product: { handle: 'other-handle' } } }] } } },
+            ],
+          },
+        },
+      }),
+    };
+  };
+  kv.store.set('shopify:admin-token', JSON.stringify({ token: 'fake-admin-token', expiresAt: Date.now() + 7200_000 }));
+  const shopEnv = { ...baseEnv, SHOPIFY_ADMIN_SHOP: 'shop.test', SHOPIFY_ADMIN_CLIENT_ID: 'cid', SHOPIFY_ADMIN_CLIENT_SECRET: 'sec' };
+  const hit = await verified.verifyPostOrders(shopEnv, CID_A, postId, fakeFetcher);
+  ok(hit.postVerified === true && hit.map[EXACT_HANDLE] === true && hit.matched.length === 1, '订单行 product.handle 命中 exact → verified（提交/approve 时重算口径）');
+  await d1.batch(verified.verificationStatements(d1, postId, d1.products.filter((p) => p.post_id === postId), hit, Date.now()));
+  ok(d1.products.find((p) => p.post_id === postId && p.relation === 'exact').order_verified === 1, '命中商品 order_verified=1');
+  ok(d1.posts.find((p) => p.id === postId).verified_purchase === 1, '任一 exact 命中 → 帖 verified_purchase=1');
+
+  // (3) miss：订单里没有该 handle → 诚实 0
+  const miss = await verified.verifyPostOrders(shopEnv, 'gid://shopify/Customer/999', postId, fakeFetcher);
+  ok(miss.postVerified === false && miss.map[EXACT_HANDLE] === false, '无匹配订单 → verified 0（不冒充）');
+
+  // (4) approve 时第二次重算：Admin 未配置 → 不阻塞审核（audited + 结果保持）
+  r = await adminModPost.onRequestPost({ request: new Request(`${ORIGIN}/api/admin/community/moderate`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-api-secret': 'secret-k' }, body: JSON.stringify({ id: postId, action: 'approve', moderator: 'ops-1' }) }), env: adminEnv });
+  j = await r.json();
+  ok(r.status === 200 && j.audited === true && d1.posts.find((p) => p.id === postId).status === 'approved', 'approve 成功（核验失败不阻塞审核，裁决口径）');
+  ok((d1.apiAudits || []).some((a) => a.action === 'community.approve' && String(a.metadata || '').includes('verified')), 'public_api_audit metadata 带核验摘要');
+}
+
 /** harness 小工具：批量执行 D1 语句（复用 MockCommunityD1.batch） */
 async function db_batch(d1, statements) {
   await d1.batch(statements);
@@ -2839,6 +2924,7 @@ async function testDropHome() {
     await testCommunityHttp();
     await testCommunityAdmin();
     await testCommunityComments();
+    await testVerifiedPurchase();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);

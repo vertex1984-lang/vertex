@@ -26,7 +26,8 @@ import {
   validateTags,
   type CommunityEnv,
 } from './_http';
-import { findOwnPostByRequestId, insertPendingPost, listApprovedPosts, requireCommunityD1 } from './_community-d1';
+import { findOwnPostByRequestId, insertPendingPost, listApprovedPosts, listProductsForPost, requireCommunityD1 } from './_community-d1';
+import { verificationStatements, verifyPostOrders } from './_verified';
 
 const PAGE_LIMIT_MAX = 20;
 const CREATE_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -174,7 +175,18 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     });
     // 上传会话消费（防同 key 重复挂帖）；对象本体保留至审核（驳回/删除由 admin 步骤清理）
     for (const img of images) await deleteUploadSession(env, img.r2Key);
-    return json({ ok: true, id, status: 'pending', message: 'Your space was submitted and will appear after review.' });
+    // Verified purchase（4B 步骤 e，提交时第一次重算）：只核 exact 商品；Admin API
+    // 未配置/失败 → 保持 0 + 不阻塞发布（降级诚实，approve 时还有第二次重算）
+    let verificationNote: Record<string, unknown> | undefined;
+    try {
+      const products = await listProductsForPost(db, id);
+      if (products.some((p) => p.relation === 'exact')) {
+        const result = await verifyPostOrders(env, actor.customerId, id);
+        await db.batch(verificationStatements(db, id, products, result, Date.now()));
+        verificationNote = { verified: result.postVerified, error: result.error };
+      }
+    } catch { /* 核验失败不阻塞发布 */ }
+    return json({ ok: true, id, status: 'pending', message: 'Your space was submitted and will appear after review.', verification: verificationNote });
   } catch {
     return d1Error();
   }

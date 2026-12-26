@@ -42,10 +42,34 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       return corsJson({ ok: false, error: 'note is required for reject/request_changes (shown to the author)' }, { status: 400 });
     }
     const now = Date.now();
+    // 图片状态随帖同步（approve → approved；unpublish/delete → removed；拒绝保持 pending）
+    const imageStatus: 'approved' | 'removed' | 'pending' =
+      action === 'approve' ? 'approved' : action === 'unpublish' || action === 'delete' ? 'removed' : 'pending';
+    // Verified purchase（4B 步骤 e，approve 时第二次重算）：Admin API 失败不阻塞审核，
+    // 结果保持提交时值（降级诚实，metadata 记录原因）
+    let verifiedStatements: D1PreparedStatement[] = [];
+    let verificationMeta: Record<string, unknown> = { moderator, note };
+    if (action === 'approve') {
+      try {
+        const { verifyPostOrders, verificationStatements: buildStatements } = await import('../../community/_verified');
+        const { getPostById, listProductsForPost } = await import('../../community/_community-d1');
+        const post = await getPostById(env.SOCIAL_D1, id);
+        if (post) {
+          const products = await listProductsForPost(env.SOCIAL_D1, id);
+          if (products.some((p) => p.relation === 'exact')) {
+            const result = await verifyPostOrders(env, post.customer_id, id);
+            verifiedStatements = buildStatements(env.SOCIAL_D1, id, products, result, now);
+            verificationMeta = { moderator, note, verified: result.postVerified, error: result.error, matched: result.matched };
+          }
+        }
+      } catch (e) {
+        verificationMeta = { moderator, note, verifiedError: (e as Error).message?.slice(0, 200) };
+      }
+    }
     const statements = [
       moderatePostStatement(env.SOCIAL_D1, id, action, moderator, note, now),
-      // 图片状态随帖同步（approve → approved；unpublish/delete → removed；拒绝保持 pending）
-      setImageStatusForPostStatement(env.SOCIAL_D1, id, action === 'approve' ? 'approved' : action === 'unpublish' || action === 'delete' ? 'removed' : 'pending'),
+      setImageStatusForPostStatement(env.SOCIAL_D1, id, imageStatus),
+      ...verifiedStatements,
       // 审核专属流水 + public_api_audit（操作人/动作/对象/结果）同批
       moderationAuditStatement(env.SOCIAL_D1, id, action, moderator, note, now),
       await publicAuditStatement(env, request, {
@@ -54,7 +78,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         entityType: 'community_post',
         entityId: id,
         outcome: 'accepted',
-        metadata: { moderator, note },
+        metadata: verificationMeta,
       }),
     ];
     const results = await env.SOCIAL_D1.batch(statements);

@@ -397,6 +397,25 @@ export async function softDeleteOwnPost(
   return (result.meta?.changes ?? 0) > 0;
 }
 
+/** 单商品订单核验结果落库（4B 步骤 e；结果只来自服务端 Admin 订单重算） */
+export function setProductOrderVerifiedStatement(
+  db: D1Database,
+  productId: string,
+  verified: boolean,
+  now: number
+): D1PreparedStatement {
+  return db
+    .prepare(`UPDATE community_post_products SET order_verified = ?, verified_at = ? WHERE id = ?`)
+    .bind(verified ? 1 : 0, verified ? now : null, productId);
+}
+
+/** 帖级 verified_purchase 冗余位（任一 exact 商品命中 = 1） */
+export function setPostVerifiedStatement(db: D1Database, postId: string, verified: boolean): D1PreparedStatement {
+  return db
+    .prepare(`UPDATE community_posts SET verified_purchase = ? WHERE id = ?`)
+    .bind(verified ? 1 : 0, postId);
+}
+
 // ── 审核（admin；moderate 语句可批量 + public_api_audit 同批） ────────────────
 
 export type CommunityModerateAction = 'approve' | 'reject' | 'request_changes' | 'unpublish' | 'delete';
