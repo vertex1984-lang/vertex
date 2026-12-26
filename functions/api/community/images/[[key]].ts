@@ -36,9 +36,12 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
     return new Response(obj.body, {
       status: 200,
       headers: {
-        // key 含 uploadId 一次性写入、内容不可变 → 长缓存；下架联动依赖路由 404 + 审核侧删对象
+        // key 含 uploadId 一次性写入、内容不可变 → 缓存头保持短窗 + 状态可快速失效（见 docs §7）
         'Cache-Control': 'public, max-age=86400',
         'Content-Type': obj.httpMetadata?.contentType || 'image/webp',
+        // 桶内是客户端送来的字节，服务端只信登记时 mime——防 sniff/脚本化使用（lead 2026-12-26）
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'; sandbox",
       },
     });
   } catch {

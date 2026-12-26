@@ -461,6 +461,17 @@ export function setFeaturedStatement(
     .bind(featured ? 1 : 0, featuredOrder, now, id);
 }
 
+/** 图片状态随帖同步语句（approve → approved；unpublish/delete → removed；拒绝保持 pending 供重投） */
+export function setImageStatusForPostStatement(
+  db: D1Database,
+  postId: string,
+  status: 'approved' | 'removed' | 'pending'
+): D1PreparedStatement {
+  return db
+    .prepare(`UPDATE community_post_images SET status = ? WHERE post_id = ?`)
+    .bind(status, postId);
+}
+
 // ── 管理端列表（pending 优先；deleted 默认隐藏，同 4A 口径） ──────────────────
 
 export async function listPostsForAdmin(

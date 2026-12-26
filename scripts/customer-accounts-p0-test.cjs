@@ -1962,6 +1962,15 @@ class MockCommunityD1 {
       this.audit.push({ id: A[0], entity_type: 'community_post', entity_id: A[1], action: A[2], actor: A[3], note: A[4], created_at: A[5] });
       return { meta: { changes: 1 } };
     }
+    if (S.includes('INSERT INTO public_api_audit')) {
+      (this.apiAudits ??= []).push({ requestId: A[1], action: A[2], entityType: A[3], entityId: A[4], metadata: A[8] });
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('UPDATE community_post_images SET status = ?')) {
+      let n = 0;
+      for (const im of this.images) if (im.post_id === A[1]) { im.status = A[0]; n++; }
+      return { meta: { changes: n } };
+    }
     if (S.includes('community_posts WHERE customer_id = ? AND request_id = ?')) {
       const row = this.posts.find((p) => p.customer_id === A[0] && p.request_id === A[1]);
       return row ? { ...row } : null;
@@ -2347,6 +2356,101 @@ async function testCommunityHttp() {
   ok(r.status === 400, '发帖引用不存在会话 → 400');
 }
 
+// ── 4B 步骤 c：admin community 三接口（列表/审核/Featured）+ 图片随帖同步 + 双审计 ──
+async function testCommunityAdmin() {
+  section('Community 管理接口（4B 步骤 c：/api/admin/community/*）');
+  const adminPostsFn = require(path.join(ROOT, 'functions/api/admin/community/posts.ts'));
+  const adminModFn = require(path.join(ROOT, 'functions/api/admin/community/moderate.ts'));
+  const adminFeatureFn = require(path.join(ROOT, 'functions/api/admin/community/feature.ts'));
+  const cd1 = require(path.join(ROOT, 'functions/api/community/_community-d1.ts'));
+  const postsFn = require(path.join(ROOT, 'functions/api/community/posts.ts'));
+  const imagesFn = require(path.join(ROOT, 'functions/api/community/images/[[key]].ts'));
+  auth.resetAuthCachesForTest();
+
+  const kv = new MockKV();
+  const d1 = new MockCommunityD1();
+  const bucket = { objects: new Map(), async put(k, v) { this.objects.set(k, { body: v, contentType: 'image/webp' }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) { (Array.isArray(k) ? k : [k]).forEach((x) => this.objects.delete(x)); } };
+  const envOn = { ...makeEnv(kv), SOCIAL_D1: d1, COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_BUCKET: bucket };
+  const adminEnv = { ...envOn, ADMIN_API_SECRET: 'secret-k' };
+  const sidA = 't'.repeat(43);
+  seedSession(kv, sidA, CID_A, { email: 'a@example.com' });
+  const cookieA = `mk_shopify_session=${sidA}`;
+  const NOW = 1766200000000;
+  const adminReq = (url, withKey) => new Request(url, { headers: withKey ? { 'x-admin-api-secret': 'secret-k' } : {} });
+  const adminPost = (url, payload) => new Request(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-api-secret': 'secret-k' }, body: JSON.stringify(payload) });
+
+  // 准备一帖一图（走真实发布链路）
+  let r = await uploadsFnRef().onRequestPost({ request: req(`${ORIGIN}/api/community/uploads`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { width: 800, height: 1000, mime: 'image/webp' } }), env: envOn });
+  let j = await r.json();
+  const r2Key = j.r2Key;
+  await uploadsFnRef().onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(r2Key)}`, { method: 'PUT', headers: { Cookie: cookieA, 'Sec-Fetch-Site': 'same-origin' }, body: new Uint8Array([1, 2, 3]).buffer }), env: envOn });
+  r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'ca1', body: 'Admin flow test space', roomType: 'Living Room', dropId: 'drop-01', images: [{ r2Key }], products: [{ handle: 'sample-handle', relation: 'exact', source: 'order' }] } }), env: envOn });
+  j = await r.json();
+  const postId = j.id;
+
+  // (1) 无密钥 → 401（三个接口一致）
+  r = await adminPostsFn.onRequestGet({ request: adminReq(`${ORIGIN}/api/admin/community/posts`, false), env: adminEnv });
+  ok(r.status === 401, '管理列表无密钥 → 401');
+  r = await adminModFn.onRequestPost({ request: new Request(`${ORIGIN}/api/admin/community/moderate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: postId, action: 'approve' }) }), env: adminEnv });
+  ok(r.status === 401, '审核无密钥 → 401');
+  r = await adminFeatureFn.onRequestPost({ request: new Request(`${ORIGIN}/api/admin/community/feature`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: postId, featured: true }) }), env: adminEnv });
+  ok(r.status === 401, 'Featured 无密钥 → 401');
+
+  // (2) request_changes 无 note → 400（驳回原因必填，供"我的内容"展示）
+  r = await adminModFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/moderate`, { id: postId, action: 'request_changes', moderator: 'ops-1' }), env: adminEnv });
+  ok(r.status === 400, 'request_changes 缺 note → 400');
+  r = await adminModFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/moderate`, { id: postId, action: 'bad-action' }), env: adminEnv });
+  ok(r.status === 400, '非法 action → 400');
+
+  // (3) 管理列表（对密钥）：pending 优先，附图片/商品/consent/作者显示名
+  r = await adminPostsFn.onRequestGet({ request: adminReq(`${ORIGIN}/api/admin/community/posts`, true), env: adminEnv });
+  j = await r.json();
+  const item = (j.items || []).find((i) => i.id === postId);
+  ok(r.status === 200 && item && item.status === 'pending' && item.statusDisplay === 'Pending review', '管理列表可见 pending（statusDisplay 口径）');
+  ok(item && item.images.length === 1 && item.products.length === 1 && item.consentOriginal && item.consentDisplay && item.authorLabel.startsWith('Member '), '待审条目附大图 r2Key/商品/原创授权确认/Member 显示名');
+
+  // (4) approve：帖子 approved + 图片随批 approved + 双审计（流水 + public_api_audit）
+  r = await adminModFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/moderate`, { id: postId, action: 'approve', moderator: 'ops-1' }), env: adminEnv });
+  j = await r.json();
+  ok(r.status === 200 && j.ok && j.audited === true, 'approve → 200 + audited');
+  ok(d1.posts.find((p) => p.id === postId).status === 'approved' && d1.posts.find((p) => p.id === postId).published_at > 0, 'approve 后 status=approved（=Published）+ published_at');
+  ok(d1.images.every((i) => i.post_id === postId && i.status === 'approved'), '图片随批 approved（公开读联动）');
+  ok(d1.audit.some((a) => a.entity_id === postId && a.action === 'approve' && a.actor === 'ops-1'), 'community_moderation_audit 有 approve 流水');
+  ok((d1.apiAudits || []).some((a) => a.action === 'community.approve' && a.entityId === postId), 'public_api_audit 有 community.approve 记录（双审计）');
+
+  // (5) 图片受控读：approved 帖的 approved 图 → 200 + nosniff/CSP 头（lead 2026-12-26）
+  r = await imagesFn.onRequestGet({ request: req(`${ORIGIN}/api/community/images/${encodeURIComponent(r2Key)}`), env: envOn, params: { key: r2Key } });
+  ok(r.status === 200 && r.headers.get('X-Content-Type-Options') === 'nosniff' && (r.headers.get('Content-Security-Policy') || '').includes("default-src 'none'; sandbox"), '图片 200 带 nosniff + CSP sandbox 头（客户端字节不当作脚本）');
+
+  // (6) Feature：仅 approved 可设；再验证列表展示
+  r = await adminFeatureFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/feature`, { id: postId, featured: true, order: 1, moderator: 'ops-1' }), env: adminEnv });
+  j = await r.json();
+  ok(r.status === 200 && j.ok && j.featured === true, 'Feature 设置成功');
+  ok(d1.posts.find((p) => p.id === postId).featured === 1 && d1.posts.find((p) => p.id === postId).featured_order === 1, 'featured/featured_order 落库');
+  ok(d1.audit.some((a) => a.entity_id === postId && a.action === 'feature'), 'feature 进审核流水');
+  r = await adminFeatureFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/feature`, { id: 'post_nonexist', featured: true }), env: adminEnv });
+  ok(r.status === 404, 'Feature 不存在/非 approved 帖 → 404');
+
+  // (7) unpublish：下架 + 图片随批 removed → 公开读即刻 404（7.9）
+  r = await adminModFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/moderate`, { id: postId, action: 'unpublish', moderator: 'ops-1' }), env: adminEnv });
+  ok(r.status === 200 && d1.posts.find((p) => p.id === postId).status === 'unpublished', 'unpublish → unpublished');
+  ok(d1.images.every((i) => i.post_id === postId && i.status === 'removed'), '图片随批 removed');
+  r = await imagesFn.onRequestGet({ request: req(`${ORIGIN}/api/community/images/${encodeURIComponent(r2Key)}`), env: envOn, params: { key: r2Key } });
+  ok(r.status === 404, '下架后图片公开读即刻 404（审核态联动）');
+  r = await adminPostsFn.onRequestGet({ request: adminReq(`${ORIGIN}/api/admin/community/posts`, true), env: adminEnv });
+  j = await r.json();
+  ok((j.items || []).some((i) => i.id === postId && i.status === 'unpublished'), '下架帖对管理端仍可见（可恢复）');
+
+  // (8) 404：审核不存在的 id
+  r = await adminModFn.onRequestPost({ request: adminPost(`${ORIGIN}/api/admin/community/moderate`, { id: 'post_none', action: 'approve', moderator: 'ops-1' }), env: adminEnv });
+  ok(r.status === 404, '审核不存在帖 → 404');
+}
+
+/** testCommunityAdmin 用的延迟引用（uploads 在同文件上方已 require） */
+function uploadsFnRef() {
+  return require(path.join(ROOT, 'functions/api/community/uploads.ts'));
+}
+
 /** harness 小工具：批量执行 D1 语句（复用 MockCommunityD1.batch） */
 async function db_batch(d1, statements) {
   await d1.batch(statements);
@@ -2596,6 +2700,7 @@ async function testDropHome() {
     await testCommentThread();
     await testCommunityData();
     await testCommunityHttp();
+    await testCommunityAdmin();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);

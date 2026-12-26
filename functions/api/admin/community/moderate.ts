@@ -1,0 +1,67 @@
+/**
+ * POST /api/admin/community/moderate —— Community 帖审核操作（4B 步骤 c，方案 7.5）。
+ * 鉴权与审计口径与现有 /api/admin/* 一致（adminAuthorized + public_api_audit 同批）。
+ * body: { id, action: 'approve' | 'reject' | 'request_changes' | 'unpublish' | 'delete',
+ *         moderator, note? }
+ * - approve → approved（=Published，公开；图片随批 approved）；
+ * - reject / request_changes → rejected（note 必填，写回 rejection_note 供"我的内容"展示；
+ *   图片保持 pending 供作者重投）；
+ * - unpublish → unpublished（下架，图片随批 removed）；
+ * - delete → deleted（删除，图片随批 removed；R2 对象清理在删除路径执行——见 docs 延后清单）。
+ * 操作、图片状态同步、审核流水（community_moderation_audit）与 public_api_audit 同一 D1 batch。
+ */
+import { corsJson, corsPreflight } from '../../_cors';
+import { publicAuditStatement, publicError, readJsonBody, adminAuthorized, type BuyerApiEnv } from '../../_buyer';
+import type { CommunityEnv } from '../../community/_http';
+import {
+  moderationAuditStatement,
+  moderatePostStatement,
+  setImageStatusForPostStatement,
+  type CommunityModerateAction,
+} from '../../community/_community-d1';
+
+interface Env extends BuyerApiEnv, CommunityEnv {}
+
+const ACTIONS: readonly CommunityModerateAction[] = ['approve', 'reject', 'request_changes', 'unpublish', 'delete'];
+
+export const onRequestOptions: PagesFunction<Env> = async () => corsPreflight();
+
+export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+  try {
+    if (!await adminAuthorized(request, env)) return corsJson({ ok: false, error: 'Not authorized' }, { status: 401 });
+    if (!env.SOCIAL_D1) return corsJson({ ok: false, error: 'D1 is unavailable' }, { status: 503 });
+    const body = await readJsonBody(request);
+    const id = typeof body.id === 'string' ? body.id : '';
+    const action = typeof body.action === 'string' ? (body.action as CommunityModerateAction) : ('' as CommunityModerateAction);
+    const moderator = typeof body.moderator === 'string' && body.moderator.trim() ? body.moderator.trim() : 'admin';
+    const note = typeof body.note === 'string' && body.note.trim() ? body.note.trim().slice(0, 500) : null;
+    if (!id || !ACTIONS.includes(action)) {
+      return corsJson({ ok: false, error: 'id and action (approve|reject|request_changes|unpublish|delete) are required' }, { status: 400 });
+    }
+    if ((action === 'reject' || action === 'request_changes') && !note) {
+      return corsJson({ ok: false, error: 'note is required for reject/request_changes (shown to the author)' }, { status: 400 });
+    }
+    const now = Date.now();
+    const statements = [
+      moderatePostStatement(env.SOCIAL_D1, id, action, moderator, note, now),
+      // 图片状态随帖同步（approve → approved；unpublish/delete → removed；拒绝保持 pending）
+      setImageStatusForPostStatement(env.SOCIAL_D1, id, action === 'approve' ? 'approved' : action === 'unpublish' || action === 'delete' ? 'removed' : 'pending'),
+      // 审核专属流水 + public_api_audit（操作人/动作/对象/结果）同批
+      moderationAuditStatement(env.SOCIAL_D1, id, action, moderator, note, now),
+      await publicAuditStatement(env, request, {
+        requestId: crypto.randomUUID(),
+        action: `community.${action}`,
+        entityType: 'community_post',
+        entityId: id,
+        outcome: 'accepted',
+        metadata: { moderator, note },
+      }),
+    ];
+    const results = await env.SOCIAL_D1.batch(statements);
+    const changed = (results[0]?.meta as { changes?: number } | undefined)?.changes ?? 0;
+    if (changed === 0) return corsJson({ ok: false, error: 'Post not found' }, { status: 404 });
+    return corsJson({ ok: true, id, action, moderatedBy: moderator, audited: true });
+  } catch (error) {
+    return publicError(error);
+  }
+};
