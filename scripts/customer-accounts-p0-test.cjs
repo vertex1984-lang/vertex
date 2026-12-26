@@ -1923,6 +1923,297 @@ class MockCommentsD1 {
   async batch(statements) { const out = []; for (const st of statements) out.push(await st.run()); return out; }
 }
 
+// ── 4B 步骤 a：community_posts 四表 D1 层 Mock（SQL 分发按空白归一匹配，同 MockCommentsD1 风格）──
+class MockCommunityD1 {
+  constructor() { this.posts = []; this.images = []; this.products = []; this.audit = []; this.comments = []; }
+  filterList(S, A) {
+    let i = 0;
+    const f = { room: undefined, drop: undefined, style: undefined, color: undefined, handle: undefined };
+    if (S.includes('room_type = ?')) f.room = A[i++];
+    if (S.includes('drop_id = ?')) f.drop = A[i++];
+    if (S.includes('style_tags LIKE ?')) f.style = String(A[i++]).replace(/["%]/g, '');
+    if (S.includes('color_tags LIKE ?')) f.color = String(A[i++]).replace(/["%]/g, '');
+    const hm = S.match(/handle = '([^']+)'/);
+    if (hm) f.handle = hm[1];
+    return f;
+  }
+  async exec(sql, args) {
+    const A = args;
+    const S = sql.replace(/\s+/g, ' ');
+    if (S.includes('INSERT INTO community_posts (')) {
+      this.posts.push({
+        id: A[0], customer_id: A[1], post_type: 'real_home', body: A[2], room_type: A[3],
+        style_tags: A[4], color_tags: A[5], drop_id: A[6], status: 'pending',
+        consent_original: 1, consent_display: 1, verified_purchase: 0, featured: 0, featured_order: null,
+        comment_count: 0, rejection_note: null, request_id: A[7], created_at: A[8], updated_at: A[9],
+        published_at: null, moderated_at: null, moderated_by: null,
+      });
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('INSERT INTO community_post_images')) {
+      this.images.push({ id: A[0], post_id: A[1], r2_key: A[2], position: A[3], width: A[4], height: A[5], mime: A[6], alt: A[7], status: 'pending', created_at: A[8] });
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('INSERT INTO community_post_products')) {
+      this.products.push({ id: A[0], post_id: A[1], handle: A[2], relation: A[3], source: A[4], order_verified: 0, verified_at: null, position: A[5] });
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('INSERT INTO community_moderation_audit')) {
+      this.audit.push({ id: A[0], entity_type: 'community_post', entity_id: A[1], action: A[2], actor: A[3], note: A[4], created_at: A[5] });
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('community_posts WHERE customer_id = ? AND request_id = ?')) {
+      const row = this.posts.find((p) => p.customer_id === A[0] && p.request_id === A[1]);
+      return row ? { ...row } : null;
+    }
+    if (S.includes('SELECT * FROM community_posts WHERE id = ?')) {
+      const row = this.posts.find((p) => p.id === A[0]);
+      return row ? { ...row } : null;
+    }
+    if (S.includes("CASE status WHEN 'pending'") && S.includes('FROM community_posts')) {
+      let i = 0;
+      const f = { status: undefined, drop: undefined };
+      if (S.includes('status = ?')) f.status = A[i++];
+      if (S.includes('drop_id = ?')) f.drop = A[i++];
+      const rows = this.posts
+        .filter((p) => p.status !== 'deleted')
+        .filter((p) => (f.status ? p.status === f.status : true))
+        .filter((p) => (f.drop ? p.drop_id === f.drop : true))
+        .sort((a, b) => ((a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)) || (b.created_at - a.created_at));
+      return { results: rows.map((r) => ({ ...r })) };
+    }
+    if (S.includes('FROM community_post_images WHERE post_id')) {
+      return { results: this.images.filter((im) => im.post_id === A[0]).sort((a, b) => a.position - b.position).map((r) => ({ ...r })) };
+    }
+    if (S.includes('FROM community_post_products WHERE post_id')) {
+      return { results: this.products.filter((p) => p.post_id === A[0]).sort((a, b) => a.position - b.position).map((r) => ({ ...r })) };
+    }
+    if (S.startsWith('SELECT * FROM community_posts WHERE')) {
+      const f = this.filterList(S, A);
+      const lm = S.match(/LIMIT (\d+) OFFSET (\d+)/);
+      const sortVerified = S.includes('verified_purchase DESC');
+      const sortLoved = S.includes('comment_count DESC');
+      let rows = this.posts.filter((p) => p.status === 'approved');
+      if (f.room) rows = rows.filter((p) => p.room_type === f.room);
+      if (f.drop) rows = rows.filter((p) => p.drop_id === f.drop);
+      if (f.style) rows = rows.filter((p) => JSON.parse(p.style_tags).includes(f.style));
+      if (f.color) rows = rows.filter((p) => JSON.parse(p.color_tags).includes(f.color));
+      if (f.handle) {
+        const ids = new Set(this.products.filter((p) => p.handle === f.handle).map((p) => p.post_id));
+        rows = rows.filter((p) => ids.has(p.id));
+      }
+      rows = rows.sort((a, b) => (sortVerified ? (b.verified_purchase - a.verified_purchase) || (b.published_at - a.published_at)
+        : sortLoved ? (b.comment_count - a.comment_count) || (b.published_at - a.published_at)
+        : (b.featured - a.featured) || (b.published_at - a.published_at)));
+      const limit = lm ? Number(lm[1]) : 20;
+      const offset = lm ? Number(lm[2]) : 0;
+      return { results: rows.slice(offset, offset + limit).map((r) => ({ ...r })) };
+    }
+    if (S.includes('SELECT * FROM community_posts WHERE id = ?')) {
+      const row = this.posts.find((p) => p.id === A[0]);
+      return row ? { ...row } : null;
+    }
+    if (S.includes('FROM community_post_images WHERE post_id')) {
+      return { results: this.images.filter((im) => im.post_id === A[0]).sort((a, b) => a.position - b.position).map((r) => ({ ...r })) };
+    }
+    if (S.includes('FROM community_post_products WHERE post_id')) {
+      return { results: this.products.filter((p) => p.post_id === A[0]).sort((a, b) => a.position - b.position).map((r) => ({ ...r })) };
+    }
+    if (S.includes('SELECT COUNT(*) AS n FROM community_posts')) {
+      const f = this.filterList(S, A);
+      let rows = this.posts.filter((p) => p.status === 'approved');
+      if (f.room) rows = rows.filter((p) => p.room_type === f.room);
+      if (f.drop) rows = rows.filter((p) => p.drop_id === f.drop);
+      if (f.style) rows = rows.filter((p) => JSON.parse(p.style_tags).includes(f.style));
+      if (f.color) rows = rows.filter((p) => JSON.parse(p.color_tags).includes(f.color));
+      return { n: rows.length };
+    }
+    if (S.includes('community_posts WHERE customer_id = ? AND request_id = ?')) {
+      const row = this.posts.find((p) => p.customer_id === A[0] && p.request_id === A[1]);
+      return row ? { ...row } : null;
+    }
+    if (S.includes("status IN ('draft', 'rejected', 'unpublished')")) {
+      const row = this.posts.find((p) => p.id === A[A.length - 2] && p.customer_id === A[A.length - 1]);
+      if (!row || !['draft', 'rejected', 'unpublished'].includes(row.status)) return { meta: { changes: 0 } };
+      row.status = 'pending';
+      row.updated_at = A[0];
+      let ai = 1;
+      if (S.includes('body = ?')) row.body = A[ai++];
+      if (S.includes('room_type = ?')) row.room_type = A[ai++];
+      if (S.includes('style_tags = ?')) { row.style_tags = A[ai++]; }
+      if (S.includes('color_tags = ?')) { row.color_tags = A[ai++]; }
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes("SET status = 'deleted', updated_at = ? WHERE id = ? AND customer_id = ?")) {
+      const row = this.posts.find((p) => p.id === A[1] && p.customer_id === A[2]);
+      if (!row) return { meta: { changes: 0 } };
+      row.status = 'deleted'; row.updated_at = A[0];
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('SET status = ?, rejection_note = ?')) {
+      const row = this.posts.find((p) => p.id === A[A.length - 1]);
+      if (!row) return { meta: { changes: 0 } };
+      const action = A[5];
+      row.status = action === 'approve' ? 'approved' : action === 'reject' || action === 'request_changes' ? 'rejected'
+        : action === 'unpublish' ? 'unpublished' : 'deleted';
+      row.rejection_note = A[1];
+      row.moderated_at = A[2]; row.moderated_by = A[3]; row.updated_at = A[4];
+      if (action === 'approve') row.published_at = A[6];
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('SET featured = ?')) {
+      const row = this.posts.find((p) => p.id === A[3]);
+      if (!row || row.status !== 'approved') return { meta: { changes: 0 } };
+      row.featured = A[0]; row.featured_order = A[1]; row.updated_at = A[2];
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes("CASE status WHEN 'pending'") && S.includes('FROM community_posts')) {
+      let i = 0;
+      const f = { status: undefined, drop: undefined };
+      if (S.includes('status = ?')) f.status = A[i++];
+      if (S.includes('drop_id = ?')) f.drop = A[i++];
+      const rows = this.posts
+        .filter((p) => p.status !== 'deleted')
+        .filter((p) => (f.status ? p.status === f.status : true))
+        .filter((p) => (f.drop ? p.drop_id === f.drop : true))
+        .sort((a, b) => ((a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)) || (b.created_at - a.created_at));
+      return { results: rows.map((r) => ({ ...r })) };
+    }
+    if (S.includes('UPDATE community_posts SET comment_count')) {
+      const postId = A[0];
+      const row = this.posts.find((p) => p.id === postId);
+      if (!row) return { meta: { changes: 0 } };
+      row.comment_count = this.comments.filter((c) => c.target_type === 'community_post' && c.target_id === postId && c.status === 'approved').length;
+      return { meta: { changes: 1 } };
+    }
+    throw new Error('MockCommunityD1: unsupported SQL ' + sql.slice(0, 60));
+  }
+  prepare(sql) {
+    const self = this;
+    return {
+      bind(...args) {
+        return {
+          async all() { const r = await self.exec(sql, args); return { results: r.results ?? [], meta: r.meta }; },
+          async first() { return self.exec(sql, args); },
+          async run() { return self.exec(sql, args); },
+        };
+      },
+    };
+  }
+  async batch(statements) { const out = []; for (const st of statements) out.push(await st.run()); return out; }
+}
+
+// ── 4B 步骤 a：community 四表 D1 层（pending 必审 / 幂等 / 归属 / 审核语句 / 审计流水）──
+async function testCommunityData() {
+  section('Community D1 层（4B 步骤 a：migrations/0005 四表访问层）');
+  const cd1 = require(path.join(ROOT, 'functions/api/community/_community-d1.ts'));
+  const d1 = new MockCommunityD1();
+  const db = d1;
+  const NOW = 1766000000000;
+  const IMG = (n) => ({ id: `img_${n}`, r2Key: `community/2026/12/u${n}.webp`, position: n, width: 1200, height: 1600, mime: 'image/webp', alt: null });
+
+  // (1) 发布 → pending（全量必审）+ 图片/商品/审计流水同批；verified 字段默认 0
+  await cd1.insertPendingPost(db, {
+    id: 'post_1', customerId: CID_A, body: 'Our bedroom with the ivory set', roomType: 'Bedroom',
+    styleTags: ['farmhouse'], colorTags: ['cream'], dropId: 'drop-01', requestId: 'pr1',
+    images: [IMG(1), IMG(2)],
+    products: [
+      { id: 'cpp_1', handle: 'h-exact', relation: 'exact', source: 'order', position: 0 },
+      { id: 'cpp_2', handle: 'h-similar', relation: 'similar', source: 'search', position: 1 },
+    ],
+    now: NOW,
+  });
+  ok(d1.posts.length === 1 && d1.posts[0].status === 'pending', '发布 → status=pending（全量必审，未审核不公开）');
+  ok(d1.posts[0].verified_purchase === 0 && d1.products.every((p) => p.order_verified === 0), 'verified 字段入库默认 0（服务端重算，前端不可指定）');
+  ok(d1.images.filter((i) => i.post_id === 'post_1').length === 2 && d1.products.filter((p) => p.post_id === 'post_1').length === 2, '图片/商品关联同批落库');
+  ok(d1.audit.some((a) => a.entity_id === 'post_1' && a.action === 'submit'), 'submit 进审核流水（community_moderation_audit）');
+
+  // (2) 幂等：同账号同 requestId
+  const own = await cd1.findOwnPostByRequestId(db, CID_A, 'pr1');
+  ok(own && own.id === 'post_1', 'UNIQUE(customer_id, request_id) 前置查命中既有记录');
+
+  // (3) 公开读：pending 不可见；approved 可见（库内 approved = 页面 Published）
+  ok((await cd1.getApprovedPostPublic(db, 'post_1')) === null, 'pending 公开读 → null（未审核不可读）');
+  ok(cd1.STATUS_DISPLAY.approved === 'Published' && cd1.STATUS_DISPLAY.pending === 'Pending review', '状态显示口径：approved=Published（lead 裁决）');
+  await db.exec(`UPDATE community_posts SET status = ?, rejection_note = ?, moderated_at = ?, moderated_by = ?, updated_at = ?, published_at = CASE WHEN ? = 'approve' THEN ? ELSE published_at END WHERE id = ?`, ['approved', null, NOW + 1, 'admin', NOW + 1, 'approve', NOW + 1, 'post_1']);
+  if (process.env.COMMUNITY_DEBUG) console.log('  [debug] post1 after approve:', JSON.stringify(d1.posts[0]));
+  const pub = await cd1.getApprovedPostPublic(db, 'post_1');
+  ok(pub && pub.id === 'post_1' && pub.verifiedPurchase === false, 'approve 后公开读可见（未验购不冒充 Verified）');
+
+  // (4) 图片状态：approved 才进公开形状，removed 不进（审核同步由 admin 接口完成，见步骤 c）
+  d1.images.find((i) => i.id === 'img_1').status = 'approved';
+  d1.images.find((i) => i.id === 'img_2').status = 'removed';
+  const pub2 = await cd1.getApprovedPostPublic(db, 'post_1');
+  ok(pub2.images.length === 1 && pub2.images[0].id === 'img_1' && pub2.images[0].url.startsWith('/api/community/images/'), 'removed 图片不进公开形状；URL 走受控读路由');
+
+  // (5) 列表：latest 默认 + verified 排序 + 筛选 + handle 反查 + 分页
+  await cd1.insertPendingPost(db, {
+    id: 'post_2', customerId: CID_B, body: 'Living room vibes', roomType: 'Living Room',
+    styleTags: ['modern'], colorTags: ['grey'], dropId: null, requestId: 'pr2',
+    images: [IMG(3)], products: [{ id: 'cpp_3', handle: 'h-exact', relation: 'exact', source: 'search', position: 0 }],
+    now: NOW + 2,
+  });
+  await db.exec(`UPDATE community_posts SET status = ?, rejection_note = ?, moderated_at = ?, moderated_by = ?, updated_at = ?, published_at = CASE WHEN ? = 'approve' THEN ? ELSE published_at END WHERE id = ?`, ['approved', null, NOW + 3, 'admin', NOW + 3, 'approve', NOW + 3, 'post_2']);
+  d1.products.find((p) => p.id === 'cpp_1').order_verified = 1;
+  d1.posts.find((p) => p.id === 'post_1').verified_purchase = 1;
+  const all = await cd1.listApprovedPosts(db, { page: 1, limit: 10 });
+  ok(all.total === 2 && all.posts[0].id === 'post_2', 'Latest 排序（published_at 新→旧）');
+  const ver = await cd1.listApprovedPosts(db, { page: 1, limit: 10, sort: 'verified' });
+  ok(ver.posts[0].id === 'post_1' && ver.posts[0].verifiedPurchase === true, 'Verified Purchases 排序置前');
+  const byRoom = await cd1.listApprovedPosts(db, { page: 1, limit: 10, roomType: 'Bedroom' });
+  ok(byRoom.total === 1 && byRoom.posts[0].id === 'post_1', 'Room 筛选');
+  const byHandle = await cd1.listApprovedPosts(db, { page: 1, limit: 10, handle: 'h-exact' });
+  ok(byHandle.total === 2, 'Product 筛选经 community_post_products 反查');
+  const page1 = await cd1.listApprovedPosts(db, { page: 1, limit: 1 });
+  ok(page1.posts.length === 1 && page1.hasMore === true, 'Load more 分页（hasMore）');
+
+  // (6) 作者编辑：rejected/unpublished 可编辑并回 pending；approved 不可编辑；跨账号零权限
+  await db.exec(`UPDATE community_posts SET status = ?, rejection_note = ?, moderated_at = ?, moderated_by = ?, updated_at = ?, published_at = CASE WHEN ? = 'approve' THEN ? ELSE published_at END WHERE id = ?`, ['rejected', 'Please add brighter photos', NOW + 4, 'admin', NOW + 4, 'reject', NOW + 4, 'post_2']);
+  ok(await cd1.updateOwnPost(db, { id: 'post_2', customerId: CID_B, body: 'Updated body', now: NOW + 5 }) === true, '作者编辑 rejected 帖 → 回 pending（重投必审）');
+  ok((await cd1.getPostById(db, 'post_2')).status === 'pending', '编辑后状态回 pending');
+  ok(await cd1.updateOwnPost(db, { id: 'post_1', customerId: CID_A, body: 'x', now: NOW + 5 }) === false, 'approved(Published) 帖不可走编辑重投路径');
+  ok(await cd1.updateOwnPost(db, { id: 'post_2', customerId: CID_A, body: 'x', now: NOW + 5 }) === false, '跨账号编辑零权限');
+
+  // (7) 作者软删除：仅本人；跨账号 0 变更
+  ok(await cd1.softDeleteOwnPost(db, 'post_2', CID_A, NOW + 6) === false, '跨账号删除零权限（changes=0）');
+  ok(await cd1.softDeleteOwnPost(db, 'post_2', CID_B, NOW + 6) === true, '作者软删除成功');
+
+  // (8) 审核语句批量：approve 写 published_at；unpublish；审计语句与 feature 同批
+  const stmts = [
+    cd1.moderatePostStatement(db, 'post_2', 'approve', 'admin', null, NOW + 7),
+    cd1.moderationAuditStatement(db, 'post_2', 'approve', 'admin', null, NOW + 7),
+    cd1.setFeaturedStatement(db, 'post_2', true, 1, NOW + 7),
+  ];
+  await db.batch(stmts);
+  const p2 = await cd1.getPostById(db, 'post_2');
+  ok(p2.status === 'approved' && p2.published_at === NOW + 7 && p2.featured === 1 && p2.featured_order === 1, 'approve 语句：published_at + Featured 落库');
+  ok(d1.audit.some((a) => a.entity_id === 'post_2' && a.action === 'approve' && a.actor === 'admin'), '审核动作进流水（actor/note）');
+
+  // (9) 管理端列表：pending 优先 + deleted 隐藏
+  await cd1.insertPendingPost(db, { id: 'post_3', customerId: CID_A, body: 'third', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'pr3', images: [], products: [], now: NOW + 8 });
+  const adminList = await cd1.listPostsForAdmin(db, {});
+  ok(adminList[0].id === 'post_3' && !adminList.some((p) => p.status === 'deleted'), '管理端列表 pending 优先、deleted 隐藏');
+
+  // (10) 评论计数冗余字段与 0004 comments 表联动
+  d1.comments.push(
+    { target_type: 'community_post', target_id: 'post_1', status: 'approved' },
+    { target_type: 'community_post', target_id: 'post_1', status: 'approved' },
+    { target_type: 'community_post', target_id: 'post_1', status: 'pending' }
+  );
+  await cd1.recountCommentsStatement(db, 'post_1').run();
+  ok(d1.posts.find((p) => p.id === 'post_1').comment_count === 2, 'comment_count 只统计 approved（pending 不计）');
+
+  // (11) 无 D1 降级 + 迁移文件守卫
+  const miss = cd1.communityD1Missing();
+  const missBody = await miss.json();
+  ok(miss.status === 503 && missBody.retryable === true, 'communityD1Missing → 503 retryable（同 4A 降级口径）');
+  const mig = fs.readFileSync(path.join(ROOT, 'migrations/0005_community_posts.sql'), 'utf8');
+  for (const t of ['community_posts', 'community_post_images', 'community_post_products', 'community_moderation_audit']) {
+    ok(mig.includes(`CREATE TABLE IF NOT EXISTS ${t} (`), `迁移含 ${t} 建表`);
+  }
+  ok(mig.includes("UNIQUE(customer_id, request_id)") && mig.includes("CHECK (position BETWEEN 1 AND 6)"), '迁移保留幂等唯一键 + 图片 1–6 张约束');
+}
+
 async function testCommentThread() {
   section('统一评论服务 comment-thread/comment-report（4A 任务6：pending 审核/幂等/单层回复/软删除/举报）');
   const thread = require(path.join(ROOT, 'functions/api/social/comment-thread.ts'));
@@ -2165,6 +2456,7 @@ async function testDropHome() {
     await testSeenInSpace();
     await testDropHome();
     await testCommentThread();
+    await testCommunityData();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);

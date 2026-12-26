@@ -1,0 +1,486 @@
+/**
+ * Community Real Homes D1 数据访问层（4B 步骤 a，方案 7.7；lead 裁决 2026-12-26）。
+ *
+ * 独立于店主的 _d1.ts（owner 范围不动），只服务 migrations/0005_community_posts.sql 的
+ * community_posts / community_post_images / community_post_products / community_moderation_audit
+ * 四张表；评论走 4A 的 _comments-d1.ts（target_type='community_post'）。铁律：
+ * - 公开接口只返回 status='approved'（页面上显示 Published——lead 裁决口径）；
+ * - 写入 status='pending'（全量必审）；
+ * - (customer_id, request_id) UNIQUE 幂等——重复提交返回既有记录，不报错；
+ * - 作者编辑/软删除（status='deleted'）只动自己的帖子（WHERE 带 customer_id）；
+ * - verified_purchase / order_verified 一律服务端重算，本层不接收前端传入；
+ * - 审核操作经 community_moderation_audit 流水 + public_api_audit（调用方批量写）。
+ */
+
+import type { SocialEnv } from '../social/_shared';
+import { publicAuthor } from '../social/_comments-d1';
+
+export type CommunityPostStatus =
+  | 'draft'
+  | 'pending'
+  | 'approved'
+  | 'rejected'
+  | 'unpublished'
+  | 'deleted';
+export const COMMUNITY_POST_STATUSES: readonly CommunityPostStatus[] = [
+  'draft',
+  'pending',
+  'approved',
+  'rejected',
+  'unpublished',
+  'deleted',
+];
+/** 库内 approved = 页面显示 Published（lead 裁决 2026-12-26） */
+export const STATUS_DISPLAY: Record<CommunityPostStatus, string> = {
+  draft: 'Draft',
+  pending: 'Pending review',
+  approved: 'Published',
+  rejected: 'Rejected',
+  unpublished: 'Unpublished',
+  deleted: 'Deleted',
+};
+
+export interface CommunityPostRow {
+  id: string;
+  customer_id: string;
+  post_type: string;
+  body: string;
+  room_type: string;
+  style_tags: string;
+  color_tags: string;
+  drop_id: string | null;
+  status: CommunityPostStatus;
+  consent_original: number;
+  consent_display: number;
+  verified_purchase: number;
+  featured: number;
+  featured_order: number | null;
+  comment_count: number;
+  rejection_note: string | null;
+  request_id: string;
+  created_at: number;
+  updated_at: number;
+  published_at: number | null;
+  moderated_at: number | null;
+  moderated_by: string | null;
+}
+
+export interface CommunityPostImageRow {
+  id: string;
+  post_id: string;
+  r2_key: string;
+  position: number;
+  width: number | null;
+  height: number | null;
+  mime: string | null;
+  alt: string | null;
+  status: 'pending' | 'approved' | 'removed';
+  created_at: number;
+}
+
+export interface CommunityPostProductRow {
+  id: string;
+  post_id: string;
+  handle: string;
+  relation: 'exact' | 'similar';
+  source: 'order' | 'search';
+  order_verified: number;
+  verified_at: number | null;
+  position: number;
+}
+
+/** 公开形状（列表/详情；作者显示名同 4A "Member ####" 口径） */
+export interface PublicCommunityPost {
+  id: string;
+  postType: string;
+  body: string;
+  roomType: string;
+  styleTags: string[];
+  colorTags: string[];
+  dropId: string | null;
+  verifiedPurchase: boolean;
+  featured: boolean;
+  commentCount: number;
+  author: string;
+  publishedAt: number;
+  images: Array<{ id: string; url: string; width: number | null; height: number | null; alt: string | null }>;
+  products: Array<{ handle: string; relation: 'exact' | 'similar'; verified: boolean }>;
+}
+
+/** 图片公开 URL：受控读路由（校验帖子状态后返回对象），不做直连桶 URL */
+export function communityImageUrl(key: string): string {
+  return `/api/community/images/${encodeURIComponent(key)}`;
+}
+
+function parseTags(raw: string): string[] {
+  try {
+    const v = JSON.parse(raw);
+    return Array.isArray(v) ? v.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+function toPublicPost(
+  row: CommunityPostRow,
+  images: CommunityPostImageRow[],
+  products: CommunityPostProductRow[]
+): PublicCommunityPost {
+  return {
+    id: row.id,
+    postType: row.post_type,
+    body: row.body,
+    roomType: row.room_type,
+    styleTags: parseTags(row.style_tags),
+    colorTags: parseTags(row.color_tags),
+    dropId: row.drop_id,
+    verifiedPurchase: row.verified_purchase === 1,
+    featured: row.featured === 1,
+    commentCount: Number(row.comment_count ?? 0),
+    author: publicAuthor(row.customer_id),
+    publishedAt: row.published_at ?? row.created_at,
+    images: images
+      .filter((i) => i.status === 'approved')
+      .map((i) => ({
+        id: i.id,
+        url: communityImageUrl(i.r2_key),
+        width: i.width,
+        height: i.height,
+        alt: i.alt,
+      })),
+    products: products.map((p) => ({
+      handle: p.handle,
+      relation: p.relation,
+      verified: p.order_verified === 1,
+    })),
+  };
+}
+
+export function isCommunityPostStatus(v: unknown): v is CommunityPostStatus {
+  return typeof v === 'string' && (COMMUNITY_POST_STATUSES as readonly string[]).includes(v);
+}
+
+/** 环境缺 D1 的统一降级（与 4A d1Missing 同口径） */
+export function communityD1Missing(): Response {
+  return new Response(
+    JSON.stringify({ ok: false, error: 'Community is temporarily unavailable. Please try again later.', retryable: true }),
+    { status: 503, headers: { 'Content-Type': 'application/json' } }
+  );
+}
+
+export function requireCommunityD1(env: SocialEnv): D1Database | null {
+  return env.SOCIAL_D1 ?? null;
+}
+
+// ── 读：公开列表 ─────────────────────────────────────────────────────────────
+
+export interface ListPostsFilters {
+  roomType?: string;
+  styleTag?: string;
+  colorTag?: string;
+  handle?: string;
+  dropId?: string;
+  sort?: 'latest' | 'loved' | 'verified';
+  page: number;
+  limit: number;
+}
+
+/** 公开分页列表：只返回 approved；图片/商品按 post 批量取（Mock/真实 D1 同 SQL 口径） */
+export async function listApprovedPosts(
+  db: D1Database,
+  filters: ListPostsFilters
+): Promise<{ posts: PublicCommunityPost[]; total: number; hasMore: boolean }> {
+  const clauses: string[] = ["status = 'approved'"];
+  const args: unknown[] = [];
+  if (filters.roomType) { clauses.push('room_type = ?'); args.push(filters.roomType); }
+  if (filters.dropId) { clauses.push('drop_id = ?'); args.push(filters.dropId); }
+  if (filters.styleTag) { clauses.push('style_tags LIKE ?'); args.push(`%"${filters.styleTag}"%`); }
+  if (filters.colorTag) { clauses.push('color_tags LIKE ?'); args.push(`%"${filters.colorTag}"%`); }
+  const where = clauses.join(' AND ');
+  const offset = (filters.page - 1) * filters.limit;
+
+  // handle 筛选经 community_post_products 反查（子查询，保持单 SQL 可 Mock 分发）
+  let sql = `SELECT * FROM community_posts WHERE ${where}`;
+  if (filters.handle) {
+    sql += ` AND id IN (SELECT post_id FROM community_post_products WHERE handle = '${filters.handle.replace(/'/g, "''")}')`;
+  }
+  const order =
+    filters.sort === 'verified'
+      ? 'verified_purchase DESC, published_at DESC'
+      : filters.sort === 'loved'
+        ? 'comment_count DESC, published_at DESC' // 4C 点赞上线前 Most Loved 以互动数近似（诚实：评论数）
+        : 'featured DESC, published_at DESC';
+  sql += ` ORDER BY ${order} LIMIT ${filters.limit} OFFSET ${offset}`;
+
+  const listResult = await db.prepare(sql).bind(...args).all<CommunityPostRow>();
+  const rows = listResult.results ?? [];
+  const countResult = await db
+    .prepare(`SELECT COUNT(*) AS n FROM community_posts WHERE ${where}`)
+    .bind(...args)
+    .first<{ n: number }>();
+  const total = Number(countResult?.n ?? 0);
+  const posts: PublicCommunityPost[] = [];
+  for (const row of rows) {
+    const images = await listImagesForPost(db, row.id);
+    const products = await listProductsForPost(db, row.id);
+    posts.push(toPublicPost(row, images, products));
+  }
+  return { posts, total, hasMore: offset + rows.length < total };
+}
+
+// ── 读：单帖（详情 / 作者视角 / 管理端） ─────────────────────────────────────
+
+export async function getPostById(db: D1Database, id: string): Promise<CommunityPostRow | null> {
+  return db.prepare(`SELECT * FROM community_posts WHERE id = ?`).bind(id).first<CommunityPostRow>();
+}
+
+export async function listImagesForPost(db: D1Database, postId: string): Promise<CommunityPostImageRow[]> {
+  const result = await db
+    .prepare(`SELECT * FROM community_post_images WHERE post_id = ? ORDER BY position ASC`)
+    .bind(postId)
+    .all<CommunityPostImageRow>();
+  return result.results ?? [];
+}
+
+export async function listProductsForPost(db: D1Database, postId: string): Promise<CommunityPostProductRow[]> {
+  const result = await db
+    .prepare(`SELECT * FROM community_post_products WHERE post_id = ? ORDER BY position ASC`)
+    .bind(postId)
+    .all<CommunityPostProductRow>();
+  return result.results ?? [];
+}
+
+/** 公开详情：仅 approved；非 approved 一律返回 null（调用方区分 404 / needLogin 语义） */
+export async function getApprovedPostPublic(
+  db: D1Database,
+  id: string
+): Promise<PublicCommunityPost | null> {
+  const row = await getPostById(db, id);
+  if (!row || row.status !== 'approved') return null;
+  const images = await listImagesForPost(db, id);
+  const products = await listProductsForPost(db, id);
+  return toPublicPost(row, images, products);
+}
+
+// ── 写：发布 / 编辑 / 删除 ───────────────────────────────────────────────────
+
+export async function findOwnPostByRequestId(
+  db: D1Database,
+  customerId: string,
+  requestId: string
+): Promise<CommunityPostRow | null> {
+  return db
+    .prepare(`SELECT * FROM community_posts WHERE customer_id = ? AND request_id = ?`)
+    .bind(customerId, requestId)
+    .first<CommunityPostRow>();
+}
+
+/** 插入 pending 帖 + 图片 + 商品关联（校验在调用方；本层不接收 verified 字段） */
+export async function insertPendingPost(
+  db: D1Database,
+  row: {
+    id: string;
+    customerId: string;
+    body: string;
+    roomType: string;
+    styleTags: string[];
+    colorTags: string[];
+    dropId: string | null;
+    requestId: string;
+    images: Array<{ id: string; r2Key: string; position: number; width: number | null; height: number | null; mime: string; alt: string | null }>;
+    products: Array<{ id: string; handle: string; relation: 'exact' | 'similar'; source: 'order' | 'search'; position: number }>;
+    now: number;
+  }
+): Promise<void> {
+  const statements: D1PreparedStatement[] = [
+    db
+      .prepare(
+        `INSERT INTO community_posts
+           (id, customer_id, post_type, body, room_type, style_tags, color_tags, drop_id, status,
+            consent_original, consent_display, request_id, created_at, updated_at)
+         VALUES (?, ?, 'real_home', ?, ?, ?, ?, ?, 'pending', 1, 1, ?, ?, ?)`
+      )
+      .bind(
+        row.id,
+        row.customerId,
+        row.body,
+        row.roomType,
+        JSON.stringify(row.styleTags),
+        JSON.stringify(row.colorTags),
+        row.dropId,
+        row.requestId,
+        row.now,
+        row.now
+      ),
+  ];
+  for (const img of row.images) {
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO community_post_images (id, post_id, r2_key, position, width, height, mime, alt, status, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`
+        )
+        .bind(img.id, row.id, img.r2Key, img.position, img.width, img.height, img.mime, img.alt, row.now)
+    );
+  }
+  for (const p of row.products) {
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO community_post_products (id, post_id, handle, relation, source, order_verified, position)
+           VALUES (?, ?, ?, ?, ?, 0, ?)`
+        )
+        .bind(p.id, row.id, p.handle, p.relation, p.source, p.position)
+    );
+  }
+  statements.push(
+    db
+      .prepare(
+        `INSERT INTO community_moderation_audit (id, entity_type, entity_id, action, actor, note, created_at)
+         VALUES (?, 'community_post', ?, 'submit', 'author', NULL, ?)`
+      )
+      .bind(`cma_${crypto.randomUUID()}`, row.id, 'submit', 'author', null, row.now)
+  );
+  // 同批执行（与 4A moderate 批量口径一致；任一失败整体回滚语义由 D1 batch 保证）
+  await db.batch(statements);
+}
+
+/** 作者编辑（仅本人、仅可编辑态）；重投一律回 pending；不接收 verified 字段 */
+export async function updateOwnPost(
+  db: D1Database,
+  opts: {
+    id: string;
+    customerId: string;
+    body?: string;
+    roomType?: string;
+    styleTags?: string[];
+    colorTags?: string[];
+    now: number;
+  }
+): Promise<boolean> {
+  const sets: string[] = ["status = 'pending'", 'updated_at = ?'];
+  const args: unknown[] = [opts.now];
+  if (opts.body !== undefined) { sets.push('body = ?'); args.push(opts.body); }
+  if (opts.roomType !== undefined) { sets.push('room_type = ?'); args.push(opts.roomType); }
+  if (opts.styleTags !== undefined) { sets.push('style_tags = ?'); args.push(JSON.stringify(opts.styleTags)); }
+  if (opts.colorTags !== undefined) { sets.push('color_tags = ?'); args.push(JSON.stringify(opts.colorTags)); }
+  args.push(opts.id, opts.customerId);
+  const result = await db
+    .prepare(
+      `UPDATE community_posts SET ${sets.join(', ')}
+       WHERE id = ? AND customer_id = ? AND status IN ('draft', 'rejected', 'unpublished')`
+    )
+    .bind(...args)
+    .run();
+  return (result.meta?.changes ?? 0) > 0;
+}
+
+/** 作者软删除（仅本人；跨账号零权限——WHERE 带 customer_id） */
+export async function softDeleteOwnPost(
+  db: D1Database,
+  id: string,
+  customerId: string,
+  now: number
+): Promise<boolean> {
+  const result = await db
+    .prepare(`UPDATE community_posts SET status = 'deleted', updated_at = ? WHERE id = ? AND customer_id = ?`)
+    .bind(now, id, customerId)
+    .run();
+  return (result.meta?.changes ?? 0) > 0;
+}
+
+// ── 审核（admin；moderate 语句可批量 + public_api_audit 同批） ────────────────
+
+export type CommunityModerateAction = 'approve' | 'reject' | 'request_changes' | 'unpublish' | 'delete';
+
+const ACTION_TO_STATUS: Record<CommunityModerateAction, CommunityPostStatus> = {
+  approve: 'approved',
+  reject: 'rejected',
+  request_changes: 'rejected',
+  unpublish: 'unpublished',
+  delete: 'deleted',
+};
+
+/** 单帖审核（approve 时写 published_at；request_changes 需带 note 写回 rejection_note） */
+export function moderatePostStatement(
+  db: D1Database,
+  id: string,
+  action: CommunityModerateAction,
+  moderatedBy: string,
+  note: string | null,
+  now: number
+): D1PreparedStatement {
+  const status = ACTION_TO_STATUS[action];
+  return db
+    .prepare(
+      `UPDATE community_posts SET status = ?, rejection_note = ?, moderated_at = ?, moderated_by = ?, updated_at = ?,
+       published_at = CASE WHEN ? = 'approve' THEN ? ELSE published_at END
+       WHERE id = ?`
+    )
+    .bind(status, note, now, moderatedBy, now, action, now, id);
+}
+
+/** 审核流水语句（与 moderate 同批执行） */
+export function moderationAuditStatement(
+  db: D1Database,
+  entityId: string,
+  action: CommunityModerateAction | 'feature' | 'unfeature',
+  actor: string,
+  note: string | null,
+  now: number
+): D1PreparedStatement {
+  return db
+    .prepare(
+      `INSERT INTO community_moderation_audit (id, entity_type, entity_id, action, actor, note, created_at)
+       VALUES (?, 'community_post', ?, ?, ?, ?, ?)`
+    )
+    .bind(`cma_${crypto.randomUUID()}`, entityId, action, actor, note, now);
+}
+
+/** Featured 设置语句（同批审计） */
+export function setFeaturedStatement(
+  db: D1Database,
+  id: string,
+  featured: boolean,
+  featuredOrder: number | null,
+  now: number
+): D1PreparedStatement {
+  return db
+    .prepare(
+      `UPDATE community_posts SET featured = ?, featured_order = ?, updated_at = ?
+       WHERE id = ? AND status = 'approved'`
+    )
+    .bind(featured ? 1 : 0, featuredOrder, now, id);
+}
+
+// ── 管理端列表（pending 优先；deleted 默认隐藏，同 4A 口径） ──────────────────
+
+export async function listPostsForAdmin(
+  db: D1Database,
+  filters: { status?: string; dropId?: string }
+): Promise<CommunityPostRow[]> {
+  const clauses: string[] = ["status != 'deleted'"];
+  const args: unknown[] = [];
+  if (filters.status) { clauses.push('status = ?'); args.push(filters.status); }
+  if (filters.dropId) { clauses.push('drop_id = ?'); args.push(filters.dropId); }
+  const result = await db
+    .prepare(
+      `SELECT * FROM community_posts WHERE ${clauses.join(' AND ')}
+       ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, created_at DESC LIMIT 5000`
+    )
+    .bind(...args)
+    .all<CommunityPostRow>();
+  return result.results ?? [];
+}
+
+// ── 评论计数冗余字段（comment_count 与 0004 comments 表一致性；增删审路径调用） ──
+
+export function recountCommentsStatement(db: D1Database, postId: string): D1PreparedStatement {
+  return db
+    .prepare(
+      `UPDATE community_posts SET comment_count =
+         (SELECT COUNT(*) FROM comments WHERE target_type = 'community_post' AND target_id = ? AND status = 'approved')
+       WHERE id = ?`
+    )
+    .bind(postId, postId);
+}
