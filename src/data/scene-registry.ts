@@ -5,8 +5,10 @@
  * Drop 归属、房间/风格/颜色标签、状态与精选标记——方案 6.3 InspirationScene 的落地层。
  *
  * 存量口径（有意为之）：
- * - 85 个存量场景在 scenes.ts 中没有 dropId/roomType/colorTags 字段——一律视为
- *   `dropId 未标注`（不进 Current Drop 筛选）、标签留空（过滤项里不出现对应 chip）。
+ * - 85 个存量场景在 scenes.ts 中没有 dropId/colorTags 字段——dropId 一律视为
+ *   `未标注`（不进 Current Drop 筛选；Drop 01 归属规则与守卫见下方
+ *   DROP_01_SCENE_ASIN_PREFIXES 一节，2026-12-26 实测 0 场景命中）、colorTags 留空。
+ *   roomType 未标注时复用 lookbook 场景卡的 room 自动推导（同一套规则，不再留空）。
  *   运营标注后由 SCENES 条目的可选字段覆盖（SceneDef 扩展字段见下）。
  * - status 缺省 = 'published'：存量场景均已上线；新场景必须显式声明 'draft' 才会隐藏。
  */
@@ -14,14 +16,71 @@
 import { SCENES } from './scenes';
 import { getCurrentDropSocialConfig, type ResolvedDrop } from './drop-social';
 import { PRODUCTS_DATA } from './products';
+import { deriveSceneRoom } from './lookbook-hotspots';
+import { LOOKBOOK_ROOM_LABELS } from './lookbook';
 
 export type { ResolvedDrop };
+
+/**
+ * Drop 01 场景归属（lead 工单 2026-12-26，先由我们标一版、店主确认）：
+ * 规则 = 场景热区里命中任一 Drop 01 商品（V2DropLatest.DROP_REPRESENTATIVES 四款
+ * 及其同族变体 / admin-preorder.json 未隐藏预售配置）才标 dropId='drop-01'，不凭图猜。
+ * 2026-12-26 实测：85 个存量场景热区 0 命中（scenes.ts / inspiration-scenes.ts 均无
+ * Drop 01 家族 handle）——因此当前**没有场景标 dropId**，featuredSceneIds 维持留空。
+ * 守卫：谁后补 dropId 而热区里没有 Drop 01 商品，构建/harness 直接报错（防手滑标注）。
+ */
+export const DROP_01_SCENE_ASIN_PREFIXES = [
+  'mk-skrose4-ivory',
+  'mk-toile4-scarlet',
+  'mk-champ4-cream',
+  'mk-cherry4-bloom',
+] as const;
+
+/** Drop 01 家族产品的站内 handle 集合（asin 前缀命中即同族：四款 Queen/King 及 -duvet/-sheet/-pc 单品） */
+export function getDrop01FamilyHandles(): Set<string> {
+  const handles = new Set<string>();
+  for (const p of PRODUCTS_DATA) {
+    const asin = p.asin.toLowerCase();
+    if (DROP_01_SCENE_ASIN_PREFIXES.some((prefix) => asin.startsWith(prefix))) {
+      handles.add(p.handle);
+    }
+  }
+  return handles;
+}
+
+/** 热区命中 Drop 01 商品的场景 slug 清单（当前为空数组 = 诚实口径，不猜不凑） */
+export function getScenesWithDrop01Hotspot(): Array<{ slug: string; handles: string[] }> {
+  const family = getDrop01FamilyHandles();
+  return SCENES.filter((s) => s.hotspots.some((h) => family.has(h.handle))).map((s) => ({
+    slug: s.slug,
+    handles: s.hotspots.filter((h) => family.has(h.handle)).map((h) => h.handle),
+  }));
+}
+
+/** 场景 dropId 标注守卫：标了 dropId='drop-01' 却无 Drop 01 热区 → 抛错阻断构建 */
+export function validateSceneDropAssignments(
+  defs: Array<{ slug: string; dropId?: string; hotspots: Array<{ handle: string }> }> = SCENES
+): void {
+  const family = getDrop01FamilyHandles();
+  const problems: string[] = [];
+  for (const def of defs) {
+    const hasDrop01 = def.hotspots.some((h) => family.has(h.handle));
+    if (def.dropId === 'drop-01' && !hasDrop01) {
+      problems.push(
+        `${def.slug}: dropId='drop-01' 但热区无 Drop 01 商品（归属规则要求热区命中，不凭图猜）`
+      );
+    }
+  }
+  if (problems.length > 0) {
+    throw new Error(`Scene drop assignment validation failed:\n${problems.join('\n')}`);
+  }
+}
 
 /** SceneDef 的四期社交扩展字段（全部可选；缺失时走本文件的存量默认口径） */
 export interface SceneSocialMeta {
   /** 所属 Drop（与 drop-social.ts 的 dropId 对齐；未标注 = 不进 Current Drop 筛选） */
   dropId?: string;
-  /** 房间类型（Bedroom / Living Room / Outdoor…；未标注 = ''，Room 筛选不出该项） */
+  /** 房间类型（Bedroom / Living Room…；未标注 = 复用 lookbook 的 room 自动推导，见下） */
   roomType?: string;
   /** 风格标签（缺省回落到 SceneDef.style 单标签） */
   styleTags?: string[];
@@ -76,7 +135,12 @@ export function getInspirationSceneCards(): InspirationSceneCard[] {
       tagline: def.tagline,
       heroImage: def.heroImage,
       heroAlt: def.heroAlt,
-      roomType: meta.roomType ?? '',
+      roomType:
+        meta.roomType ||
+        // 存量口径（lead 2026-12-26）：roomType 未标注时复用 lookbook 场景卡的同一套
+        // room 推导（覆盖表 > slug 关键词 > 热区产品场景标签多数决），有把握的自动落地，
+        // 全部走一套规则、无双口径。
+        LOOKBOOK_ROOM_LABELS[deriveSceneRoom(def)],
       styleTags: meta.styleTags ?? [],
       colorTags: meta.colorTags ?? [],
       dropId: meta.dropId,

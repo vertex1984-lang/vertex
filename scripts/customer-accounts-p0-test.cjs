@@ -25,7 +25,13 @@ require.extensions['.ts'] = (m, filename) => {
 };
 const origResolve = Module._resolveFilename;
 Module._resolveFilename = function (request, ...args) {
-  if (request.startsWith('@/')) request = path.join(ROOT, 'src', request.slice(2));
+  if (request.startsWith('@/')) {
+    const base = path.join(ROOT, 'src', request.slice(2));
+    // 无扩展名且存在同名 .ts 时优先 .ts（对齐 Next/webpack 解析；否则 Node 默认
+    // 解析会先命中同名 .json——如 '@/data/product-tags' 曾落到 product-tags.json）
+    if (!path.extname(base) && fs.existsSync(base + '.ts')) request = base + '.ts';
+    else request = base;
+  }
   return origResolve.call(this, request, ...args);
 };
 
@@ -1695,16 +1701,39 @@ async function testInspirationRegistry() {
   ok(cards.every((c) => c.status === 'published' && c.productCount > 0), '全部 status=published 且 productCount>0（热区去重 handle 数）');
   ok(cards.every((c) => Array.isArray(c.styleTags) && c.styleTags.length > 0), 'styleTags 缺省回落 SceneDef.style（非空）');
   ok(cards.every((c) => !c.dropId), '存量场景 dropId 全部未标注（Current Drop 为诚实空态）');
-  ok(cards.every((c) => c.colorTags.length === 0 && c.roomType === ''), 'roomType/colorTags 存量留空（对应筛选组不渲染 chip）');
+  const ROOM_KEYS = ['Bedroom', 'Living Room', 'Bathroom', 'Dining', 'Entryway'];
+  ok(cards.every((c) => ROOM_KEYS.includes(c.roomType)), 'roomType 未标注 → 复用 lookbook room 推导（值域=LOOKBOOK_ROOM_LABELS）');
+  ok(cards.every((c) => c.colorTags.length === 0), 'colorTags 存量留空（对应筛选组不渲染 chip）');
 
   const opts = reg.getInspirationFilterOptions(cards);
-  ok(opts.rooms.length === 0 && opts.colors.length === 0 && opts.styles.length > 0, '筛选选项只出有值维度（styles 有、rooms/colors 空）');
+  ok(opts.rooms.length > 0 && opts.rooms.every((r) => ROOM_KEYS.includes(r)), 'Room 筛选项来自推导结果（有值才出 chip）');
+  ok(opts.colors.length === 0 && opts.styles.length > 0, 'colors 空 / styles 有（只出有值维度）');
 
   // Drop 维度：未标注 → untagged（不冒充 current/previous）
   const cur = ds.getCurrentDropSocialConfig();
   ok(cards.every((c) => reg.sceneDropBucket(c, cur) === 'untagged'), '存量场景 drop 维度全部 untagged（不冒充 Current/Previous）');
   const fake = { ...cards[0], dropId: 'drop-01' };
   ok(reg.sceneDropBucket(fake, cur) === 'current' && reg.sceneDropBucket({ ...fake, dropId: 'drop-99' }, cur) === 'previous', 'dropId 标注后 current/previous 判定正确');
+
+  // Drop 01 场景归属（lead 2026-12-26 工单）：热区命中才标，不凭图猜。
+  // 实测 85 场景热区 0 命中 Drop 01 家族（skrose4/toile4/champ4/cherry4 前缀）→ 清单为空。
+  const fam = reg.getDrop01FamilyHandles();
+  ok(fam.size >= 8, `Drop 01 家族 handle ≥8（四款 Queen/King，实际 ${fam.size}）`);
+  const hits01 = reg.getScenesWithDrop01Hotspot();
+  ok(Array.isArray(hits01) && hits01.length === 0, 'getScenesWithDrop01Hotspot：0 场景命中 Drop 01 商品（诚实空清单，不凑数）');
+  ok(cards.every((c) => !c.dropId) && hits01.length === 0, '归属清单为空 ⇔ dropId 全部未标注（口径自洽）');
+  let threw01 = false;
+  try { reg.validateSceneDropAssignments([{ slug: 'x', dropId: 'drop-01', hotspots: [{ handle: 'makimoo-queen-bedding-set-4-piece-cotton-sateen-cream-queen' }] }]); } catch { threw01 = true; }
+  ok(threw01, '守卫：标 dropId=drop-01 但热区无 Drop 01 商品 → 抛错（防手滑/防凭图猜）');
+  threw01 = false;
+  try {
+    const h01 = Array.from(fam)[0];
+    reg.validateSceneDropAssignments([{ slug: 'x', dropId: 'drop-01', hotspots: [{ handle: h01 }] }]);
+  } catch { threw01 = true; }
+  ok(!threw01, '守卫：热区真有 Drop 01 商品时标 dropId 合法（不误伤）');
+  threw01 = false;
+  try { reg.validateSceneDropAssignments(); } catch { threw01 = true; }
+  ok(!threw01, '守卫：存量 85 场景（dropId 全未标注）不抛错');
 
   // 源码守卫：/inspiration 仅开关开启时渲染浏览器；开关开启时 Lookbook 预览块不重复渲染
   const pg = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/inspiration/page.tsx'), 'utf8');
@@ -1752,6 +1781,7 @@ async function testSceneDetail() {
   // (4) 源码守卫：generateStaticParams 走 published slugs + 构建校验被页面调用 + SEO 字段
   const pg = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/scenes/[slug]/page.tsx'), 'utf8');
   ok(pg.includes('validateSceneHotspots()'), '构建校验在页面模块级调用（build 遇错即失败）');
+  ok(pg.includes('validateSceneDropAssignments()'), 'Drop 01 归属守卫在页面模块级调用（lead 2026-12-26）');
   ok(pg.includes('getPublishedSceneSlugs().map((slug)'), 'generateStaticParams 只生成已发布场景（draft 挡住）');
   ok(pg.includes('alternates: { canonical:') && pg.includes('openGraph:'), '场景页 canonical + openGraph 分享（方案 6.2C-8）');
 

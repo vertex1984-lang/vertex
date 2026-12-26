@@ -137,15 +137,12 @@ function topVote<K>(votes: Map<K, number>): K | undefined {
   return bestK;
 }
 
-/** 场景 → room/category：人工覆盖（SCENE_LABEL_OVERRIDES）> slug 房间关键词（仅 room）>
-    热区产品多数决（打标用素材库完整标题，同 generate-tags 口径） */
-function sceneRoomAndCategory(scene: SceneDef): {
-  room: LookbookRoom;
-  category: LookbookCategory | '';
-} {
-  const override = SCENE_LABEL_OVERRIDES[scene.slug];
+/** 场景 → room 推导（4A 2026-12-26 抽出复用：scene-registry 的 roomType 存量口径走这里，
+    与 lookbook 场景卡完全同一套规则——人工覆盖（SCENE_LABEL_OVERRIDES）> slug 房间关键词
+    > 热区产品场景标签多数决，兜底 living-room）。返回 LookbookRoom key；
+    展示文案用 lookbook.ts 的 LOOKBOOK_ROOM_LABELS。 */
+export function deriveSceneRoom(scene: Pick<SceneDef, 'slug' | 'hotspots'>): LookbookRoom {
   const roomVotes = new Map<LookbookRoom, number>();
-  const catVotes = new Map<LookbookCategory, number>();
   for (const h of scene.hotspots) {
     const p = getProductByHandle(h.handle);
     if (!p) continue;
@@ -153,13 +150,29 @@ function sceneRoomAndCategory(scene: SceneDef): {
     const tag = getSceneTag(fullTitle, p.productType);
     const room = SCENE_TO_ROOM[tag.key];
     if (room) roomVotes.set(room, (roomVotes.get(room) || 0) + 1);
+  }
+  const override = SCENE_LABEL_OVERRIDES[scene.slug];
+  return override?.room ?? roomFromSlug(scene.slug) ?? topVote(roomVotes) ?? 'living-room';
+}
+
+/** 场景 → room/category：人工覆盖（SCENE_LABEL_OVERRIDES）> slug 房间关键词（仅 room）>
+    热区产品多数决（打标用素材库完整标题，同 generate-tags 口径） */
+function sceneRoomAndCategory(scene: SceneDef): {
+  room: LookbookRoom;
+  category: LookbookCategory | '';
+} {
+  const override = SCENE_LABEL_OVERRIDES[scene.slug];
+  const catVotes = new Map<LookbookCategory, number>();
+  for (const h of scene.hotspots) {
+    const p = getProductByHandle(h.handle);
+    if (!p) continue;
     const t = p.productType.toLowerCase();
     if (LOOKBOOK_CATS.includes(t)) {
       catVotes.set(t as LookbookCategory, (catVotes.get(t as LookbookCategory) || 0) + 1);
     }
   }
   return {
-    room: override?.room ?? roomFromSlug(scene.slug) ?? topVote(roomVotes) ?? 'living-room',
+    room: deriveSceneRoom(scene),
     // 无软装配饰热区的场景（如纯挂画墙）：category 置 ''，只在 All Categories 下出现
     // （覆盖表显式填 '' 时优先于多数决，故用 !== undefined 判定）
     category: override?.category !== undefined ? override.category : topVote(catVotes) ?? '',

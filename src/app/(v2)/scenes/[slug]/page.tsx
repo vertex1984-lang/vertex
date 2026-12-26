@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import SceneView from '@/components/v2/SceneView';
 import { SCENES, getSceneCards, getSceneViewData } from '@/data/scenes';
-import { getPublishedSceneSlugs, validateSceneHotspots } from '@/data/scene-registry';
+import { getPublishedSceneSlugs, validateSceneHotspots, validateSceneDropAssignments } from '@/data/scene-registry';
 
 // 构建期校验（4A）：热区 handle 死链/隐藏商品在此抛错，阻断 next build
 validateSceneHotspots();
+// Drop 01 归属守卫（lead 2026-12-26）：标了 dropId 却无 Drop 01 热区 → 阻断构建（不凭图猜）
+validateSceneDropAssignments();
 
 // 静态导出：已发布场景 slug 构建期全部预渲染；draft 场景不生成页面（4A 注册表口径）
 export function generateStaticParams() {
