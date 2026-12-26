@@ -9,6 +9,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { v2url } from '@/lib/v2paths';
+import { trackEvent } from '@/lib/gtag';
 
 const MAX_IMAGES = 6;
 const MAX_EDGE = 2000;
@@ -116,6 +117,7 @@ export default function CommunityNewForm() {
     if (photos.length < 1) return setError('Please attach at least 1 photo.');
     if (!body.trim()) return setError('Please write a few words about the space.');
     if (!consentOriginal || !consentDisplay) return setError('Please confirm originality and display license.');
+    trackEvent('submit_start', { photos: photos.length });
     setBusyState(true);
     try {
       const r = await fetch('/api/community/posts', {
@@ -143,6 +145,7 @@ export default function CommunityNewForm() {
         setError(j?.error || 'Something went wrong — please try again.');
         return;
       }
+      trackEvent('submit_success', { post_status: j.status || 'pending' });
       setDone({ status: j.status || 'pending' });
     } finally {
       setBusyState(false);

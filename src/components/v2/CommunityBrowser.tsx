@@ -12,6 +12,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import CommentThread from '@/components/v2/CommentThread';
 import { resolveUrl } from '@/lib/paths';
 import { v2url } from '@/lib/v2paths';
+import { trackEvent } from '@/lib/gtag';
 
 interface PostView {
   id: string;
@@ -214,6 +215,7 @@ function PostDetail({ id, onBack }: { id: string; onBack: () => void }) {
         if (r.ok && j?.ok && j.post) {
           setPost(j.post);
           setState('ok');
+          trackEvent('community_post_view', { post_id: id });
         } else {
           setState('missing');
         }

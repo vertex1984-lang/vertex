@@ -2602,6 +2602,22 @@ async function testCommunityMyContent() {
   ok(prune.includes("'account', 'community'"), 'prune 脚本覆盖 /account/community 壳（lead 提示登记制）');
 }
 
+// ── 4B 步骤 f3：导航入口（仅开态）+ 埋点 + approved 服务端事件延后记录 ──
+async function testCommunityF3() {
+  section('Community 导航与埋点（4B f3）');
+  const header = fs.readFileSync(path.join(ROOT, 'src/components/v2/V2Header.tsx'), 'utf8');
+  ok(header.includes('COMMUNITY_ENABLED') && header.includes("href={v2url('/community/')}"), '桌面导航 Community 入口由开关门控');
+  const mobileNav = header.slice(header.indexOf('setMobileOpen(false)'));
+  ok(header.includes('{COMMUNITY_ENABLED && (') && mobileNav.includes('Community'), '移动端抽屉 Community 入口同门控');
+  const browser = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommunityBrowser.tsx'), 'utf8');
+  ok(browser.includes("trackEvent('community_post_view'"), '详情页埋点 community_post_view');
+  const form = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommunityNewForm.tsx'), 'utf8');
+  ok(form.includes("trackEvent('submit_start'") && form.includes("trackEvent('submit_success'"), '发布埋点 submit_start / submit_success');
+  ok(!form.includes('community_approved') && !browser.includes('community_approved'), '客户端不硬埋 community_approved（服务端事件，4C 方案）');
+  const doc = fs.readFileSync(path.join(ROOT, 'docs/social-4b-design.md'), 'utf8');
+  ok(doc.includes('community_approved') && doc.includes('4C'), 'docs 延后清单记录 community_approved 服务端上报方案');
+}
+
 /** testCommunityAdmin 用的延迟引用（uploads 在同文件上方已 require） */
 function uploadsFnRef() {
   return require(path.join(ROOT, 'functions/api/community/uploads.ts'));
@@ -3104,6 +3120,7 @@ async function testDropHome() {
     await testVerifiedPurchase();
     await testCommunityMineComments();
     await testCommunityMyContent();
+    await testCommunityF3();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);

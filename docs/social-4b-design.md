@@ -232,6 +232,8 @@ VPS Admin 界面另派。其余原问题的**默认做法**（不再问店主，
 
 延后清单（lead 记录，4C 前处理）：
 - Verified purchase 周期重算 / 退款自动摘除（§4 裁决）。
+- **community_approved 埋点**：审核通过发生在服务端（Admin 接口），客户端埋不了——
+  需服务端事件上报方案（GA Measurement Protocol 或运营报表侧统计），与运营报表一起排 4C。
 - **R2 孤儿对象清理**：上传会话 30 分钟过期但从未被任何帖子引用的对象会在桶里残留。
   清理方式（默认做法，暂不做）：到期清理走 CF Cron Trigger（如每日一次）列 `community/`
   前缀对象，删除「既无 community_post_images 引用、也无未过期 KV 会话」的对象；测试内容

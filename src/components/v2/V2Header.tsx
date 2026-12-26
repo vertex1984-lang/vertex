@@ -12,6 +12,7 @@ import { fabricByMaterial, fabricDisplayName, BEDDING_FABRIC_SHORT_DESCS } from 
 import { PILLOW_TYPES, PILLOW_MATERIALS } from '@/data/pillows-taxonomy';
 import { getSubcategoriesOf } from '@/data/subcategories';
 import { BLANKET_SECTIONS } from '@/data/blanket-families';
+import { COMMUNITY_ENABLED } from '@/data/community-flag';
 // Decor / Mats 类目已全站砍掉（2026-11-29 用户定：非纺织品），DECOR_SECTIONS 引入随 decor 菜单列一并移除
 
 // V2 导航：cat 非空的项带 mega menu（该类目在售风格 + 示例图卡）
@@ -518,6 +519,16 @@ export default function V2Header({ catStyles = {} }: V2HeaderProps) {
               Inspiration
               <span className={`absolute bottom-0 left-0 h-0.5 w-0 transition-all group-hover:w-full ${solid ? 'bg-brand' : 'bg-cream lg:bg-charcoal'}`} />
             </a>
+            {/* Community（4B f3：仅 NEXT_PUBLIC_COMMUNITY_ENABLED=1 时出现；关=与现状一致） */}
+            {COMMUNITY_ENABLED && (
+              <a
+                href={v2url('/community/')}
+                className={`relative py-1 text-base font-normal transition-colors group ${solid ? 'text-charcoal/70 hover:text-brand' : 'hover:text-cream lg:hover:text-charcoal'}`}
+              >
+                Community
+                <span className={`absolute bottom-0 left-0 h-0.5 w-0 transition-all group-hover:w-full ${solid ? 'bg-brand' : 'bg-cream lg:bg-charcoal'}`} />
+              </a>
+            )}
           </nav>
 
           {/* 移动端按钮组（2026-10-10 用户定）：44px→36px 更小更紧凑，-mr-2 更靠右；
@@ -714,6 +725,15 @@ export default function V2Header({ catStyles = {} }: V2HeaderProps) {
             </a>
             {/* 一级类目整行点击展开/收起该类目风格列表（默认折叠）；展开后首项
                 "Shop All {类目}" 链到类目汇总页 */}
+            {COMMUNITY_ENABLED && (
+              <a
+                href={v2url('/community/')}
+                onClick={() => setMobileOpen(false)}
+                className="text-base font-semibold text-charcoal py-3 px-4 rounded-lg hover:text-brand hover:bg-brand/5 transition"
+              >
+                Community
+              </a>
+            )}
             {navLinks.map((link) => {
               const expanded = expandedCat === link.cat;
               const subs = (catStyles[link.cat] || []).map((s) => ({
