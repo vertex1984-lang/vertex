@@ -1966,7 +1966,10 @@ class MockCommunityD1 {
       return { meta: { changes: 1 } };
     }
     if (S.includes('INSERT INTO community_moderation_audit')) {
-      this.audit.push({ id: A[0], entity_type: 'community_post', entity_id: A[1], action: A[2], actor: A[3], note: A[4], created_at: A[5] });
+      // insertPendingPost 提交流水 bind 3 个（id/entity_id/created_at，action/actor 为字面量）；
+      // moderationAuditStatement bind 6 个（id/entity_id/action/actor/note/created_at）
+      if (A.length === 3) this.audit.push({ id: A[0], entity_type: 'community_post', entity_id: A[1], action: 'submit', actor: 'author', note: null, created_at: A[2] });
+      else this.audit.push({ id: A[0], entity_type: 'community_post', entity_id: A[1], action: A[2], actor: A[3], note: A[4], created_at: A[5] });
       return { meta: { changes: 1 } };
     }
     if (S.includes('INSERT INTO public_api_audit')) {
@@ -2618,6 +2621,148 @@ async function testCommunityF3() {
   ok(doc.includes('community_approved') && doc.includes('4C'), 'docs 延后清单记录 community_approved 服务端上报方案');
 }
 
+// ── 4B 验收 B1：真实 SQLite（node:sqlite 跑 0001→0005）覆盖全部写入语句 ──
+// Mock D1 按下标取值、忽略多绑参数，掩盖了占位符/绑定数不匹配（B1 阻断即此因）。
+// 本测试用真实 SQLite 语义执行 community/comments 的每一条 insert/update/batch 语句。
+class RealSqliteStmt {
+  constructor(db, sql) { this.db = db; this.sql = sql; this.args = []; }
+  bind(...a) { this.args = a; return this; }
+  run() {
+    const n = (this.sql.match(/\?/g) || []).length;
+    if (this.args.length !== n) throw new Error(`bind count mismatch: sql has ${n} placeholders, got ${this.args.length} -> ${this.sql.replace(/\s+/g, ' ').slice(0, 90)}`);
+    const i = this.db.prepare(this.sql).run(...this.args.map((v) => (v === undefined ? null : v)));
+    return { meta: { changes: Number(i.changes) } };
+  }
+  async all() {
+    return { results: this.db.prepare(this.sql).all(...this.args.map((v) => (v === undefined ? null : v))).map((r) => ({ ...r })), meta: {} };
+  }
+  async first() {
+    const r = this.db.prepare(this.sql).get(...this.args.map((v) => (v === undefined ? null : v)));
+    return r ? { ...r } : null;
+  }
+}
+class RealSqliteD1 {
+  constructor(db) { this.db = db; }
+  prepare(sql) { return new RealSqliteStmt(this.db, sql); }
+  async batch(stmts) {
+    this.db.exec('BEGIN');
+    try {
+      const out = [];
+      for (const s of stmts) {
+        const r = await s.run(); // run() 内含占位符/绑定数校验
+        out.push(r);
+      }
+      this.db.exec('COMMIT');
+      return out;
+    } catch (e) {
+      this.db.exec('ROLLBACK');
+      throw e;
+    }
+  }
+}
+
+async function testRealSqliteD1() {
+  section('真实 SQLite 覆盖（4B 验收 B1：0001→0005 真实语义跑全部 community/comments 写入语句）');
+  let DatabaseSync;
+  try { ({ DatabaseSync } = require('node:sqlite')); } catch { ({ DatabaseSync } = require('node:sqlite')); }
+  const sqlite = new DatabaseSync(':memory:');
+  const migrations = fs.readdirSync(path.join(ROOT, 'migrations')).filter((f) => f.endsWith('.sql')).sort();
+  for (const f of migrations) sqlite.exec(fs.readFileSync(path.join(ROOT, 'migrations', f), 'utf8'));
+  ok(migrations.join().includes('0005'), `迁移 0001→0005 全部语句真实 SQLite 执行成功（${migrations.length} 个文件，无第二个占位符类 bug）`);
+  const tables = sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'community%'").all().map((r) => r.name).sort();
+  ok(tables.join() === 'community_moderation_audit,community_post_images,community_post_products,community_posts', '四张 community 表真实建立', tables.join());
+
+  const cd1 = require(path.join(ROOT, 'functions/api/community/_community-d1.ts'));
+  const cmtD1 = require(path.join(ROOT, 'functions/api/social/_comments-d1.ts'));
+  const db = new RealSqliteD1(sqlite);
+  const NOW = 1766600000000;
+
+  // (1) insertPendingPost batch：posts + 2 images + 2 products + audit（4 条语句一次覆盖）
+  await cd1.insertPendingPost(db, {
+    id: 'rs_1', customerId: CID_A, body: 'Real sqlite space', roomType: 'Bedroom',
+    styleTags: ['farmhouse'], colorTags: ['cream'], dropId: 'drop-01', requestId: 'rs1',
+    images: [
+      { id: 'img_r1', r2Key: 'community/2026/u1.webp', position: 1, width: 1000, height: 1200, mime: 'image/webp', alt: 'a' },
+      { id: 'img_r2', r2Key: 'community/2026/u2.webp', position: 2, width: 1000, height: 1200, mime: 'image/webp', alt: null },
+    ],
+    products: [
+      { id: 'cpp_r1', handle: 'h-exact', relation: 'exact', source: 'order', position: 0 },
+      { id: 'cpp_r2', handle: 'h-similar', relation: 'similar', source: 'search', position: 1 },
+    ],
+    now: NOW,
+  });
+  const row1 = await cd1.getPostById(db, 'rs_1');
+  ok(row1 && row1.status === 'pending' && row1.drop_id === 'drop-01', 'insertPendingPost batch 真实落库（pending + drop 关联）');
+  ok((await cd1.listImagesForPost(db, 'rs_1')).length === 2 && (await cd1.listProductsForPost(db, 'rs_1')).length === 2, '图片/商品行真实落库');
+  const audit1 = sqlite.prepare("SELECT * FROM community_moderation_audit WHERE entity_id='rs_1'").all();
+  ok(audit1.length === 1 && audit1[0].action === 'submit' && audit1[0].actor === 'author' && audit1[0].note === null, 'submit 审计流水真实落库（B1 修复验证：action/actor/note 为字面量列）');
+
+  // (2) updateOwnPost（可编辑态 → pending）
+  ok(await cd1.updateOwnPost(db, { id: 'rs_1', customerId: CID_A, body: 'updated body', roomType: 'Living Room', styleTags: ['modern'], colorTags: [], now: NOW + 1 }) === false, 'approved 之外的 pending 帖不可走编辑重投（update WHERE 态校验）');
+  await db.batch([cd1.moderatePostStatement(db, 'rs_1', 'approve', 'admin', null, NOW + 2)]);
+  ok((await cd1.getPostById(db, 'rs_1')).status === 'approved' && (await cd1.getPostById(db, 'rs_1')).published_at === NOW + 2, 'moderatePostStatement approve 真实执行（published_at）');
+  await db.batch([cd1.setImageStatusForPostStatement(db, 'rs_1', 'approved')]);
+  ok((await cd1.listImagesForPost(db, 'rs_1')).every((i) => i.status === 'approved'), 'setImageStatusForPostStatement 真实执行');
+  await db.batch([
+    cd1.moderationAuditStatement(db, 'rs_1', 'approve', 'admin', null, NOW + 2),
+    db.prepare(`INSERT INTO public_api_audit (id, request_id, action, entity_type, entity_id, outcome, ip_hash, cf_ray, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(`pa_${NOW}`, `req_${NOW}`, 'community.approve', 'community_post', 'rs_1', 'accepted', null, null, '{"moderator":"admin"}', NOW + 2),
+  ]);
+  ok(sqlite.prepare("SELECT COUNT(*) AS n FROM community_moderation_audit WHERE entity_id='rs_1'").get().n === 2, 'moderationAuditStatement + public_api_audit 真实落库');
+
+  // (3) Verified purchase 语句
+  await db.batch(verifiedStatementsFor(db, 'rs_1'));
+  function verifiedStatementsFor(d, postId) {
+    const products = [{ id: 'cpp_r1', relation: 'exact', handle: 'h-exact' }];
+    const stmts = [];
+    for (const p of products) stmts.push(cd1.setProductOrderVerifiedStatement(d, p.id, true, NOW + 3));
+    stmts.push(cd1.setPostVerifiedStatement(d, postId, true));
+    return stmts;
+  }
+  ok(sqlite.prepare('SELECT order_verified FROM community_post_products WHERE id=?').get('cpp_r1').order_verified === 1, 'setProductOrderVerifiedStatement 真实执行');
+  ok(sqlite.prepare('SELECT verified_purchase FROM community_posts WHERE id=?').get('rs_1').verified_purchase === 1, 'setPostVerifiedStatement 真实执行');
+
+  // (4) Featured + 幂等前置查 + 公开读 + 管理端列表（读路径真实语义）
+  await db.batch([cd1.setFeaturedStatement(db, 'rs_1', true, 1, NOW + 4)]);
+  const frow = sqlite.prepare('SELECT featured, featured_order FROM community_posts WHERE id=?').get('rs_1');
+  ok(frow.featured === 1 && frow.featured_order === 1, 'setFeaturedStatement 真实执行');
+  ok((await cd1.findOwnPostByRequestId(db, CID_A, 'rs1')).id === 'rs_1', 'findOwnPostByRequestId 真实语义');
+  const pub = await cd1.getApprovedPostPublic(db, 'rs_1');
+  ok(pub && pub.images.length === 2 && pub.products.length === 2 && pub.verifiedPurchase === true, 'getApprovedPostPublic 真实联查（图/商品/verified）');
+  ok((await cd1.getImageByKey(db, 'community/2026/u1.webp')).id === 'img_r1', 'getImageByKey 真实语义（受控读路由用）');
+  ok((await cd1.listApprovedPosts(db, { page: 1, limit: 10, handle: 'h-exact', sort: 'verified' })).total === 1, 'listApprovedPosts 真实语义（handle 反查 + verified 排序）');
+  ok((await cd1.listPostsForAdmin(db, {})).some((r) => r.id === 'rs_1'), 'listPostsForAdmin 真实语义');
+
+  // (5) comments 写入路径（4A 表 + community_post 计数联动）
+  await cmtD1.insertPendingComment(db, { id: 'cmt_r1', targetType: 'community_post', targetId: 'rs_1', customerId: CID_B, parentId: null, body: 'nice', requestId: 'c1', now: NOW + 5 });
+  await db.batch([cd1.recountCommentsStatement(db, 'rs_1')]);
+  ok(sqlite.prepare('SELECT comment_count FROM community_posts WHERE id=?').get('rs_1').comment_count === 0, 'recountCommentsStatement 真实执行（pending 不计）');
+  const cmtRow = await cmtD1.getCommentById(db, 'cmt_r1');
+  ok(cmtRow && cmtRow.status === 'pending', 'insertPendingComment/getCommentById 真实执行');
+  await db.batch([cmtD1.moderateCommentStatement(db, 'cmt_r1', 'approved', 'admin', NOW + 6), cd1.recountCommentsStatement(db, 'rs_1')]);
+  ok(sqlite.prepare('SELECT comment_count FROM community_posts WHERE id=?').get('rs_1').comment_count === 1, 'approve 评论后计数联动（admin moderate 同批口径）');
+  const approved = await cmtD1.listApprovedComments(db, 'community_post', 'rs_1', 1, 10);
+  ok(approved.total === 1 && approved.comments[0].author.startsWith('Member '), 'listApprovedComments 真实语义');
+  await cmtD1.insertCommentReport(db, { id: 'rep_r1', commentId: 'cmt_r1', reporterCustomerId: CID_A, reason: 'spam', now: NOW + 7 });
+  ok(sqlite.prepare('SELECT COUNT(*) AS n FROM comment_reports WHERE id=?').get('rep_r1').n === 1, 'insertCommentReport 真实执行');
+  await cmtD1.softDeleteOwnComment(db, 'cmt_r1', CID_B, NOW + 8);
+  ok((await cmtD1.getCommentById(db, 'cmt_r1')).status === 'deleted', 'softDeleteOwnComment 真实执行');
+  await db.batch([cd1.recountCommentsStatement(db, 'rs_1')]);
+  ok(sqlite.prepare('SELECT comment_count FROM community_posts WHERE id=?').get('rs_1').comment_count === 0, '删除后计数同步');
+
+  // (6) 作者可见 pending/rejected（mine）+ updateOwnPost（rejected 态）+ 软删帖
+  await cmtD1.insertPendingComment(db, { id: 'cmt_r2', targetType: 'scene', targetId: 'rs-scene', customerId: CID_A, parentId: null, body: 'mine pending', requestId: 'c2', now: NOW + 9 });
+  const mineRows = await cmtD1.listOwnModerableComments(db, 'scene', 'rs-scene', CID_A);
+  ok(mineRows.length === 1 && mineRows[0].body === 'mine pending', 'listOwnModerableComments 真实语义');
+  await db.batch([cd1.moderatePostStatement(db, 'rs_1', 'request_changes', 'admin', 'brighter please', NOW + 10)]);
+  ok((await cd1.getPostById(db, 'rs_1')).rejection_note === 'brighter please', 'request_changes note 写回 rejection_note');
+  ok(await cd1.updateOwnPost(db, { id: 'rs_1', customerId: CID_A, body: 'brighter done', now: NOW + 11 }) === true, 'rejected 态作者编辑真实执行（回 pending）');
+  await cmtD1.softDeleteOwnComment(db, 'cmt_r2', CID_A, NOW + 12);
+  ok((await cmtD1.listOwnModerableComments(db, 'scene', 'rs-scene', CID_A)).length === 0, '作者删 pending 评论真实执行');
+  await cd1.softDeleteOwnPost(db, 'rs_1', CID_A, NOW + 13);
+  ok((await cd1.getPostById(db, 'rs_1')).status === 'deleted', 'softDeleteOwnPost 真实执行');
+}
+
 /** testCommunityAdmin 用的延迟引用（uploads 在同文件上方已 require） */
 function uploadsFnRef() {
   return require(path.join(ROOT, 'functions/api/community/uploads.ts'));
@@ -3121,6 +3266,7 @@ async function testDropHome() {
     await testCommunityMineComments();
     await testCommunityMyContent();
     await testCommunityF3();
+    await testRealSqliteD1();
   } catch (e) {
     failed++;
     failures.push(`unhandled: ${e.stack}`);

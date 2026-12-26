@@ -347,7 +347,8 @@ export async function insertPendingPost(
         `INSERT INTO community_moderation_audit (id, entity_type, entity_id, action, actor, note, created_at)
          VALUES (?, 'community_post', ?, 'submit', 'author', NULL, ?)`
       )
-      .bind(`cma_${crypto.randomUUID()}`, row.id, 'submit', 'author', null, row.now)
+      // 3 个占位符 ↔ 3 个绑定值（B1 修复：此前多绑 3 个，真实 SQLite 报 column index out of range）
+      .bind(`cma_${crypto.randomUUID()}`, row.id, row.now)
   );
   // 同批执行（与 4A moderate 批量口径一致；任一失败整体回滚语义由 D1 batch 保证）
   await db.batch(statements);
