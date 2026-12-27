@@ -17,6 +17,8 @@ import {
   getSuggestionById,
   insertPendingSuggestion,
   listApprovedSuggestions,
+  listFeaturedSuggestions,
+  themeCounts,
   updateOwnSuggestion,
   type SuggestionTagSet,
 } from './_community-d1';
@@ -59,11 +61,22 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (blocked) return blocked;
   const db = requireCommunityD1(env);
   if (!db) return d1Error();
-  const drop = new URL(request.url).searchParams.get('drop') ?? NEXT_DROP_THEME.id;
+  const url = new URL(request.url);
+  const drop = url.searchParams.get('drop') ?? NEXT_DROP_THEME.id;
   if (!/^[a-z0-9-]{1,40}$/.test(drop)) return json({ ok: false, error: 'Invalid drop id' }, 400);
+  // 4C e2：featured=1 → 精选建议（ops_status=selected 且 approved，最多 2 条，8.5B）
+  const featured = url.searchParams.get('featured') === '1';
+  const page = Math.max(1, Math.min(100, Number(url.searchParams.get('page') ?? '1') || 1));
+  const limit = Math.max(1, Math.min(20, Number(url.searchParams.get('limit') ?? '10') || 10));
   try {
-    const rows = await listApprovedSuggestions(db, drop, 200);
-    return json({ ok: true, drop, theme: { id: NEXT_DROP_THEME.id, title: NEXT_DROP_THEME.title, description: NEXT_DROP_THEME.description, themeTags: NEXT_DROP_THEME.themeTags, open: isSubmissionOpen() }, suggestions: rows.map(publicShape) });
+    const counts = await themeCounts(db, drop);
+    const theme = { id: NEXT_DROP_THEME.id, title: NEXT_DROP_THEME.title, description: NEXT_DROP_THEME.description, themeTags: NEXT_DROP_THEME.themeTags, open: isSubmissionOpen(), placeholder: !NEXT_DROP_THEME.description && NEXT_DROP_THEME.themeTags.length === 0 };
+    if (featured) {
+      const rows = await listFeaturedSuggestions(db, drop, Math.min(2, limit));
+      return json({ ok: true, drop, featured: true, theme, counts, suggestions: rows.map(publicShape) });
+    }
+    const { suggestions, total, hasMore } = await listApprovedSuggestions(db, drop, limit, (page - 1) * limit);
+    return json({ ok: true, drop, theme, counts, page, limit, total, hasMore, suggestions: suggestions.map(publicShape) });
   } catch {
     return d1Error();
   }

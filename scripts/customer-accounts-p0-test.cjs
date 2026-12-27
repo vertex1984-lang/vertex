@@ -2788,6 +2788,16 @@ async function testCommunityF3() {
   ok(!form.includes('community_approved') && !browser.includes('community_approved'), '客户端不硬埋 community_approved（服务端事件，4C 方案）');
   const doc = fs.readFileSync(path.join(ROOT, 'docs/social-4b-design.md'), 'utf8');
   ok(doc.includes('community_approved') && doc.includes('4C'), 'docs 延后清单记录 community_approved 服务端上报方案');
+  // 4C e2：/next-drop 页面 + drop-home 模块 + 占位降级源码守卫
+  const ndPage = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/next-drop/[[...slug]]/page.tsx'), 'utf8');
+  ok(ndPage.includes('DROP_SOCIAL_ENABLED') && ndPage.includes('notFound()'), '/next-drop 由 drop-social 开关门控（关=notFound+prune）');
+  ok(ndPage.includes('Theme details coming soon.'), '占位主题降级文案（description 空 → coming soon，不显示日期）');
+  const pruneSrc = fs.readFileSync(path.join(ROOT, 'scripts/prune-disabled-routes.js'), 'utf8');
+  ok(pruneSrc.includes("path.join(root, 'next-drop')"), 'prune 登记 /next-drop 壳');
+  const teaser = fs.readFileSync(path.join(ROOT, 'src/components/v2/NextDropTeaser.tsx'), 'utf8');
+  ok(teaser.includes('featured=1') && teaser.includes('Join the discussion') && teaser.includes('COMMUNITY_ENABLED'), '主页 Next Drop 模块：精选建议 + 计数 + 入口（8.5B）+ 开关门控');
+  const ndd = fs.readFileSync(path.join(ROOT, 'src/components/v2/NextDropDiscussion.tsx'), 'utf8');
+  ok(ndd.includes('placeholder') && ndd.includes('suggestion_submit'), '建议区：占位降级提示 + 提交埋点');
 }
 
 // ── 4B 验收 B1：真实 SQLite（node:sqlite 跑 0001→0005）覆盖全部写入语句 ──
@@ -2961,7 +2971,7 @@ async function testRealSqliteD1() {
   await db.batch([cd1.setSuggestionOpsStatusStatement(db, 'sug_r1', 'selected', 'Into next Drop planning', NOW + 26)]);
   const opsRow = await cd1.getSuggestionById(db, 'sug_r1');
   ok(opsRow.ops_status === 'selected' && opsRow.ops_note === 'Into next Drop planning', 'setSuggestionOpsStatusStatement 真实执行（selected + 采用记录）');
-  ok((await cd1.listApprovedSuggestions(db, 'next-01', 20)).length === 1, 'listApprovedSuggestions 真实语义（只出 approved）');
+  ok((await cd1.listApprovedSuggestions(db, 'next-01', 20)).suggestions.length === 1, 'listApprovedSuggestions 真实语义（只出 approved，分页形状）');
   ok((await cd1.listSuggestionsForAdmin(db, { dropId: 'next-01' })).length === 1, 'listSuggestionsForAdmin 真实语义');
   // ops/status 语句对非 approved 帖 no-op：先 reject 再试 ops
   await db.batch([cd1.moderateSuggestionStatement(db, 'sug_r1', 'rejected', 'admin', NOW + 27)]);
@@ -3562,6 +3572,28 @@ async function testCommunitySuggestions() {
   await db.batch([cd1.moderateSuggestionStatement(db, sugId, 'deleted', 'admin', NOW + 1)]);
   r = await sugFn.onRequestPatch({ request: req(ORIGIN + '/api/community/suggestions/' + sugId, { method: 'PATCH', cookie: cookieA, secFetchSite: 'same-origin', body: { body: 'x' } }), env, params: { id: sugId } });
   ok(r.status === 404, 'deleted 建议 PATCH → 404');
+
+  // (5) 4C e2：分页 / 精选 / 主题计数（建议数与回复数分开）/ 占位降级标记
+  // 注：sugId 已在 (4) 被标 deleted（不可再审核）——此处用 C 的建议验证分页/精选
+  const sidC = 'e3'.padEnd(43, '3');
+  seedSession(kv, sidC, 'gid://shopify/Customer/3333', { email: 'c@example.com' });
+  const cookieC = `mk_shopify_session=${sidC}`;
+  r = await sugFn.onRequestPost({ request: req(`${ORIGIN}/api/community/suggestions`, { method: 'POST', cookie: cookieC, secFetchSite: 'same-origin', body: { requestId: 'sg-c', body: 'Third suggestion', tags: { size: 'king' } } }), env });
+  j = await r.json();
+  ok(r.status === 200, 'C 提交建议（deleted 帖不计入其唯一名额——不同账号）');
+  const cid = j.id;
+  await db.batch([cd1.moderateSuggestionStatement(db, cid, 'approved', 'admin', NOW + 1)]);
+  r = await sugFn.onRequestGet({ request: req(`${ORIGIN}/api/community/suggestions?drop=next-01&page=1&limit=2`, { secFetchSite: 'same-origin' }), env });
+  j = await r.json();
+  ok(j.total === 1 && j.suggestions.length === 1 && j.hasMore === false, '建议列表分页（total/hasMore，方案 8.7）');
+  if (process.env.COMMUNITY_DEBUG) console.log('  [debug] page1:', r.status, JSON.stringify(j).slice(0, 220));
+  await db.batch([cd1.setSuggestionOpsStatusStatement(db, cid, 'selected', 'Featured on home', NOW + 2)]);
+  r = await sugFn.onRequestGet({ request: req(`${ORIGIN}/api/community/suggestions?drop=next-01&featured=1&limit=2`, { secFetchSite: 'same-origin' }), env });
+  j = await r.json();
+  ok(j.featured === true && j.suggestions.length === 1 && j.suggestions[0].id === cid, '精选建议 = ops_status=selected 且 approved（8.5B）');
+  ok(j.counts.suggestionCount === 1 && typeof j.counts.replyCount === 'number', '主题计数：建议数与回复数分开统计字段');
+  ok(j.theme.placeholder === true, '占位主题标记（description/themeTags 空 → placeholder=true，降级口径）');
+  ok(j.theme.placeholder === true, '占位主题标记（description/themeTags 空 → placeholder=true，降级口径）');
 }
 
 (async () => {

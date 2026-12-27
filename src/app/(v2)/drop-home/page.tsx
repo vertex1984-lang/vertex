@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import V2HowItWorksBar from '@/components/v2/V2HowItWorksBar';
 import V2DropLatest from '@/components/v2/V2DropLatest';
 import V2NextDrops from '@/components/v2/V2NextDrops';
+import NextDropTeaser from '@/components/v2/NextDropTeaser';
 import V2Manifesto from '@/components/v2/V2Manifesto';
 import V2MoodFeedDrop from '@/components/v2/V2MoodFeedDrop';
 import V2InspirationRooms from '@/components/v2/V2InspirationRooms';
@@ -82,6 +83,8 @@ function SocialDropHome() {
       <V2NextDrops />
       {/* Shared Inspiration / Inspire the Next Drop（4C 接数据；4A 接口已就位） */}
       <SharedInspirationRail />
+      {/* 4C e2：Next Drop 模块底部（建议数/回复数/精选建议/Join the discussion；开关门控，空数据降级） */}
+      <NextDropTeaser />
       <V2Manifesto />
       <V2MoodFeedDrop />
       <V2InspirationRooms />

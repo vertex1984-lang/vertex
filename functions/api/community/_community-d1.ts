@@ -335,20 +335,65 @@ export async function getSuggestionById(db: D1Database, id: string): Promise<Sug
   return db.prepare(`SELECT * FROM drop_theme_suggestions WHERE id = ?`).bind(id).first<SuggestionRow>();
 }
 
-/** 已审核通过的建议列表（/next-drop 建议区；pending 不公开） */
+/** 已审核通过的建议列表（/next-drop 建议区；pending 不公开）；分页 + 总数（4C e2 方案 8.7 分页） */
 export async function listApprovedSuggestions(
+  db: D1Database,
+  dropId: string,
+  limit: number,
+  offset = 0
+): Promise<{ suggestions: SuggestionRow[]; total: number; hasMore: boolean }> {
+  const listResult = await db
+    .prepare(
+      `SELECT * FROM drop_theme_suggestions WHERE drop_id = ? AND status = 'approved'
+       ORDER BY created_at DESC LIMIT ${limit} OFFSET ${offset}`
+    )
+    .bind(dropId)
+    .all<SuggestionRow>();
+  const rows = listResult.results ?? [];
+  const countResult = await db
+    .prepare(`SELECT COUNT(*) AS n FROM drop_theme_suggestions WHERE drop_id = ? AND status = 'approved'`)
+    .bind(dropId)
+    .first<{ n: number }>();
+  const total = Number(countResult?.n ?? 0);
+  return { suggestions: rows, total, hasMore: offset + rows.length < total };
+}
+
+/** 精选建议（运营 ops_status='selected' 且 approved——8.5B 主页模块取 1–2 条用） */
+export async function listFeaturedSuggestions(
   db: D1Database,
   dropId: string,
   limit: number
 ): Promise<SuggestionRow[]> {
   const result = await db
     .prepare(
-      `SELECT * FROM drop_theme_suggestions WHERE drop_id = ? AND status = 'approved'
-       ORDER BY created_at DESC LIMIT ${limit}`
+      `SELECT * FROM drop_theme_suggestions
+       WHERE drop_id = ? AND status = 'approved' AND ops_status = 'selected'
+       ORDER BY updated_at DESC LIMIT ${limit}`
     )
     .bind(dropId)
     .all<SuggestionRow>();
   return result.results ?? [];
+}
+
+/** 主题计数（8.5B：主页模块只显示建议数 + 回复数；两者分开统计） */
+export async function themeCounts(
+  db: D1Database,
+  dropId: string
+): Promise<{ suggestionCount: number; replyCount: number }> {
+  const s = await db
+    .prepare(`SELECT COUNT(*) AS n FROM drop_theme_suggestions WHERE drop_id = ? AND status = 'approved'`)
+    .bind(dropId)
+    .first<{ n: number }>();
+  // 回复 = comments(drop_theme) 挂在该主题 approved 建议下的 approved 评论
+  const r = await db
+    .prepare(
+      `SELECT COUNT(*) AS n FROM comments
+       WHERE target_type = 'drop_theme' AND status = 'approved'
+         AND target_id IN (SELECT id FROM drop_theme_suggestions WHERE drop_id = ? AND status = 'approved')`
+    )
+    .bind(dropId)
+    .first<{ n: number }>();
+  return { suggestionCount: Number(s?.n ?? 0), replyCount: Number(r?.n ?? 0) };
 }
 
 /** 管理端列表：pending 优先；ops 状态/标签筛选由调用方在行上再筛（行数 ≤200） */
