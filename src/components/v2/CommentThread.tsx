@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { v2url } from '@/lib/v2paths';
+import { trackEvent } from '@/lib/gtag';
 import { useShopifyStatus } from '@/lib/use-shopify-status';
 
 /**
@@ -118,6 +119,7 @@ export default function CommentThread({ targetType, targetId }: { targetType: st
         setError(j?.error || 'Something went wrong. Please try again.');
         return;
       }
+      trackEvent('comment_submit', { targetType });
       setText('');
       setReplyTo(null);
       setNotice(j.message || 'Comment submitted.');
