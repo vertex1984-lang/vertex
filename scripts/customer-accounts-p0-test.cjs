@@ -2769,8 +2769,9 @@ async function testRealSqliteD1() {
   const migrations = fs.readdirSync(path.join(ROOT, 'migrations')).filter((f) => f.endsWith('.sql')).sort();
   for (const f of migrations) sqlite.exec(fs.readFileSync(path.join(ROOT, 'migrations', f), 'utf8'));
   ok(migrations.join().includes('0005'), `迁移 0001→0005 全部语句真实 SQLite 执行成功（${migrations.length} 个文件，无第二个占位符类 bug）`);
-  const tables = sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'community%'").all().map((r) => r.name).sort();
-  ok(tables.join() === 'community_moderation_audit,community_post_images,community_post_products,community_posts', '四张 community 表真实建立', tables.join());
+  const tables = sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table' AND (name LIKE 'community%' OR name = 'drop_theme_suggestions')").all().map((r) => r.name).sort();
+  const need = ['community_likes', 'community_moderation_audit', 'community_post_images', 'community_post_products', 'community_posts', 'community_reports', 'drop_theme_suggestions'];
+  ok(need.every((t) => tables.includes(t)), '4B 四表 + 0006 三新表真实建立', tables.join());
 
   const cd1 = require(path.join(ROOT, 'functions/api/community/_community-d1.ts'));
   const cmtD1 = require(path.join(ROOT, 'functions/api/social/_comments-d1.ts'));
@@ -2864,6 +2865,50 @@ async function testRealSqliteD1() {
   ok((await cmtD1.listOwnModerableComments(db, 'scene', 'rs-scene', CID_A)).length === 0, '作者删 pending 评论真实执行');
   await cd1.softDeleteOwnPost(db, 'rs_1', CID_A, NOW + 13);
   ok((await cd1.getPostById(db, 'rs_1')).status === 'deleted', 'softDeleteOwnPost 真实执行');
+
+  // (7) 4C a：0006 新表写入路径（真实 SQLite）
+  // Like：加 → 幂等 → 重算 → 删 → 重算
+  ok(await cd1.addLike(db, { id: 'like_r1', targetType: 'community_post', targetId: 'rs_1', customerId: CID_B, now: NOW + 20 }) === true, 'addLike 真实执行');
+  ok(await cd1.addLike(db, { id: 'like_r2', targetType: 'community_post', targetId: 'rs_1', customerId: CID_B, now: NOW + 20 }) === false, '重复点赞幂等（UNIQUE，addLike 返回 false）');
+  await cd1.recountLikesStatement(db, 'rs_1').run();
+  ok(sqlite.prepare('SELECT like_count FROM community_posts WHERE id=?').get('rs_1').like_count === 1, 'recountLikesStatement 真实执行（like_count 冗余可后台重算）');
+  ok(await cd1.hasLiked(db, 'community_post', 'rs_1', CID_B) === true, 'hasLiked 真实语义');
+  ok(await cd1.removeLike(db, 'community_post', 'rs_1', CID_B) === true && (await cd1.removeLike(db, 'community_post', 'rs_1', CID_B)) === false, 'removeLike 真实执行（重复删 false）');
+  await cd1.recountLikesStatement(db, 'rs_1').run();
+  ok(sqlite.prepare('SELECT like_count FROM community_posts WHERE id=?').get('rs_1').like_count === 0, '取消后 like_count 回 0');
+
+  // 建议：插 → 幂等前置 → 审核 → 编辑（approved 态）→ ops 状态 → 列表
+  await cd1.insertPendingSuggestion(db, { id: 'sug_r1', dropId: 'next-01', customerId: CID_A, body: 'More sage green bedding please', tags: { productType: 'bedding', color: 'sage', room: 'Bedroom', material: 'linen', size: 'Queen' }, inspireR2Key: null, wishlistHandle: 'h-wish', requestId: 'sr1', now: NOW + 21 });
+  ok((await cd1.findOwnSuggestion(db, 'next-01', CID_A)).id === 'sug_r1', 'findOwnSuggestion 真实语义（UNIQUE(drop, customer) 前置查）');
+  let dupThrew = false;
+  try { await cd1.insertPendingSuggestion(db, { id: 'sug_dup', dropId: 'next-01', customerId: CID_A, body: 'dup', tags: {}, inspireR2Key: null, wishlistHandle: null, requestId: 'sr-dup', now: NOW + 22 }); } catch (e) { dupThrew = /unique/i.test(String((e && e.message) || '')); }
+  ok(dupThrew, '重复主建议触发 UNIQUE（真实 SQLite 语义；调用方以前置查幂等）');
+  await db.batch([cd1.moderateSuggestionStatement(db, 'sug_r1', 'approved', 'admin', NOW + 23)]);
+  const sugRow = await cd1.getSuggestionById(db, 'sug_r1');
+  ok(sugRow.status === 'approved' && sugRow.moderated_by === 'admin', 'moderateSuggestionStatement approved 真实执行');
+  ok(await cd1.updateOwnSuggestion(db, { id: 'sug_r1', customerId: CID_A, body: 'More sage green + duvet covers', tags: { color: 'sage' }, now: NOW + 24 }) === true, '截止前编辑 approved 建议 → 回 pending（真实执行）');
+  ok((await cd1.getSuggestionById(db, 'sug_r1')).status === 'pending', '编辑后回 pending');
+  await db.batch([cd1.moderateSuggestionStatement(db, 'sug_r1', 'approved', 'admin', NOW + 25)]);
+  await db.batch([cd1.setSuggestionOpsStatusStatement(db, 'sug_r1', 'selected', 'Into next Drop planning', NOW + 26)]);
+  const opsRow = await cd1.getSuggestionById(db, 'sug_r1');
+  ok(opsRow.ops_status === 'selected' && opsRow.ops_note === 'Into next Drop planning', 'setSuggestionOpsStatusStatement 真实执行（selected + 采用记录）');
+  ok((await cd1.listApprovedSuggestions(db, 'next-01', 20)).length === 1, 'listApprovedSuggestions 真实语义（只出 approved）');
+  ok((await cd1.listSuggestionsForAdmin(db, { dropId: 'next-01' })).length === 1, 'listSuggestionsForAdmin 真实语义');
+  // ops/status 语句对非 approved 帖 no-op：先 reject 再试 ops
+  await db.batch([cd1.moderateSuggestionStatement(db, 'sug_r1', 'rejected', 'admin', NOW + 27)]);
+  await db.batch([cd1.setSuggestionOpsStatusStatement(db, 'sug_r1', 'under_consideration', null, NOW + 28)]);
+  ok((await cd1.getSuggestionById(db, 'sug_r1')).ops_status === 'selected', '非 approved 建议设 ops → no-op（WHERE status=approved 守卫）');
+  // deleted 后不可再审核（复测 4 同口径）
+  await db.batch([cd1.moderateSuggestionStatement(db, 'sug_r1', 'deleted', 'admin', NOW + 29)]);
+  await db.batch([cd1.moderateSuggestionStatement(db, 'sug_r1', 'approved', 'admin', NOW + 30)]);
+  ok((await cd1.getSuggestionById(db, 'sug_r1')).status === 'deleted', 'deleted 建议不可再审核（WHERE 守卫）');
+
+  // (8) comment-thread drop_theme 目标的写入路径（4C e 前置：数据层已在 0004 comments 表）
+  await cmtD1.insertPendingComment(db, { id: 'cmt_dt1', targetType: 'drop_theme', targetId: 'sug_r1', customerId: CID_B, parentId: null, body: 'same here', requestId: 'dt1', now: NOW + 31 });
+  ok((await cmtD1.getCommentById(db, 'cmt_dt1')).target_type === 'drop_theme', 'comments(drop_theme) 写入真实执行（回复挂建议下）');
+  await db.batch([cmtD1.moderateCommentStatement(db, 'cmt_dt1', 'approved', 'admin', NOW + 32)]);
+  const dtApproved = await cmtD1.listApprovedComments(db, 'drop_theme', 'sug_r1', 1, 10);
+  ok(dtApproved.total === 1, 'drop_theme 回复审核后公开（主建议/回复分开统计口径）');
 }
 
 /** testCommunityAdmin 用的延迟引用（uploads 在同文件上方已 require） */

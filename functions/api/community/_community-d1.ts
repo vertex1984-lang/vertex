@@ -168,6 +168,231 @@ export function communityD1Missing(): Response {
   );
 }
 
+// ── 4C 步骤 a：Like（幂等）与 like_count 冗余 ────────────────────────────────
+
+/** 点赞（幂等）：已存在 → 返回 false（调用方回 liked:true 不报错）；UNIQUE 兜底并发 */
+export async function addLike(
+  db: D1Database,
+  opts: { id: string; targetType: string; targetId: string; customerId: string; now: number }
+): Promise<boolean> {
+  try {
+    await db
+      .prepare(
+        `INSERT INTO community_likes (id, target_type, target_id, customer_id, created_at)
+         VALUES (?, ?, ?, ?, ?)`
+      )
+      .bind(opts.id, opts.targetType, opts.targetId, opts.customerId, opts.now)
+      .run();
+    return true;
+  } catch (e) {
+    const msg = (e as Error).message || '';
+    if (/unique|constraint/i.test(msg)) return false; // 幂等：重复点赞
+    throw e;
+  }
+}
+
+/** 取消点赞；返回是否真的取消 */
+export async function removeLike(
+  db: D1Database,
+  targetType: string,
+  targetId: string,
+  customerId: string
+): Promise<boolean> {
+  const result = await db
+    .prepare(`DELETE FROM community_likes WHERE target_type = ? AND target_id = ? AND customer_id = ?`)
+    .bind(targetType, targetId, customerId)
+    .run();
+  return (result.meta?.changes ?? 0) > 0;
+}
+
+export async function hasLiked(
+  db: D1Database,
+  targetType: string,
+  targetId: string,
+  customerId: string
+): Promise<boolean> {
+  const row = await db
+    .prepare(`SELECT id FROM community_likes WHERE target_type = ? AND target_id = ? AND customer_id = ?`)
+    .bind(targetType, targetId, customerId)
+    .first();
+  return Boolean(row);
+}
+
+/** like_count 冗余重算（目标=community_post）；后台重算接口复用同一语句（lead 裁决 4） */
+export function recountLikesStatement(db: D1Database, postId: string): D1PreparedStatement {
+  return db
+    .prepare(
+      `UPDATE community_posts SET like_count =
+         (SELECT COUNT(*) FROM community_likes WHERE target_type = 'community_post' AND target_id = ?)
+       WHERE id = ?`
+    )
+    .bind(postId, postId);
+}
+
+// ── 4C 步骤 a：结构化主题建议（方案 8.5C/D） ────────────────────────────────
+
+export type SuggestionStatus = 'pending' | 'approved' | 'rejected' | 'deleted';
+
+export interface SuggestionRow {
+  id: string;
+  drop_id: string;
+  customer_id: string;
+  body: string;
+  tags: string;
+  inspire_r2_key: string | null;
+  wishlist_handle: string | null;
+  status: SuggestionStatus;
+  ops_status: string | null;
+  ops_note: string | null;
+  request_id: string;
+  created_at: number;
+  updated_at: number;
+  moderated_at: number | null;
+  moderated_by: string | null;
+}
+
+export interface SuggestionTagSet {
+  productType?: string;
+  room?: string;
+  color?: string;
+  material?: string;
+  size?: string;
+}
+
+/** 新建/更新主建议（UNIQUE(drop_id, customer_id) 幂等：先查后插，冲突返回既有记录由调用方处理） */
+export async function findOwnSuggestion(
+  db: D1Database,
+  dropId: string,
+  customerId: string
+): Promise<SuggestionRow | null> {
+  return db
+    .prepare(`SELECT * FROM drop_theme_suggestions WHERE drop_id = ? AND customer_id = ?`)
+    .bind(dropId, customerId)
+    .first<SuggestionRow>();
+}
+
+export async function insertPendingSuggestion(
+  db: D1Database,
+  row: {
+    id: string;
+    dropId: string;
+    customerId: string;
+    body: string;
+    tags: SuggestionTagSet;
+    inspireR2Key: string | null;
+    wishlistHandle: string | null;
+    requestId: string;
+    now: number;
+  }
+): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO drop_theme_suggestions
+         (id, drop_id, customer_id, body, tags, inspire_r2_key, wishlist_handle, status, request_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`
+    )
+    .bind(
+      row.id,
+      row.dropId,
+      row.customerId,
+      row.body,
+      JSON.stringify(row.tags),
+      row.inspireR2Key,
+      row.wishlistHandle,
+      row.requestId,
+      row.now,
+      row.now
+    )
+    .run();
+}
+
+/** 截止前编辑（仅本人；截止校验在调用方回读注册表配置） */
+export async function updateOwnSuggestion(
+  db: D1Database,
+  opts: { id: string; customerId: string; body: string; tags: SuggestionTagSet; now: number }
+): Promise<boolean> {
+  const result = await db
+    .prepare(
+      `UPDATE drop_theme_suggestions SET body = ?, tags = ?, status = 'pending', updated_at = ?
+       WHERE id = ? AND customer_id = ? AND status IN ('approved', 'rejected')`
+    )
+    .bind(opts.body, JSON.stringify(opts.tags), opts.now, opts.id, opts.customerId)
+    .run();
+  return (result.meta?.changes ?? 0) > 0;
+}
+
+export async function getSuggestionById(db: D1Database, id: string): Promise<SuggestionRow | null> {
+  return db.prepare(`SELECT * FROM drop_theme_suggestions WHERE id = ?`).bind(id).first<SuggestionRow>();
+}
+
+/** 已审核通过的建议列表（/next-drop 建议区；pending 不公开） */
+export async function listApprovedSuggestions(
+  db: D1Database,
+  dropId: string,
+  limit: number
+): Promise<SuggestionRow[]> {
+  const result = await db
+    .prepare(
+      `SELECT * FROM drop_theme_suggestions WHERE drop_id = ? AND status = 'approved'
+       ORDER BY created_at DESC LIMIT ${limit}`
+    )
+    .bind(dropId)
+    .all<SuggestionRow>();
+  return result.results ?? [];
+}
+
+/** 管理端列表：pending 优先；ops 状态/标签筛选由调用方在行上再筛（行数 ≤200） */
+export async function listSuggestionsForAdmin(
+  db: D1Database,
+  filters: { dropId?: string; status?: string }
+): Promise<SuggestionRow[]> {
+  const clauses: string[] = [];
+  const args: unknown[] = [];
+  if (filters.dropId) { clauses.push('drop_id = ?'); args.push(filters.dropId); }
+  if (filters.status) { clauses.push('status = ?'); args.push(filters.status); }
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const result = await db
+    .prepare(
+      `SELECT * FROM drop_theme_suggestions ${where}
+       ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, created_at DESC LIMIT 500`
+    )
+    .bind(...args)
+    .all<SuggestionRow>();
+  return result.results ?? [];
+}
+
+/** 审核（approved 才进公开建议区/可被回复；deleted 后不可再审——复测 4 同口径） */
+export function moderateSuggestionStatement(
+  db: D1Database,
+  id: string,
+  status: Extract<SuggestionStatus, 'approved' | 'rejected' | 'deleted'>,
+  moderatedBy: string,
+  now: number
+): D1PreparedStatement {
+  return db
+    .prepare(
+      `UPDATE drop_theme_suggestions SET status = ?, moderated_at = ?, moderated_by = ?, updated_at = ?
+       WHERE id = ? AND status != 'deleted'`
+    )
+    .bind(status, now, moderatedBy, now, id);
+}
+
+/** 运营策划状态（Under consideration / Selected）；仅 approved 建议可标 */
+export function setSuggestionOpsStatusStatement(
+  db: D1Database,
+  id: string,
+  opsStatus: 'under_consideration' | 'selected' | null,
+  opsNote: string | null,
+  now: number
+): D1PreparedStatement {
+  return db
+    .prepare(
+      `UPDATE drop_theme_suggestions SET ops_status = ?, ops_note = ?, updated_at = ?
+       WHERE id = ? AND status = 'approved'`
+    )
+    .bind(opsStatus, opsNote, now, id);
+}
+
 export function requireCommunityD1(env: SocialEnv): D1Database | null {
   return env.SOCIAL_D1 ?? null;
 }
