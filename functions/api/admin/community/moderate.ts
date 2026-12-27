@@ -22,7 +22,11 @@ import {
   type CommunityModerateAction,
 } from '../../community/_community-d1';
 
-interface Env extends BuyerApiEnv, CommunityEnv {}
+interface Env extends BuyerApiEnv, CommunityEnv {
+  /** 可选部署变量：community_approved 服务端 GA 上报（未配静默跳过） */
+  GA_MEASUREMENT_ID?: string;
+  GA_API_SECRET?: string;
+}
 
 const ACTIONS: readonly CommunityModerateAction[] = ['approve', 'reject', 'request_changes', 'unpublish', 'delete'];
 
@@ -93,6 +97,23 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const results = await env.SOCIAL_D1.batch(statements);
     const changed = (results[0]?.meta as { changes?: number } | undefined)?.changes ?? 0;
     if (changed === 0) return corsJson({ ok: false, error: 'Post not found (deleted posts cannot be moderated)' }, { status: 404 });
+    // community_approved 服务端上报（4C h，lead 裁决：GA Measurement Protocol，env 未配静默跳过）。
+    // 可选部署变量：GA_MEASUREMENT_ID + GA_API_SECRET（docs §8 可选部署变量；不写进必配项）。
+    if (action === 'approve' && env.GA_MEASUREMENT_ID && env.GA_API_SECRET) {
+      try {
+        const mpUrl = `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(env.GA_MEASUREMENT_ID)}&api_secret=${encodeURIComponent(env.GA_API_SECRET)}`;
+        await fetch(mpUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            client_id: 'server-side',
+            events: [{ name: 'community_approved', params: { post_id: id, moderator } }],
+          }),
+        });
+      } catch {
+        // 上报失败不影响审核结果
+      }
+    }
     // F4：delete 动作 → R2 对象随批 best-effort 删除（失败不阻塞主操作；审计已落库）
     if (action === 'delete' && env.COMMUNITY_BUCKET) {
       try {

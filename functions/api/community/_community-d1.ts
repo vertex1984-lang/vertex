@@ -448,6 +448,68 @@ export function setSuggestionOpsStatusStatement(
     .bind(opsStatus, opsNote, now, id);
 }
 
+// ── 4C 步骤 g：内容举报（Real Homes / Shared Inspiration / 建议；评论举报走 0004） ──
+
+export interface CommunityReportRow {
+  id: string;
+  target_type: string;
+  target_id: string;
+  reporter_customer_id: string;
+  reason: string;
+  status: 'open' | 'resolved' | 'dismissed';
+  created_at: number;
+  resolved_at: number | null;
+  resolved_by: string | null;
+  resolution_note: string | null;
+}
+
+/** 记录内容举报（登录举报；只可举报 approved 内容——校验在调用方） */
+export async function insertCommunityReport(
+  db: D1Database,
+  row: { id: string; targetType: string; targetId: string; reporterCustomerId: string; reason: string; now: number }
+): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO community_reports (id, target_type, target_id, reporter_customer_id, reason, status, created_at)
+       VALUES (?, ?, ?, ?, ?, 'open', ?)`
+    )
+    .bind(row.id, row.targetType, row.targetId, row.reporterCustomerId, row.reason, row.now)
+    .run();
+}
+
+/** 管理端举报列表（open 优先） */
+export async function listReportsForAdmin(
+  db: D1Database,
+  filters: { status?: string }
+): Promise<CommunityReportRow[]> {
+  const where = filters.status ? `WHERE status = '${filters.status.replace(/'/g, "''")}'` : '';
+  const result = await db
+    .prepare(
+      `SELECT * FROM community_reports ${where}
+       ORDER BY CASE status WHEN 'open' THEN 0 ELSE 1 END, created_at DESC LIMIT 1000`
+    )
+    .bind()
+    .all<CommunityReportRow>();
+  return result.results ?? [];
+}
+
+/** 举报处置语句（resolve/dismiss + 处置人/备注） */
+export function resolveCommunityReportStatement(
+  db: D1Database,
+  id: string,
+  status: 'resolved' | 'dismissed',
+  resolvedBy: string,
+  note: string | null,
+  now: number
+): D1PreparedStatement {
+  return db
+    .prepare(
+      `UPDATE community_reports SET status = ?, resolved_at = ?, resolved_by = ?, resolution_note = ?
+       WHERE id = ? AND status = 'open'`
+    )
+    .bind(status, now, resolvedBy, note, id);
+}
+
 export function requireCommunityD1(env: SocialEnv): D1Database | null {
   return env.SOCIAL_D1 ?? null;
 }

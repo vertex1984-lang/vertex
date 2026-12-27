@@ -12,6 +12,8 @@ export interface R2BucketLike {
   head(key: string): Promise<{ size: number; httpEtag?: string } | null>;
   get(key: string): Promise<{ body: ReadableStream; size: number; httpMetadata?: { contentType?: string } } | null>;
   delete(key: string | string[]): Promise<void>;
+  /** 孤儿清理（管理端手动触发）用的前缀列举 */
+  list(opts?: { prefix?: string; cursor?: string }): Promise<{ objects: Array<{ key: string }>; truncated?: boolean; cursor?: string }>;
 }
 
 export interface CommunityEnv extends SocialEnv {

@@ -1932,7 +1932,7 @@ class MockCommentsD1 {
 
 // ── 4B 步骤 a：community_posts 四表 D1 层 Mock（SQL 分发按空白归一匹配，同 MockCommentsD1 风格）──
 class MockCommunityD1 {
-  constructor() { this.posts = []; this.images = []; this.products = []; this.audit = []; this.comments = []; }
+  constructor() { this.posts = []; this.images = []; this.products = []; this.audit = []; this.comments = []; this.likes = []; this.reports = []; }
   filterList(S, A) {
     let i = 0;
     const f = { room: undefined, drop: undefined, style: undefined, color: undefined, handle: undefined, type: undefined };
@@ -2219,11 +2219,54 @@ class MockCommunityD1 {
       const row = this.likes.find((l) => l.target_type === A[0] && l.target_id === A[1] && l.customer_id === A[2]);
       return row ? { ...row } : null;
     }
-    if (S.includes('UPDATE community_posts SET like_count')) {
+    if (S.includes('INSERT INTO community_reports')) {
+      this.reports.push({ id: A[0], target_type: A[1], target_id: A[2], reporter_customer_id: A[3], reason: A[4], status: 'open', created_at: A[5], resolved_at: null, resolved_by: null, resolution_note: null });
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('UPDATE community_reports SET status = ?')) {
+      const row = this.reports.find((x) => x.id === A[4] && x.status === 'open');
+      if (!row) return { meta: { changes: 0 } };
+      row.status = A[0]; row.resolved_at = A[1]; row.resolved_by = A[2]; row.resolution_note = A[3];
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('FROM community_reports')) {
+      let rows = [...this.reports];
+      if (S.includes("WHERE status = '")) {
+        const m = S.match(/WHERE status = '([^']+)'/);
+        rows = rows.filter((x) => x.status === m[1]);
+      }
+      rows.sort((a, b) => ((a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1)) || (b.created_at - a.created_at));
+      return { results: rows.map((r) => ({ ...r })) };
+    }
+    if (S.includes('SELECT id FROM community_post_images WHERE r2_key = ? LIMIT 1')) {
+      const row = this.images.find((im) => im.r2_key === A[0]);
+      return row ? { id: row.id } : null;
+    }    if (S.includes('UPDATE community_posts SET like_count')) {
       const row = this.posts.find((p) => p.id === A[0]);
       if (!row) return { meta: { changes: 0 } };
       row.like_count = (this.likes ?? []).filter((l) => l.target_type === 'community_post' && l.target_id === A[0]).length;
       return { meta: { changes: 1 } };
+    }
+    if (S.includes('INSERT INTO community_reports')) {
+      this.reports.push({ id: A[0], target_type: A[1], target_id: A[2], reporter_customer_id: A[3], reason: A[4], status: 'open', created_at: A[5], resolved_at: null, resolved_by: null, resolution_note: null });
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('UPDATE community_reports SET status = ?')) {
+      const row = this.reports.find((x) => x.id === A[4] && x.status === 'open');
+      if (!row) return { meta: { changes: 0 } };
+      row.status = A[0]; row.resolved_at = A[1]; row.resolved_by = A[2]; row.resolution_note = A[3];
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('FROM community_reports')) {
+      let rows = [...this.reports];
+      const m = S.match(/WHERE status = '([^']+)'/);
+      if (m) rows = rows.filter((x) => x.status === m[1]);
+      rows.sort((a, b) => ((a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1)) || (b.created_at - a.created_at));
+      return { results: rows.map((r) => ({ ...r })) };
+    }
+    if (S.includes('SELECT id FROM community_post_images WHERE r2_key = ? LIMIT 1')) {
+      const row = this.images.find((im) => im.r2_key === A[0]);
+      return row ? { id: row.id } : null;
     }
     throw new Error('MockCommunityD1: unsupported SQL ' + sql.slice(0, 60));
   }
@@ -2370,7 +2413,7 @@ async function testCommunityHttp() {
 
   const kv = new MockKV();
   const d1 = new MockCommunityD1();
-  const bucket = { objects: new Map(), deleted: [], async put(k, v, opts) { this.objects.set(k, { body: v, contentType: opts?.httpMetadata?.contentType }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) { (Array.isArray(k) ? k : [k]).forEach((x) => { this.objects.delete(x); this.deleted.push(x); }); } };
+  const bucket = { objects: new Map(), deleted: [], async put(k, v, opts) { this.objects.set(k, { body: v, contentType: opts?.httpMetadata?.contentType }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) { (Array.isArray(k) ? k : [k]).forEach((x) => { this.objects.delete(x); this.deleted.push(x); }); }, async list(o) { const keys = [...this.objects.keys()].filter((k) => (!o || !o.prefix) || k.startsWith(o.prefix)); return { objects: keys.map((k) => ({ key: k })) }; } };
   const mkEnv = (over = {}) => ({ ...makeEnv(kv), SOCIAL_D1: d1, ...over });
   const envOn = mkEnv({ COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_ENABLED: '1', SHARED_INSPIRATION_ENABLED: '1', COMMUNITY_BUCKET: bucket });
   const envNoD1 = makeEnv(kv); // 关态降级：无 D1
@@ -2553,7 +2596,7 @@ async function testCommunityAdmin() {
 
   const kv = new MockKV();
   const d1 = new MockCommunityD1();
-  const bucket = { objects: new Map(), deleted: [], async put(k, v) { this.objects.set(k, { body: v, contentType: 'image/webp' }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) { (Array.isArray(k) ? k : [k]).forEach((x) => { this.objects.delete(x); this.deleted.push(x); }); } };
+  const bucket = { objects: new Map(), deleted: [], async put(k, v) { this.objects.set(k, { body: v, contentType: 'image/webp' }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) { (Array.isArray(k) ? k : [k]).forEach((x) => { this.objects.delete(x); this.deleted.push(x); }); }, async list(o) { const keys = [...this.objects.keys()].filter((k) => (!o || !o.prefix) || k.startsWith(o.prefix)); return { objects: keys.map((k) => ({ key: k })) }; } };
   const envOn = { ...makeEnv(kv), SOCIAL_D1: d1, COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_ENABLED: '1', COMMUNITY_BUCKET: bucket };
   const adminEnv = { ...envOn, ADMIN_API_SECRET: 'secret-k' };
   const sidA = 't'.repeat(43);
@@ -3596,6 +3639,129 @@ async function testCommunitySuggestions() {
   ok(j.theme.placeholder === true, '占位主题标记（description/themeTags 空 → placeholder=true，降级口径）');
 }
 
+// ── 4C f/g/h：admin suggestions（CSV/汇总/策划状态）+ 内容举报 + 孤儿清理 + GA 上报 ──
+async function testCommunityFC() {
+  section('4C f/g/h：admin suggestions/CSV/theme-summary/status + report + cleanup + GA 上报');
+  const sugFn = require(path.join(ROOT, 'functions/api/community/suggestions.ts'));
+  const reportFn = require(path.join(ROOT, 'functions/api/community/report.ts'));
+  const aSug = require(path.join(ROOT, 'functions/api/admin/community/suggestions.ts'));
+  const aStatus = require(path.join(ROOT, 'functions/api/admin/community/suggestion-status.ts'));
+  const aSummary = require(path.join(ROOT, 'functions/api/admin/community/theme-summary.ts'));
+  const aReports = require(path.join(ROOT, 'functions/api/admin/community/reports.ts'));
+  const aCleanup = require(path.join(ROOT, 'functions/api/admin/community/cleanup.ts'));
+  const aMod = require(path.join(ROOT, 'functions/api/admin/community/moderate.ts'));
+  const cd1 = require(path.join(ROOT, 'functions/api/community/_community-d1.ts'));
+  const { DatabaseSync } = require('node:sqlite');
+  auth.resetAuthCachesForTest();
+  const sqlite = new DatabaseSync(':memory:');
+  for (const f of fs.readdirSync(path.join(ROOT, 'migrations')).filter((n) => n.endsWith('.sql')).sort()) sqlite.exec(fs.readFileSync(path.join(ROOT, 'migrations', f), 'utf8'));
+  class Stmt {
+    constructor(db, sql) { this.db = db; this.sql = sql; this.args = []; }
+    bind(...a) { this.args = a; return this; }
+    run() { const n = (this.sql.match(/\?/g) || []).length; if (this.args.length !== n) throw new Error('bind count mismatch'); const i = this.db.prepare(this.sql).run(...this.args.map((v) => (v === undefined ? null : v))); return { meta: { changes: Number(i.changes) } }; }
+    async all() { return { results: this.db.prepare(this.sql).all(...this.args.map((v) => (v === undefined ? null : v))).map((r) => ({ ...r })), meta: {} }; }
+    async first() { const r = this.db.prepare(this.sql).get(...this.args.map((v) => (v === undefined ? null : v))); return r ? { ...r } : null; }
+  }
+  const db = { prepare(sql) { return new Stmt(sqlite, sql); }, async batch(stmts) { sqlite.exec('BEGIN'); try { const o = []; for (const s of stmts) o.push(await s.run()); sqlite.exec('COMMIT'); return o; } catch (e) { sqlite.exec('ROLLBACK'); throw e; } } };
+  const kv = new MockKV();
+  const bucket = { objects: new Map(), deleted: [], async put(k, v) { this.objects.set(k, { body: v, contentType: 'image/webp' }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) { (Array.isArray(k) ? k : [k]).forEach((x) => { this.objects.delete(x); this.deleted.push(x); }); }, async list(o) { const keys = [...this.objects.keys()].filter((k) => (!o || !o.prefix) || k.startsWith(o.prefix)); return { objects: keys.map((k) => ({ key: k })) }; } };
+  const sidA = 'f1'.padEnd(43, '1');
+  const sidB2 = 'g1'.padEnd(43, '2');
+  seedSession(kv, sidA, CID_A, { email: 'a@example.com' });
+  seedSession(kv, sidB2, CID_B, { email: 'b@example.com' });
+  const cookieA = `mk_shopify_session=${sidA}`;
+  const cookieB2 = `mk_shopify_session=${sidB2}`;
+  const adminEnv = { SOCIAL_D1: db, SOCIAL_KV: kv, COMMUNITY_BUCKET: bucket, COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_ENABLED: '1', ADMIN_API_SECRET: 'secret-k', LOCAL_ADMIN_TEST_ENABLED: '1' };
+  const NOW = 1766800000000;
+  const adminReq = (u) => new Request('http://localhost' + u, { headers: { 'x-admin-api-secret': 'secret-k' } });
+  const adminPost = (u, b) => new Request('http://localhost' + u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-api-secret': 'secret-k' }, body: JSON.stringify(b) });
+
+  // 种子：一条 approved 建议带标签
+  await cd1.insertPendingSuggestion(db, { id: 'sug_fc', dropId: 'next-01', customerId: CID_A, body: 'Sage linen bedding', tags: { color: 'sage', material: 'linen', room: 'Bedroom' }, inspireR2Key: null, wishlistHandle: null, requestId: 'fc1', now: NOW });
+  await db.batch([cd1.moderateSuggestionStatement(db, 'sug_fc', 'approved', 'admin', NOW + 1)]);
+
+  // (f1) admin 列表 + tag 筛选 + CSV + 无密钥 401
+  let r = await aSug.onRequestGet({ request: adminReq('/api/admin/community/suggestions?drop=next-01'), env: adminEnv });
+  let j = await r.json();
+  ok(r.status === 200 && j.items.length === 1 && j.items[0].tags.color === 'sage', 'f: admin 建议列表（含 tags）');
+  r = await aSug.onRequestGet({ request: adminReq('/api/admin/community/suggestions?drop=next-01&tag=sage'), env: adminEnv });
+  j = await r.json();
+  ok(r.status === 200 && j.items.length === 1, 'tag=sage 筛选命中');
+  r = await aSug.onRequestGet({ request: adminReq('/api/admin/community/suggestions?drop=next-01&tag=nope'), env: adminEnv });
+  j = await r.json();
+  ok(r.status === 200 && j.items.length === 0, 'tag 无命中 → 空列表');
+  r = await aSug.onRequestGet({ request: adminReq('/api/admin/community/suggestions?drop=next-01&format=csv'), env: adminEnv });
+  const csvBuf = Buffer.from(await r.arrayBuffer());
+  const hasBom = csvBuf[0] === 0xef && csvBuf[1] === 0xbb && csvBuf[2] === 0xbf;
+  const csv = csvBuf.toString('utf8').replace(/^\uFEFF/, '');
+  ok(r.status === 200 && (r.headers.get('Content-Type') || '').includes('text/csv') && hasBom && csv.includes('Sage linen bedding') && csv.includes('\r\n'), 'CSV 导出：text/csv + UTF-8 BOM(字节) + CRLF + 数据行');
+  r = await aSug.onRequestGet({ request: new Request('https://preview.example/api/admin/community/suggestions'), env: adminEnv });
+  ok(r.status === 401, 'admin suggestions 无密钥 → 401');
+
+  // (f2) theme-summary：标签流行度 + 分开计数 + selected 记录
+  await db.batch([cd1.setSuggestionOpsStatusStatement(db, 'sug_fc', 'selected', 'Planning input', NOW + 2)]);
+  r = await aSummary.onRequestGet({ request: adminReq('/api/admin/community/theme-summary?drop=next-01'), env: adminEnv });
+  j = await r.json();
+  ok(r.status === 200 && j.tagPopularity.color.some((x) => x.value === 'sage' && x.count === 1) && j.tagPopularity.material.some((x) => x.value === 'linen' && x.count === 1), 'theme-summary：标签流行度（sage/linen）');
+  if (process.env.COMMUNITY_DEBUG) console.log('  [debug] summary:', r.status, JSON.stringify(j).slice(0, 260));
+  ok(j.suggestionCount === 1 && typeof j.replyCount === 'number' && j.selected.length === 1 && j.selected[0].opsNote === 'Planning input', 'theme-summary：计数分开 + selected 采用记录');
+  // (f3) suggestion-status：approved 可标；不存在 404 无副作用
+  r = await aStatus.onRequestPost({ request: adminPost('/api/admin/community/suggestion-status', { id: 'sug_fc', opsStatus: 'under_consideration', moderator: 'ops' }), env: adminEnv });
+  j = await r.json();
+  ok(r.status === 200 && j.audited === true, 'suggestion-status → under_consideration');
+  ok((await cd1.getSuggestionById(db, 'sug_fc')).ops_status === 'under_consideration', 'ops_status 落库');
+  r = await aStatus.onRequestPost({ request: adminPost('/api/admin/community/suggestion-status', { id: 'sug_none', opsStatus: 'selected' }), env: adminEnv });
+  ok(r.status === 404, '不存在建议 status → 404（无副作用）');
+
+  // (g) 内容举报：guest 401 / 非 approved 400 / approved 可举报 / admin 列表+处置
+  await cd1.insertPendingPost(db, { id: 'post_fc', customerId: CID_A, postType: 'real_home', body: 'report target', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'fc-p', images: [], products: [], now: NOW + 3 });
+  await db.batch([cd1.moderatePostStatement(db, 'post_fc', 'approve', 'admin', null, NOW + 4)]);
+  r = await reportFn.onRequestPost({ request: req('https://preview.example/api/community/report', { method: 'POST', secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: 'post_fc', reason: 'spam' } }), env: adminEnv });
+  ok(r.status === 401 && (await r.json()).needLogin === true, '游客举报 → 401');
+  r = await reportFn.onRequestPost({ request: req('https://preview.example/api/community/report', { method: 'POST', cookie: cookieB2, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: 'post_none', reason: 'spam' } }), env: adminEnv });
+  ok(r.status === 400, '举报非 approved 目标 → 400');
+  r = await reportFn.onRequestPost({ request: req('https://preview.example/api/community/report', { method: 'POST', cookie: cookieB2, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: 'post_fc', reason: 'spam' } }), env: adminEnv });
+  ok(r.status === 200 && (await r.json()).reported === true, '登录举报 approved 内容 → 200');
+  r = await aReports.onRequestGet({ request: adminReq('/api/admin/community/reports?status=open'), env: adminEnv });
+  j = await r.json();
+  ok(r.status === 200 && j.items.length === 1 && j.items[0].targetId === 'post_fc', 'admin 举报列表 open 优先');
+  r = await aReports.onRequestPost({ request: adminPost('/api/admin/community/reports', { id: j.items[0].id, action: 'dismiss', note: 'checked, fine', moderator: 'ops' }), env: adminEnv });
+  j = await r.json();
+  ok(r.status === 200 && j.audited === true, '举报处置 dismiss + 审计');
+  r = await aReports.onRequestPost({ request: adminPost('/api/admin/community/reports', { id: j.id, action: 'resolve' }), env: adminEnv });
+  ok(r.status === 404, '已处置举报不可重复处置');
+
+  // (h) 孤儿清理：dry-run 默认；?apply=1 才删
+  bucket.objects.set('community/orphan.webp', { body: new Uint8Array([1]).buffer, contentType: 'image/webp' });
+  r = await aCleanup.onRequestPost({ request: adminPost('/api/admin/community/cleanup', {}), env: adminEnv });
+  j = await r.json();
+  ok(r.status === 200 && j.apply === false && j.candidates.includes('community/orphan.webp') && bucket.objects.has('community/orphan.webp'), '清理 dry-run：列出候选不删除');
+  r = await aCleanup.onRequestPost({ request: new Request('https://preview.example/api/admin/community/cleanup?apply=1', { method: 'POST', headers: { 'x-admin-api-secret': 'secret-k' } }), env: adminEnv });
+  j = await r.json();
+  ok(r.status === 200 && j.deleted.includes('community/orphan.webp') && !bucket.objects.has('community/orphan.webp'), 'apply=1 → 真删孤儿');
+  await cd1.insertPendingPost(db, { id: 'post_orphan', customerId: CID_A, postType: 'real_home', body: 'keep image', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'fc-p2', images: [{ id: 'img_keep', r2Key: 'community/keep.webp', position: 1, width: 10, height: 10, mime: 'image/webp', alt: null }], products: [], now: NOW + 5 });
+  bucket.objects.set('community/keep.webp', { body: new Uint8Array([1]).buffer, contentType: 'image/webp' });
+  r = await aCleanup.onRequestPost({ request: new Request('https://preview.example/api/admin/community/cleanup?apply=1', { method: 'POST', headers: { 'x-admin-api-secret': 'secret-k' } }), env: adminEnv });
+  j = await r.json();
+  ok(!j.candidates.includes('community/keep.webp') && bucket.objects.has('community/keep.webp'), '被引用对象不清理');
+
+  // (h) approve GA 上报：env 已配 → MP 一次；未配 → 静默跳过
+  await cd1.insertPendingPost(db, { id: 'post_ga', customerId: CID_A, postType: 'real_home', body: 'ga test', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'fc-ga', images: [], products: [], now: NOW + 6 });
+  const gaCalls = [];
+  const realFetch = global.fetch;
+  global.fetch = async (url) => {
+    if (String(url).includes('google-analytics.com/mp/collect')) { gaCalls.push(String(url)); return new Response('{}', { status: 204 }); }
+    throw new Error('unmocked fetch in GA test');
+  };
+  r = await aMod.onRequestPost({ request: adminPost('/api/admin/community/moderate', { id: 'post_ga', action: 'approve', moderator: 'ops' }), env: { ...adminEnv, GA_MEASUREMENT_ID: 'G-TEST', GA_API_SECRET: 'sec' } });
+  ok(r.status === 200 && gaCalls.length === 1 && gaCalls[0].includes('measurement_id=G-TEST'), 'approve + GA env 已配 → Measurement Protocol 上报一次');
+  global.fetch = realFetch;
+  await cd1.insertPendingPost(db, { id: 'post_ga2', customerId: CID_A, postType: 'real_home', body: 'ga test 2', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'fc-ga2', images: [], products: [], now: NOW + 7 });
+  const callsBefore = gaCalls.length;
+  r = await aMod.onRequestPost({ request: adminPost('/api/admin/community/moderate', { id: 'post_ga2', action: 'approve', moderator: 'ops' }), env: adminEnv });
+  ok(r.status === 200 && gaCalls.length === callsBefore, 'GA env 未配 → 静默跳过（审核照常）');
+}
+
 (async () => {
   try {
     await testCallback();
@@ -3625,6 +3791,7 @@ async function testCommunitySuggestions() {
     await testCommunityMineComments();
     await testCommunityMyContent();
     await testCommunitySuggestions();
+    await testCommunityFC();
     await testCommunityF3();
     await testRealSqliteD1();
   } catch (e) {

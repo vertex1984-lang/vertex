@@ -477,6 +477,25 @@ function PostDetail({ id, onBack }: { id: string; onBack: () => void }) {
           >
             ♥ {post.likeCount}
           </button>
+          {/* Share（4C g 顺序：navigator.share → 回退复制链接；纯客户端无后端） */}
+          <button
+            onClick={async () => {
+              const shareUrl = window.location.href;
+              trackEvent('community_share', { post_id: post.id });
+              try {
+                if (navigator.share) {
+                  await navigator.share({ title: 'Makimoo Real Homes', url: shareUrl });
+                } else {
+                  await navigator.clipboard.writeText(shareUrl);
+                }
+              } catch {
+                /* 用户取消/剪贴板失败静默 */
+              }
+            }}
+            className="ml-2 mt-3 inline-flex items-center gap-2 rounded-full border border-warm-gray bg-white px-4 py-2 text-xs font-semibold text-charcoal hover:border-brand"
+          >
+            Share
+          </button>
           <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-charcoal">{post.body}</p>
           {(post.styleTags.length > 0 || post.colorTags.length > 0) && (
             <p className="mt-4 text-xs text-charcoal-light">

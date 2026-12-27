@@ -249,10 +249,19 @@ VPS Admin 界面另派。其余原问题的**默认做法**（不再问店主，
 
 示例见 wrangler.example.toml 的 `[env.preview.vars]` + `[[r2_buckets]]`。
 **生产先不配**（默认关：页面不生成、导航无入口、图片读 503 降级，与现状一致）。
-迁移应用：`npx wrangler d1 execute SOCIAL_D1 --file migrations/0005_community_posts.sql`（远端）。
+迁移应用：`npx wrangler d1 execute SOCIAL_D1 --file migrations/0005_community_posts.sql`（远端）；
+4C 起还需 `migrations/0006_shared_inspiration.sql`。
 另注意 `NEXT_PUBLIC_COMMUNITY_ENABLED`（构建期）必须与 `COMMUNITY_ENABLED`（运行时）同时设，
 否则页面生成了但图片读被关（反之则导航入口缺失）。
-  清理方式（默认做法，暂不做）：到期清理走 CF Cron Trigger（如每日一次）列 `community/`
-  前缀对象，删除「既无 community_post_images 引用、也无未过期 KV 会话」的对象；测试内容
-  清理复用同一脚本按 key 前缀批量删。对象删除接口 = R2 binding `delete()`（admin 步骤 c
-  已具备同批 delete 能力，仅缺调度入口）。
+
+**可选部署变量**（4C，不属必配，未配静默跳过）：
+- `GA_MEASUREMENT_ID` + `GA_API_SECRET`：community_approved 服务端 GA 上报（admin approve 时
+  Measurement Protocol POST；失败不影响审核）。
+- `SHARED_INSPIRATION_ENABLED`（运行时）+ `NEXT_PUBLIC_SHARED_INSPIRATION_ENABLED`（构建期）：
+  Shared Inspiration 提交入口/卡片（两开关须同时设）。
+- `COMMUNITY_REWARDS_ENABLED`：占位保持 0（发分不实现）。
+
+**R2 孤儿清理运维（4C h，lead 裁决：不做 Pages Cron）**：
+`POST /api/admin/community/cleanup`（adminAuthorized）——默认 dry-run 只列候选，
+`?apply=1` 才真删；口径 = 删「无 community_post_images 引用且无未过期 KV 会话」的
+community/ 前缀对象；上线后由店主/我们定期手动跑。

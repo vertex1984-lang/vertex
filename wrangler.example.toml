@@ -50,6 +50,11 @@ ORDER_WEBHOOK_REVOCATION_ENABLED = "1"
 # 生产先不配（community 页面不生成、图片读 503 降级）。
 COMMUNITY_ENABLED = "1"
 COMMUNITY_UPLOAD_ENABLED = "1"
+# 可选（4C）：Shared Inspiration 提交开关（构建期 NEXT_PUBLIC_SHARED_INSPIRATION_ENABLED 需同时设）
+# SHARED_INSPIRATION_ENABLED = "1"
+# 可选（4C）：community_approved 服务端 GA 上报（未配静默跳过）
+# GA_MEASUREMENT_ID = "G-XXXX"
+# GA_API_SECRET = "xxxx"
 
 [[r2_buckets]]
 binding = "COMMUNITY_BUCKET"
