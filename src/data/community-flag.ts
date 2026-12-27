@@ -4,3 +4,6 @@
  * 上传链路另有服务端开关 COMMUNITY_UPLOAD_ENABLED（functions 侧）。
  */
 export const COMMUNITY_ENABLED = process.env.NEXT_PUBLIC_COMMUNITY_ENABLED === '1';
+
+/** 4C c：Shared Inspiration 入口/卡片（构建期；默认关） */
+export const SHARED_INSPIRATION_ENABLED = process.env.NEXT_PUBLIC_SHARED_INSPIRATION_ENABLED === '1';

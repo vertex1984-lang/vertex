@@ -1935,7 +1935,8 @@ class MockCommunityD1 {
   constructor() { this.posts = []; this.images = []; this.products = []; this.audit = []; this.comments = []; }
   filterList(S, A) {
     let i = 0;
-    const f = { room: undefined, drop: undefined, style: undefined, color: undefined, handle: undefined };
+    const f = { room: undefined, drop: undefined, style: undefined, color: undefined, handle: undefined, type: undefined };
+    if (S.includes('post_type = ?')) f.type = A[i++];
     if (S.includes('room_type = ?')) f.room = A[i++];
     if (S.includes('drop_id = ?')) f.drop = A[i++];
     if (S.includes('style_tags LIKE ?')) f.style = String(A[i++]).replace(/["%]/g, '');
@@ -1948,10 +1949,10 @@ class MockCommunityD1 {
     const S = sql.replace(/\s+/g, ' ');
     if (S.includes('INSERT INTO community_posts (')) {
       this.posts.push({
-        id: A[0], customer_id: A[1], post_type: 'real_home', body: A[2], room_type: A[3],
-        style_tags: A[4], color_tags: A[5], drop_id: A[6], status: 'pending',
+        id: A[0], customer_id: A[1], post_type: A[2], body: A[3], room_type: A[4], style_tags: A[5], color_tags: A[6], drop_id: A[7],
+        source_url: A[8], source_name: A[9], status: 'pending',
         consent_original: 1, consent_display: 1, verified_purchase: 0, featured: 0, featured_order: null,
-        comment_count: 0, rejection_note: null, request_id: A[7], created_at: A[8], updated_at: A[9],
+        comment_count: 0, like_count: 0, rejection_note: null, request_id: A[10], created_at: A[11], updated_at: A[12],
         published_at: null, moderated_at: null, moderated_by: null,
       });
       return { meta: { changes: 1 } };
@@ -2091,6 +2092,7 @@ class MockCommunityD1 {
       const sortVerified = S.includes('verified_purchase DESC');
       const sortLoved = S.includes('comment_count DESC');
       let rows = this.posts.filter((p) => p.status === 'approved');
+      if (f.type) rows = rows.filter((p) => p.post_type === f.type);
       if (f.room) rows = rows.filter((p) => p.room_type === f.room);
       if (f.drop) rows = rows.filter((p) => p.drop_id === f.drop);
       if (f.style) rows = rows.filter((p) => JSON.parse(p.style_tags).includes(f.style));
@@ -2123,6 +2125,7 @@ class MockCommunityD1 {
     if (S.includes('SELECT COUNT(*) AS n FROM community_posts')) {
       const f = this.filterList(S, A);
       let rows = this.posts.filter((p) => p.status === 'approved');
+      if (f.type) rows = rows.filter((p) => p.post_type === f.type);
       if (f.room) rows = rows.filter((p) => p.room_type === f.room);
       if (f.drop) rows = rows.filter((p) => p.drop_id === f.drop);
       if (f.style) rows = rows.filter((p) => JSON.parse(p.style_tags).includes(f.style));
@@ -2250,7 +2253,7 @@ async function testCommunityData() {
 
   // (1) 发布 → pending（全量必审）+ 图片/商品/审计流水同批；verified 字段默认 0
   await cd1.insertPendingPost(db, {
-    id: 'post_1', customerId: CID_A, body: 'Our bedroom with the ivory set', roomType: 'Bedroom',
+    id: 'post_1', customerId: CID_A, postType: 'real_home', body: 'Our bedroom with the ivory set', roomType: 'Bedroom',
     styleTags: ['farmhouse'], colorTags: ['cream'], dropId: 'drop-01', requestId: 'pr1',
     images: [IMG(1), IMG(2)],
     products: [
@@ -2284,7 +2287,7 @@ async function testCommunityData() {
 
   // (5) 列表：latest 默认 + verified 排序 + 筛选 + handle 反查 + 分页
   await cd1.insertPendingPost(db, {
-    id: 'post_2', customerId: CID_B, body: 'Living room vibes', roomType: 'Living Room',
+    id: 'post_2', customerId: CID_B, postType: 'real_home', body: 'Living room vibes', roomType: 'Living Room',
     styleTags: ['modern'], colorTags: ['grey'], dropId: null, requestId: 'pr2',
     images: [IMG(3)], products: [{ id: 'cpp_3', handle: 'h-exact', relation: 'exact', source: 'search', position: 0 }],
     now: NOW + 2,
@@ -2332,7 +2335,7 @@ async function testCommunityData() {
   ok(!threwDel, '守卫走 changes=0 而非抛错');
 
   // (9) 管理端列表：pending 优先 + deleted 隐藏
-  await cd1.insertPendingPost(db, { id: 'post_3', customerId: CID_A, body: 'third', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'pr3', images: [], products: [], now: NOW + 8 });
+  await cd1.insertPendingPost(db, { id: 'post_3', customerId: CID_A, postType: 'real_home', body: 'third', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'pr3', images: [], products: [], now: NOW + 8 });
   const adminList = await cd1.listPostsForAdmin(db, {});
   ok(adminList[0].id === 'post_3' && !adminList.some((p) => p.status === 'deleted'), '管理端列表 pending 优先、deleted 隐藏');
 
@@ -2369,7 +2372,7 @@ async function testCommunityHttp() {
   const d1 = new MockCommunityD1();
   const bucket = { objects: new Map(), deleted: [], async put(k, v, opts) { this.objects.set(k, { body: v, contentType: opts?.httpMetadata?.contentType }); return {}; }, async head(k) { const o = this.objects.get(k); return o ? { size: o.body.byteLength } : null; }, async get(k) { const o = this.objects.get(k); return o ? { body: o.body, size: o.body.byteLength, httpMetadata: { contentType: o.contentType } } : null; }, async delete(k) { (Array.isArray(k) ? k : [k]).forEach((x) => { this.objects.delete(x); this.deleted.push(x); }); } };
   const mkEnv = (over = {}) => ({ ...makeEnv(kv), SOCIAL_D1: d1, ...over });
-  const envOn = mkEnv({ COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_ENABLED: '1', COMMUNITY_BUCKET: bucket });
+  const envOn = mkEnv({ COMMUNITY_UPLOAD_ENABLED: '1', COMMUNITY_ENABLED: '1', SHARED_INSPIRATION_ENABLED: '1', COMMUNITY_BUCKET: bucket });
   const envNoD1 = makeEnv(kv); // 关态降级：无 D1
   const httpHeaders = { 'Sec-Fetch-Site': 'same-origin' };
   const sidA = 'r'.repeat(43);
@@ -2502,6 +2505,39 @@ async function testCommunityHttp() {
   ok(list.total === 0, '删除 + 重投 pending 的帖子都不进公开列表（诚实口径）');
   r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'pr-x', body: 'no images yet', images: [{ r2Key: 'community/na/na.webp' }] } }), env: envOn });
   ok(r.status === 400, '发帖引用不存在会话 → 400');
+
+  // (9) 4C c：Shared Inspiration（SHARED_INSPIRATION_ENABLED 门控 / 来源必填 / 强制 similar / verified=false）
+  const sidZ = 'z2'.padEnd(43, '2');
+  seedSession(kv, sidZ, 'gid://shopify/Customer/4242', { email: 'z@example.com' });
+  const cookieZ = `mk_shopify_session=${sidZ}`;
+  // (9) 4C c：Shared Inspiration（SHARED_INSPIRATION_ENABLED 门控 / 来源必填 / 强制 similar / verified=false）
+  const envSharedOff = { ...envOn };
+  delete envSharedOff.SHARED_INSPIRATION_ENABLED;
+  r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieZ, secFetchSite: 'same-origin', body: { requestId: 'sh-off', postType: 'shared_inspiration', body: 'x', sourceUrl: 'https://example.com/a', sourceName: 'Blog', images: [{ r2Key }] } }), env: envSharedOff });
+  ok(r.status === 400, 'SHARED_INSPIRATION_ENABLED 关 → 拒收 shared 类型');
+  r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieZ, secFetchSite: 'same-origin', body: { requestId: 'rh-src', postType: 'real_home', body: 'x', sourceUrl: 'https://example.com/a', sourceName: 'Blog', images: [{ r2Key }] } }), env: envOn });
+  ok(r.status === 400, 'real_home 携带来源字段 → 400（防误标）');
+  {
+    const up = await (await uploadsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/uploads`, { method: 'POST', cookie: cookieZ, secFetchSite: 'same-origin', body: {} }), env: envOn })).json();
+    await uploadsFn.onRequestPut({ request: new Request(`${ORIGIN}/api/community/uploads?k=${encodeURIComponent(up.r2Key)}`, { method: 'PUT', headers: { Cookie: cookieA, ...httpHeaders }, body: pixels }), env: envOn });
+    // exact → 400
+    r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieZ, secFetchSite: 'same-origin', body: { requestId: 'sh-ex', postType: 'shared_inspiration', body: 'Inspiration from a blog', sourceUrl: 'https://example.com/post', sourceName: 'Design Blog', images: [{ r2Key: up.r2Key }], products: [{ handle: 'h-x', relation: 'exact' }] } }), env: envOn });
+    ok(r.status === 400, 'shared + exact 商品 → 400（一律 Shop similar）');
+    r = await postsFn.onRequestPost({ request: req(`${ORIGIN}/api/community/posts`, { method: 'POST', cookie: cookieZ, secFetchSite: 'same-origin', body: { requestId: 'sh-1', postType: 'shared_inspiration', body: 'Inspiration from a design blog', sourceUrl: 'https://example.com/post', sourceName: 'Design Blog', images: [{ r2Key: up.r2Key }], products: [{ handle: 'h-x', relation: 'similar' }] } }), env: envOn });
+    j = await r.json();
+    const sharedId = j.id;
+    if (process.env.COMMUNITY_DEBUG) console.log('  [debug] shared post:', r.status, JSON.stringify(j).slice(0,200));
+    ok(r.status === 200 && j.ok && j.status === 'pending', 'shared 发帖 → pending（开态）');
+    // 审核 + type 筛选 + verified=false
+    const cd1c = require(path.join(ROOT, 'functions/api/community/_community-d1.ts'));
+    await d1.batch([cd1c.moderatePostStatement(d1, sharedId, 'approve', 'admin', null, Date.now())]);
+    r = await postsFn.onRequestGet({ request: req(`${ORIGIN}/api/community/posts?type=shared_inspiration`, { secFetchSite: 'same-origin' }), env: envOn });
+    j = await r.json();
+    ok(j.total === 1 && j.posts[0].postType === 'shared_inspiration' && j.posts[0].sourceUrl === 'https://example.com/post' && j.posts[0].verifiedPurchase === false, 'type=shared_inspiration 筛选 + 来源透出 + verified=false（不冒充买家秀）');
+    r = await postsFn.onRequestGet({ request: req(`${ORIGIN}/api/community/posts?type=real_home`, { secFetchSite: 'same-origin' }), env: envOn });
+    j = await r.json();
+    ok(j.posts.every((p) => p.postType === 'real_home'), 'type=real_home 筛选（Real Homes rail 用）');
+  }
 }
 
 // ── 4B 步骤 c：admin community 三接口（列表/审核/Featured）+ 图片随帖同步 + 双审计 ──
@@ -2644,9 +2680,9 @@ async function testCommunityMyContent() {
   ok(r.status === 401 && (await r.json()).needLogin === true, '游客拉我的内容 → 401 needLogin');
 
   // A：两帖（approved + rejected），B 一帖（approved）
-  await cd1.insertPendingPost(d1, { id: 'my_p1', customerId: CID_A, body: 'A first space', roomType: 'Bedroom', styleTags: [], colorTags: [], dropId: null, requestId: 'mm1', images: [], products: [], now: NOW });
-  await cd1.insertPendingPost(d1, { id: 'my_p2', customerId: CID_A, body: 'A second space', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'mm2', images: [], products: [], now: NOW + 1 });
-  await cd1.insertPendingPost(d1, { id: 'my_b1', customerId: CID_B, body: 'B space', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'mm3', images: [], products: [], now: NOW + 2 });
+  await cd1.insertPendingPost(d1, { id: 'my_p1', customerId: CID_A, postType: 'real_home', body: 'A first space', roomType: 'Bedroom', styleTags: [], colorTags: [], dropId: null, requestId: 'mm1', images: [], products: [], now: NOW });
+  await cd1.insertPendingPost(d1, { id: 'my_p2', customerId: CID_A, postType: 'real_home', body: 'A second space', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'mm2', images: [], products: [], now: NOW + 1 });
+  await cd1.insertPendingPost(d1, { id: 'my_b1', customerId: CID_B, postType: 'real_home', body: 'B space', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'mm3', images: [], products: [], now: NOW + 2 });
   await d1.batch([
     cd1.moderatePostStatement(d1, 'my_p1', 'approve', 'admin', null, NOW + 3),
     cd1.moderatePostStatement(d1, 'my_p2', 'reject', 'admin', 'Add brighter photos', NOW + 3),
@@ -2806,7 +2842,7 @@ async function testRealSqliteD1() {
 
   // (1) insertPendingPost batch：posts + 2 images + 2 products + audit（4 条语句一次覆盖）
   await cd1.insertPendingPost(db, {
-    id: 'rs_1', customerId: CID_A, body: 'Real sqlite space', roomType: 'Bedroom',
+    id: 'rs_1', customerId: CID_A, postType: 'real_home', body: 'Real sqlite space', roomType: 'Bedroom',
     styleTags: ['farmhouse'], colorTags: ['cream'], dropId: 'drop-01', requestId: 'rs1',
     images: [
       { id: 'img_r1', r2Key: 'community/2026/u1.webp', position: 1, width: 1000, height: 1200, mime: 'image/webp', alt: 'a' },
@@ -2936,7 +2972,7 @@ async function testRealSqliteD1() {
   const sidL = 'k'.repeat(43);
   seedSession(kvLike, sidL, CID_B, { email: 'b@example.com' });
   const cookieL = `mk_shopify_session=${sidL}`;
-  await cd1.insertPendingPost(d1Like, { id: 'post_like', customerId: CID_A, body: 'like target', roomType: 'Bedroom', styleTags: [], colorTags: [], dropId: null, requestId: 'lk1', images: [], products: [], now: NOW + 40 });
+  await cd1.insertPendingPost(d1Like, { id: 'post_like', customerId: CID_A, postType: 'real_home', body: 'like target', roomType: 'Bedroom', styleTags: [], colorTags: [], dropId: null, requestId: 'lk1', images: [], products: [], now: NOW + 40 });
   await d1Like.batch([cd1.moderatePostStatement(d1Like, 'post_like', 'approve', 'admin', null, NOW + 41)]);
   const envLike = { ...makeEnv(kvLike), SOCIAL_D1: d1Like };
   r = await likeFn.onRequestPost({ request: req(`${ORIGIN}/api/community/like`, { method: 'POST', secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: 'post_like' } }), env: envLike });
@@ -2990,7 +3026,7 @@ async function testCommunityComments() {
 
   // 建一帖并 approve（复用数据层语句）
   const cd1 = require(path.join(ROOT, 'functions/api/community/_community-d1.ts'));
-  await cd1.insertPendingPost(d1, { id: 'post_c1', customerId: CID_A, body: 'Commented space', roomType: 'Bedroom', styleTags: [], colorTags: [], dropId: 'drop-01', requestId: 'cr1', images: [], products: [], now: NOW });
+  await cd1.insertPendingPost(d1, { id: 'post_c1', customerId: CID_A, postType: 'real_home', body: 'Commented space', roomType: 'Bedroom', styleTags: [], colorTags: [], dropId: 'drop-01', requestId: 'cr1', images: [], products: [], now: NOW });
   await d1.batch([cd1.moderatePostStatement(d1, 'post_c1', 'approve', 'admin', null, NOW)]);
   const TARGET = 'post_c1';
 
@@ -3001,7 +3037,7 @@ async function testCommunityComments() {
   ok(r.status === 400, '预留类型 drop_theme 仍 → 400');
 
   // (2) pending 帖不可评论 / 列表诚实空（联查帖子状态）
-  await cd1.insertPendingPost(d1, { id: 'post_c2', customerId: CID_B, body: 'pending space', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'cr2', images: [], products: [], now: NOW + 1 });
+  await cd1.insertPendingPost(d1, { id: 'post_c2', customerId: CID_B, postType: 'real_home', body: 'pending space', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'cr2', images: [], products: [], now: NOW + 1 });
   r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=community_post&target_id=post_c2`, { secFetchSite: 'same-origin' }), env: envOn });
   let j = await r.json();
   ok(r.status === 200 && j.total === 0 && j.comments.length === 0, 'pending 帖评论列表 → 诚实空（联查帖状态）');
@@ -3117,7 +3153,7 @@ async function testCommunityMineComments() {
   const d1c = new MockCommunityD1();
   const envC = { ...makeEnv(kv), SOCIAL_D1: d1c };
   const NOW = 1766400000000;
-  await cd1.insertPendingPost(d1c, { id: 'post_m1', customerId: CID_A, body: 'mine target', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'm-p', images: [], products: [], now: NOW });
+  await cd1.insertPendingPost(d1c, { id: 'post_m1', customerId: CID_A, postType: 'real_home', body: 'mine target', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'm-p', images: [], products: [], now: NOW });
   await d1c.batch([cd1.moderatePostStatement(d1c, 'post_m1', 'approve', 'admin', null, NOW)]);
   await thread.onRequestPost({ request: req(`${ORIGIN}/api/social/comment-thread`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: 'post_m1', body: 'A on post', requestId: 'm-3' } }), env: envC });
   r = await thread.onRequestGet({ request: req(`${ORIGIN}/api/social/comment-thread?target_type=community_post&target_id=post_m1`, { cookie: cookieA, secFetchSite: 'same-origin' }), env: envC });

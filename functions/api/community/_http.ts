@@ -19,6 +19,8 @@ export interface CommunityEnv extends SocialEnv {
   COMMUNITY_UPLOAD_ENABLED?: string;
   /** 前端页面/图片读路由的总开关（与上传开关解耦——4B 验收可延后 9） */
   COMMUNITY_ENABLED?: string;
+  /** 4C c：Shared Inspiration 提交开关（运行时） */
+  SHARED_INSPIRATION_ENABLED?: string;
 }
 
 export function json(data: unknown, status = 200): Response {

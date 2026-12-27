@@ -43,6 +43,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const db = requireCommunityD1(env);
   if (!db) return d1Error();
   const url = new URL(request.url);
+  const postType = url.searchParams.get('type') === 'shared_inspiration' ? 'shared_inspiration' : url.searchParams.get('type') === 'real_home' ? 'real_home' : undefined;
   const roomType = (url.searchParams.get('room') ?? '').trim();
   const styleTag = (url.searchParams.get('style') ?? '').trim();
   const colorTag = (url.searchParams.get('color') ?? '').trim();
@@ -54,6 +55,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const limit = Math.max(1, Math.min(PAGE_LIMIT_MAX, Number(url.searchParams.get('limit') ?? '10') || 10));
   try {
     const result = await listApprovedPosts(db, {
+      postType,
       roomType: roomType || undefined,
       styleTag: styleTag || undefined,
       colorTag: colorTag || undefined,
@@ -80,14 +82,33 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   const body = (await request.json().catch(() => null)) as {
     requestId?: string;
+    postType?: string;
     body?: string;
     roomType?: string;
     styleTags?: string[];
     colorTags?: string[];
     dropId?: string;
+    sourceUrl?: string;
+    sourceName?: string;
     images?: Array<{ r2Key?: string; alt?: string }>;
     products?: Array<{ handle?: string; relation?: string; source?: string }>;
   } | null;
+
+  // 4C c：Shared Inspiration（SHARED_INSPIRATION_ENABLED=1 才可提交；默认关）
+  const sharedEnabled = env.SHARED_INSPIRATION_ENABLED === '1';
+  const postType = body?.postType === 'shared_inspiration' ? 'shared_inspiration' : 'real_home';
+  if (postType === 'shared_inspiration' && !sharedEnabled) {
+    return json({ ok: false, error: 'Shared inspiration is not available yet' }, 400);
+  }
+  // 来源：shared 必填（source_url https + source_name）；real_home 拒绝来源字段（防误标）
+  const sourceUrl = typeof body?.sourceUrl === 'string' ? body.sourceUrl.trim().slice(0, 500) : '';
+  const sourceName = typeof body?.sourceName === 'string' ? cleanText(body.sourceName.trim()).slice(0, 100) : '';
+  if (postType === 'shared_inspiration') {
+    if (!/^https:\/\/[^\s]+$/i.test(sourceUrl)) return json({ ok: false, error: 'A valid https source URL is required' }, 400);
+    if (!sourceName) return json({ ok: false, error: 'Source name is required' }, 400);
+  } else if (sourceUrl || sourceName) {
+    return json({ ok: false, error: 'Source fields are only for shared inspiration' }, 400);
+  }
 
   const requestId = typeof body?.requestId === 'string' ? body.requestId.slice(0, 80) : '';
   const text = typeof body?.body === 'string' ? cleanText(body.body.trim()) : '';
@@ -115,10 +136,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return d1Error();
   }
 
-  // 图片：1–6 张；必须来自本人已完成的代理上传会话（前端不可指定桶内任意 key）
+  // 图片：real_home 1–6 张必填；shared 可用来源链接替代（0–6 张）；均须来自本人上传会话
   const rawImages = Array.isArray(body?.images) ? body!.images! : [];
-  if (rawImages.length < IMAGE_MIN || rawImages.length > IMAGE_MAX) {
-    return json({ ok: false, error: `Please attach ${IMAGE_MIN}-${IMAGE_MAX} photos` }, 400);
+  const imageMin = postType === 'shared_inspiration' && sourceUrl ? 0 : IMAGE_MIN;
+  if (rawImages.length < imageMin || rawImages.length > IMAGE_MAX) {
+    return json({ ok: false, error: imageMin === 0 ? `Please attach up to ${IMAGE_MAX} photos, or provide the source link` : `Please attach ${IMAGE_MIN}-${IMAGE_MAX} photos` }, 400);
   }
   const images: Array<{ id: string; r2Key: string; position: number; width: number | null; height: number | null; mime: string; alt: string | null }> = [];
   const seenKeys = new Set<string>();
@@ -148,10 +170,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const products: Array<{ id: string; handle: string; relation: 'exact' | 'similar'; source: 'order' | 'search'; position: number }> = [];
   for (let i = 0; i < rawProducts.length; i++) {
     const handle = rawProducts[i]?.handle;
-    const relation = rawProducts[i]?.relation === 'exact' ? 'exact' : 'similar';
+    let relation = rawProducts[i]?.relation === 'exact' ? 'exact' : 'similar';
+    // 4C c：Shared inspiration 商品一律 Shop similar（方案 8.2，exact 直接拒绝）
+    if (postType === 'shared_inspiration' && relation === 'exact') {
+      return json({ ok: false, error: 'Shared inspiration can only link Shop similar products' }, 400);
+    }
     if (!validateHandle(handle)) return json({ ok: false, error: 'Invalid product handle' }, 400);
     const source = rawProducts[i]?.source === 'order' ? 'order' : 'search';
-    products.push({ id: `cpp_${crypto.randomUUID()}`, handle: handle as string, relation, source, position: i });
+    products.push({ id: `cpp_${crypto.randomUUID()}`, handle: handle as string, relation: relation as 'exact' | 'similar', source, position: i });
   }
 
   try {
@@ -163,11 +189,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     await insertPendingPost(db, {
       id,
       customerId: actor.customerId,
+      postType,
       body: text,
       roomType,
       styleTags,
       colorTags,
       dropId,
+      sourceUrl: postType === 'shared_inspiration' ? sourceUrl : null,
+      sourceName: postType === 'shared_inspiration' ? sourceName : null,
       requestId,
       images,
       products,

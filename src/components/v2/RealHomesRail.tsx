@@ -34,7 +34,7 @@ export default function RealHomesRail() {
     let alive = true;
     (async () => {
       try {
-        const r = await fetch('/api/community/posts?limit=12&sort=latest', { credentials: 'same-origin' });
+        const r = await fetch('/api/community/posts?type=real_home&limit=12&sort=latest', { credentials: 'same-origin' });
         const j = (await r.json().catch(() => null)) as { ok?: boolean; posts?: PostCard[] } | null;
         if (!alive) return;
         if (r.ok && j?.ok) {

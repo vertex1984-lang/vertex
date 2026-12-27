@@ -13,10 +13,14 @@ import CommentThread from '@/components/v2/CommentThread';
 import { resolveUrl } from '@/lib/paths';
 import { v2url } from '@/lib/v2paths';
 import { useShopifyStatus } from '@/lib/use-shopify-status';
+import { SHARED_INSPIRATION_ENABLED } from '@/data/community-flag';
 import { trackEvent } from '@/lib/gtag';
 
 interface PostView {
   id: string;
+  postType: string;
+  sourceUrl: string | null;
+  sourceName: string | null;
   body: string;
   roomType: string;
   styleTags: string[];
@@ -57,6 +61,7 @@ function CommunityBrowserInner() {
   const params = useSearchParams();
   const activeId = params.get('p');
 
+  const [typeFilter, setTypeFilter] = useState<'real_home' | 'shared_inspiration' | ''>('');
   const [sort, setSort] = useState<(typeof SORTS)[number]['key']>('latest');
   const [room, setRoom] = useState('');
   const [style, setStyle] = useState('');
@@ -71,11 +76,13 @@ function CommunityBrowserInner() {
   const [failed, setFailed] = useState(false);
 
   const load = useCallback(
-    async (p: number, append: boolean, over?: Partial<{ sort: string; room: string; style: string; color: string; handle: string }>) => {
+    async (p: number, append: boolean, over?: Partial<{ sort: string; room: string; style: string; color: string; handle: string; type: string }>) => {
       setLoading(true);
       setFailed(false);
       try {
         const q = new URLSearchParams({ page: String(p), limit: '12', sort: over?.sort ?? sort });
+        const typeKey = over?.type ?? typeFilter;
+        if (typeKey) q.set('type', typeKey);
         const roomKey = over?.room ?? room;
         const styleKey = over?.style ?? style;
         const colorKey = over?.color ?? color;
@@ -108,7 +115,7 @@ function CommunityBrowserInner() {
   useEffect(() => {
     void load(1, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sort, room, style, color, handle]);
+  }, [sort, room, style, color, handle, typeFilter]);
 
   if (activeId) return <PostDetail id={activeId} onBack={() => router.push(v2url('/community/'))} />;
 
@@ -144,6 +151,21 @@ function CommunityBrowserInner() {
           </button>
         ))}
         <span className="mx-2 h-4 w-px bg-warm-gray" aria-hidden="true" />
+        {/* 4C c：类型筛选（Shared Inspiration 开关开才出，数据有才显示选中态） */}
+        {SHARED_INSPIRATION_ENABLED && (
+          <>
+            <button onClick={() => setTypeFilter('')} aria-pressed={typeFilter === ''} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${typeFilter === '' ? 'bg-charcoal text-white' : 'text-charcoal-light hover:text-charcoal'}`}>
+              All
+            </button>
+            <button onClick={() => setTypeFilter('real_home')} aria-pressed={typeFilter === 'real_home'} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${typeFilter === 'real_home' ? 'bg-charcoal text-white' : 'text-charcoal-light hover:text-charcoal'}`}>
+              Real Homes
+            </button>
+            <button onClick={() => setTypeFilter('shared_inspiration')} aria-pressed={typeFilter === 'shared_inspiration'} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${typeFilter === 'shared_inspiration' ? 'bg-charcoal text-white' : 'text-charcoal-light hover:text-charcoal'}`}>
+              Shared Inspiration
+            </button>
+            <span className="mx-2 h-4 w-px bg-warm-gray" aria-hidden="true" />
+          </>
+        )}
         {['', 'Bedroom', 'Living Room', 'Outdoor', 'Bathroom', 'Dining', 'Entryway'].map((r) => (
           <button
             key={r || 'all'}
@@ -256,8 +278,8 @@ function CommunityBrowserInner() {
               </div>
               <div className="mt-2 space-y-0.5">
                 <p className="truncate text-xs font-semibold text-charcoal">
-                  {p.author}
-                  {p.verifiedPurchase && <span className="ml-1.5 text-brand">· Verified purchase</span>}
+                  {p.postType === 'shared_inspiration' ? 'Shared inspiration' : p.author}
+                  {p.postType === 'real_home' && p.verifiedPurchase && <span className="ml-1.5 text-brand">· Verified purchase</span>}
                 </p>
                 <p className="line-clamp-2 text-xs text-charcoal-light">
                   {p.roomType || 'Home'} · {fmtTime(p.publishedAt)} · {p.commentCount} comment{p.commentCount === 1 ? '' : 's'}
@@ -390,10 +412,27 @@ function PostDetail({ id, onBack }: { id: string; onBack: () => void }) {
         {/* 正文 + 标签 + 商品 */}
         <div>
           <p className="text-xs font-semibold text-charcoal">
-            {post.author}
-            {post.verifiedPurchase && <span className="ml-2 text-brand">· Verified purchase</span>}
+            {post.postType === 'shared_inspiration' ? (
+              <span className="text-brand">Shared inspiration</span>
+            ) : (
+              post.author
+            )}
+            {post.postType === 'real_home' && post.verifiedPurchase && <span className="ml-2 text-brand">· Verified purchase</span>}
           </p>
           <p className="mt-1 text-xs text-charcoal-light">
+            {post.postType === 'shared_inspiration' ? (
+              <>
+                Source:{' '}
+                {post.sourceUrl ? (
+                  <a href={post.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline hover:text-brand">
+                    {post.sourceName || 'link'}
+                  </a>
+                ) : (
+                  post.sourceName || 'unknown'
+                )}
+                {' · '}
+              </>
+            ) : null}
             Community member&apos;s space · {post.roomType || 'Home'} · {fmtTime(post.publishedAt)}
           </p>
           {/* Like（4C b）：登录幂等；游客点击走登录 */}

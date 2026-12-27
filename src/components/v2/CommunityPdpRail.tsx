@@ -30,7 +30,7 @@ export default function CommunityPdpRail({ handle }: { handle: string }) {
     let alive = true;
     (async () => {
       try {
-        const r = await fetch(`/api/community/posts?handle=${encodeURIComponent(handle)}&limit=6&sort=verified`, {
+        const r = await fetch(`/api/community/posts?type=real_home&handle=${encodeURIComponent(handle)}&limit=6&sort=verified`, {
           credentials: 'same-origin',
         });
         const j = (await r.json().catch(() => null)) as { ok?: boolean; posts?: PostCard[] } | null;

@@ -49,6 +49,8 @@ export interface CommunityPostRow {
   style_tags: string;
   color_tags: string;
   drop_id: string | null;
+  source_url: string | null;
+  source_name: string | null;
   status: CommunityPostStatus;
   consent_original: number;
   consent_display: number;
@@ -100,6 +102,8 @@ export interface PublicCommunityPost {
   colorTags: string[];
   dropId: string | null;
   verifiedPurchase: boolean;
+  sourceUrl: string | null;
+  sourceName: string | null;
   featured: boolean;
   likeCount: number;
   commentCount: number;
@@ -137,6 +141,8 @@ function toPublicPost(
     colorTags: parseTags(row.color_tags),
     dropId: row.drop_id,
     verifiedPurchase: row.post_type !== 'shared_inspiration' && row.verified_purchase === 1,
+    sourceUrl: row.source_url ?? null,
+    sourceName: row.source_name ?? null,
     featured: row.featured === 1,
     likeCount: Number(row.like_count ?? 0),
     commentCount: Number(row.comment_count ?? 0),
@@ -403,6 +409,7 @@ export function requireCommunityD1(env: SocialEnv): D1Database | null {
 // ── 读：公开列表 ─────────────────────────────────────────────────────────────
 
 export interface ListPostsFilters {
+  postType?: string;
   roomType?: string;
   styleTag?: string;
   colorTag?: string;
@@ -420,6 +427,7 @@ export async function listApprovedPosts(
 ): Promise<{ posts: PublicCommunityPost[]; total: number; hasMore: boolean }> {
   const clauses: string[] = ["status = 'approved'"];
   const args: unknown[] = [];
+  if (filters.postType) { clauses.push('post_type = ?'); args.push(filters.postType); }
   if (filters.roomType) { clauses.push('room_type = ?'); args.push(filters.roomType); }
   if (filters.dropId) { clauses.push('drop_id = ?'); args.push(filters.dropId); }
   if (filters.styleTag) { clauses.push('style_tags LIKE ?'); args.push(`%"${filters.styleTag}"%`); }
@@ -517,11 +525,14 @@ export async function insertPendingPost(
   row: {
     id: string;
     customerId: string;
+    postType: string;
     body: string;
     roomType: string;
     styleTags: string[];
     colorTags: string[];
     dropId: string | null;
+    sourceUrl: string | null;
+    sourceName: string | null;
     requestId: string;
     images: Array<{ id: string; r2Key: string; position: number; width: number | null; height: number | null; mime: string; alt: string | null }>;
     products: Array<{ id: string; handle: string; relation: 'exact' | 'similar'; source: 'order' | 'search'; position: number }>;
@@ -532,18 +543,21 @@ export async function insertPendingPost(
     db
       .prepare(
         `INSERT INTO community_posts
-           (id, customer_id, post_type, body, room_type, style_tags, color_tags, drop_id, status,
+           (id, customer_id, post_type, body, room_type, style_tags, color_tags, drop_id, source_url, source_name, status,
             consent_original, consent_display, request_id, created_at, updated_at)
-         VALUES (?, ?, 'real_home', ?, ?, ?, ?, ?, 'pending', 1, 1, ?, ?, ?)`
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 1, 1, ?, ?, ?)`
       )
       .bind(
         row.id,
         row.customerId,
+        row.postType,
         row.body,
         row.roomType,
         JSON.stringify(row.styleTags),
         JSON.stringify(row.colorTags),
         row.dropId,
+        row.sourceUrl ?? null,
+        row.sourceName ?? null,
         row.requestId,
         row.now,
         row.now
