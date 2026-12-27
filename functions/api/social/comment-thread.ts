@@ -25,7 +25,7 @@ import {
   softDeleteOwnComment,
 } from './_comments-d1';
 // 4B 步骤 d：评论目标放开 community_post——帖子状态联查与评论计数冗余字段在 community D1 层
-import { getPostById, recountCommentsStatement } from '../community/_community-d1';
+import { getPostById, getSuggestionById, recountCommentsStatement } from '../community/_community-d1';
 
 const PAGE_LIMIT = 10;
 const BODY_MAX = 500;
@@ -49,15 +49,26 @@ function validateTarget(targetType: string, targetId: string): { ok: true } | { 
     if (!/^post_[a-z0-9-]{1,80}$/.test(targetId)) return { ok: false, error: 'Invalid comment target' };
     return { ok: true };
   }
+  // 4C e1：drop_theme = 建议回复（target_id = sug_{rand} 建议 id；建议必须 approved 才可回复）
+  if (targetType === 'drop_theme') {
+    if (!/^sug_[a-z0-9-]{1,80}$/.test(targetId)) return { ok: false, error: 'Invalid comment target' };
+    return { ok: true };
+  }
   if (targetType !== 'scene') return { ok: false, error: 'Comments for this target are not available yet' };
   if (!/^[a-z0-9-]{1,120}$/.test(targetId)) return { ok: false, error: 'Invalid comment target' };
   return { ok: true };
 }
 
-/** community_post 帖子状态联查（4B 步骤 d）：非 approved 帖 → null（调用方降级） */
+/** community_post 帖子状态联查（4B 步骤 d）：非 approved 帖 → false（调用方降级） */
 async function communityPostReadable(db: D1Database, postId: string): Promise<boolean> {
   const post = await getPostById(db, postId);
   return Boolean(post && post.status === 'approved');
+}
+
+/** drop_theme 建议联查（4C e1）：建议 approved 才可读讨论/回复 */
+async function suggestionReadable(db: D1Database, suggestionId: string): Promise<boolean> {
+  const sug = await getSuggestionById(db, suggestionId);
+  return Boolean(sug && sug.status === 'approved');
 }
 
 /** D1 抛错的统一 503（验收 A2：原直接兜底 500 HTML——已修） */
@@ -97,9 +108,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const targetCheck = validateTarget(targetType, targetId);
   if (!targetCheck.ok) return json({ ok: false, error: targetCheck.error }, 400);
   try {
-    // community_post：帖非 approved（pending/rejected/unpublished/deleted）→ 诚实空列表
+    // community_post / drop_theme：目标非 approved → 诚实空列表
     let postHidden = false;
     if (targetType === 'community_post' && !(await communityPostReadable(env.SOCIAL_D1, targetId))) postHidden = true;
+    if (targetType === 'drop_theme' && !(await suggestionReadable(env.SOCIAL_D1, targetId))) postHidden = true;
     const result = postHidden
       ? { comments: [], total: 0, hasMore: false }
       : await listApprovedComments(env.SOCIAL_D1, targetType, targetId, page, PAGE_LIMIT);
@@ -155,9 +167,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (clean.length === 0) return json({ ok: false, error: 'Comment must be plain text' }, 400);
 
   try {
-    // community_post：只有 approved（Published）帖可评论（4B 步骤 d）
+    // community_post：只有 approved（Published）帖可评论；drop_theme：建议 approved 才可回复（4C e1）
     if (targetType === 'community_post' && !(await communityPostReadable(env.SOCIAL_D1, targetId))) {
       return json({ ok: false, error: 'Comments for this post are not available' }, 400);
+    }
+    if (targetType === 'drop_theme' && !(await suggestionReadable(env.SOCIAL_D1, targetId))) {
+      return json({ ok: false, error: 'Comments for this suggestion are not available' }, 400);
     }
     // 幂等：同买家同 requestId 直接返回既有记录（UNIQUE(customer_id, request_id)）
     const existing = await findOwnByRequestId(env.SOCIAL_D1, actor.customerId, requestId);

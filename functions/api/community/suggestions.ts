@@ -1,0 +1,167 @@
+/**
+ * GET/POST/PATCH /api/community/suggestions —— 主题选品建议（4C e1，方案 8.5C）。
+ *
+ * - GET  ?drop=next-01 → approved 建议公开列表（游客可读；pending 不公开——7.9 同口径）；
+ * - POST { requestId, dropId, body, tags?, inspireR2Key?, wishlistHandle? } → 登录、
+ *   每账号每主题一条（UNIQUE 幂等）、截止时间服务端判断（过期 410，不信任客户端）；
+ * - PATCH { body, tags } → 本人截止前可改（pending/approved/rejected 均可——lead 裁决，
+ *   改完回 pending 审核计时重来；deleted 不可改）。
+ * 回复不在本端点：复用 comment-thread target_type='drop_theme'，target_id=建议 id。
+ */
+import { sameOriginGuard } from '../_cors';
+import { resolveActorDetailed } from '../shopify-auth/_shopify-auth';
+import { BODY_MAX, cleanText, d1Error, json, rateLimited, validateHandle, type CommunityEnv } from './_http';
+import { requireCommunityD1 } from './_community-d1';
+import {
+  findOwnSuggestion,
+  getSuggestionById,
+  insertPendingSuggestion,
+  listApprovedSuggestions,
+  updateOwnSuggestion,
+  type SuggestionTagSet,
+} from './_community-d1';
+import { isSubmissionOpen, NEXT_DROP_THEME } from '../../../src/data/next-drop-theme';
+
+interface Env extends CommunityEnv {}
+
+const REQUEST_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+export const onRequestOptions: PagesFunction<Env> = async () => new Response(null, { status: 204 });
+
+function validateTags(v: unknown): v is SuggestionTagSet {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
+  const t = v as Record<string, unknown>;
+  return Object.values(t).every((x) => typeof x === 'string' && /^[a-z0-9-]{1,40}$/.test(x)) && Object.keys(t).length <= 5;
+}
+
+function publicShape(row: { id: string; customer_id: string; body: string; tags: string; inspire_r2_key: string | null; wishlist_handle: string | null; created_at: number }) {
+  let tags: SuggestionTagSet = {};
+  try {
+    const parsed = JSON.parse(row.tags);
+    if (parsed && typeof parsed === 'object') tags = parsed;
+  } catch {
+    /* 容错：坏 JSON → 空 */
+  }
+  const digits = row.customer_id.replace(/\D/g, '');
+  return {
+    id: row.id,
+    body: row.body,
+    tags,
+    inspireImageUrl: row.inspire_r2_key ? `/api/community/images/${encodeURIComponent(row.inspire_r2_key)}` : null,
+    wishlistHandle: row.wishlist_handle,
+    author: `Member ${(digits.slice(-4) || '0000').padStart(4, '0')}`,
+    createdAt: row.created_at,
+  };
+}
+
+export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
+  const blocked = sameOriginGuard(request);
+  if (blocked) return blocked;
+  const db = requireCommunityD1(env);
+  if (!db) return d1Error();
+  const drop = new URL(request.url).searchParams.get('drop') ?? NEXT_DROP_THEME.id;
+  if (!/^[a-z0-9-]{1,40}$/.test(drop)) return json({ ok: false, error: 'Invalid drop id' }, 400);
+  try {
+    const rows = await listApprovedSuggestions(db, drop, 200);
+    return json({ ok: true, drop, theme: { id: NEXT_DROP_THEME.id, title: NEXT_DROP_THEME.title, description: NEXT_DROP_THEME.description, themeTags: NEXT_DROP_THEME.themeTags, open: isSubmissionOpen() }, suggestions: rows.map(publicShape) });
+  } catch {
+    return d1Error();
+  }
+};
+
+export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+  const blocked = sameOriginGuard(request);
+  if (blocked) return blocked;
+  const db = requireCommunityD1(env);
+  if (!db) return d1Error();
+  const { actor, degraded } = await resolveActorDetailed(request, env);
+  if (degraded) return json({ ok: false, error: 'Service temporarily unavailable. Please retry.', retryable: true }, 503);
+  if (!actor) return json({ ok: false, error: 'Sign in to submit a suggestion', needLogin: true }, 401);
+
+  const body = (await request.json().catch(() => null)) as {
+    requestId?: string;
+    dropId?: string;
+    body?: string;
+    tags?: SuggestionTagSet;
+    inspireR2Key?: string;
+    wishlistHandle?: string;
+  } | null;
+  const requestId = typeof body?.requestId === 'string' ? body.requestId.slice(0, 80) : '';
+  const text = typeof body?.body === 'string' ? cleanText(body.body.trim()) : '';
+  const dropId = typeof body?.dropId === 'string' && /^[a-z0-9-]{1,40}$/.test(body.dropId) ? body.dropId : NEXT_DROP_THEME.id;
+  if (!requestId) return json({ ok: false, error: 'Missing request id' }, 400);
+  if (text.length < 1 || text.length > BODY_MAX) {
+    return json({ ok: false, error: `Suggestion must be 1-${BODY_MAX} characters of plain text` }, 400);
+  }
+  const tags = validateTags(body?.tags) ? (body!.tags as SuggestionTagSet) : {};
+  const inspireR2Key = typeof body?.inspireR2Key === 'string' && body.inspireR2Key.startsWith('community/') && body.inspireR2Key.length <= 200 ? body.inspireR2Key : null;
+  const wishlistHandle = typeof body?.wishlistHandle === 'string' && validateHandle(body.wishlistHandle) ? body.wishlistHandle : null;
+  if (body?.wishlistHandle && !wishlistHandle) return json({ ok: false, error: 'Invalid wishlist handle' }, 400);
+  // 截止时间：服务端回读注册表配置（裁决 9），不信任客户端
+  if (!isSubmissionOpen(Date.now())) {
+    return json({ ok: false, error: 'The suggestion window is closed for this theme.' }, 410);
+  }
+
+  try {
+    // 每账号每主题一条：已有 → 返回既有记录（编辑用 PATCH）
+    const existing = await findOwnSuggestion(db, dropId, actor.customerId);
+    if (existing) {
+      return json({ ok: true, id: existing.id, status: existing.status, duplicate: true, message: 'You already submitted a suggestion for this theme — edit it instead.' });
+    }
+    if (await rateLimited(env, `csug:${actor.customerId}`, REQUEST_WINDOW_MS, 5)) {
+      return json({ ok: false, error: 'Too many submissions right now. Please try again later.', retryable: true }, 429);
+    }
+    const now = Date.now();
+    const id = `sug_${crypto.randomUUID()}`;
+    await insertPendingSuggestion(db, {
+      id,
+      dropId,
+      customerId: actor.customerId,
+      body: text,
+      tags,
+      inspireR2Key,
+      wishlistHandle,
+      requestId,
+      now,
+    });
+    return json({ ok: true, id, status: 'pending', message: 'Your suggestion was submitted and will appear after review.' });
+  } catch (e) {
+    const msg = (e as Error).message || '';
+    if (/unique/i.test(msg)) {
+      const own = await findOwnSuggestion(db, dropId, actor.customerId);
+      return json({ ok: true, id: own?.id, status: own?.status, duplicate: true });
+    }
+    return d1Error();
+  }
+};
+
+export const onRequestPatch: PagesFunction<Env> = async ({ request, env, params }) => {
+  const blocked = sameOriginGuard(request);
+  if (blocked) return blocked;
+  const db = requireCommunityD1(env);
+  if (!db) return d1Error();
+  const { actor, degraded } = await resolveActorDetailed(request, env);
+  if (degraded) return json({ ok: false, error: 'Service temporarily unavailable. Please retry.', retryable: true }, 503);
+  if (!actor) return json({ ok: false, error: 'Sign in to edit your suggestion', needLogin: true }, 401);
+  const id = String(params?.id ?? '');
+  if (!id || id.length > 80) return json({ ok: false, error: 'Suggestion not found' }, 404);
+  const body = (await request.json().catch(() => null)) as { body?: string; tags?: SuggestionTagSet } | null;
+  const text = typeof body?.body === 'string' ? cleanText(body.body.trim()) : '';
+  if (text.length < 1 || text.length > BODY_MAX) {
+    return json({ ok: false, error: `Suggestion must be 1-${BODY_MAX} characters of plain text` }, 400);
+  }
+  const tags = validateTags(body?.tags) ? (body!.tags as SuggestionTagSet) : {};
+  try {
+    if (!isSubmissionOpen(Date.now())) {
+      return json({ ok: false, error: 'The suggestion window is closed for this theme.' }, 410);
+    }
+    const row = await getSuggestionById(db, id);
+    // 跨账号/不存在 → 与不存在相同 404（不泄露存在性）
+    if (!row || row.customer_id !== actor.customerId) return json({ ok: false, error: 'Suggestion not found' }, 404);
+    const changed = await updateOwnSuggestion(db, { id, customerId: actor.customerId, body: text, tags, now: Date.now() });
+    if (!changed) return json({ ok: false, error: 'Suggestion not found' }, 404);
+    return json({ ok: true, id, status: 'pending', message: 'Your suggestion was updated and will be re-reviewed.' });
+  } catch {
+    return d1Error();
+  }
+};

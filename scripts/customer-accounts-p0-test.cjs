@@ -3004,6 +3004,17 @@ async function testRealSqliteD1() {
   await db.batch([cmtD1.moderateCommentStatement(db, 'cmt_dt1', 'approved', 'admin', NOW + 32)]);
   const dtApproved = await cmtD1.listApprovedComments(db, 'drop_theme', 'sug_r1', 1, 10);
   ok(dtApproved.total === 1, 'drop_theme 回复审核后公开（主建议/回复分开统计口径）');
+
+  // (9c) 复测裁决 9：pending 态建议也必须可编辑（8.5C「截止前可以修改」；deleted 不可改）
+  await cd1.insertPendingSuggestion(db, { id: 'sug_r3', dropId: 'next-01', customerId: CID_B, body: 'pending draft suggestion', tags: { color: 'oat' }, inspireR2Key: null, wishlistHandle: null, requestId: 'sr3', now: NOW + 33 });
+  ok(await cd1.updateOwnSuggestion(db, { id: 'sug_r3', customerId: CID_B, body: 'pending draft, edited', tags: { color: 'oat', size: 'King' }, now: NOW + 34 }) === true, 'pending 态建议可编辑（lead 裁决）');
+  const s3 = await cd1.getSuggestionById(db, 'sug_r3');
+  ok(s3.status === 'pending' && s3.body === 'pending draft, edited', 'pending 编辑后仍 pending（审核计时重来）');
+  await db.batch([cd1.moderateSuggestionStatement(db, 'sug_r3', 'deleted', 'admin', NOW + 35)]);
+  ok(await cd1.updateOwnSuggestion(db, { id: 'sug_r3', customerId: CID_B, body: 'x', tags: {}, now: NOW + 36 }) === false, 'deleted 建议不可编辑');
+  // 复测 4 同口径：deleted 建议不可再审核
+  await db.batch([cd1.moderateSuggestionStatement(db, 'sug_r3', 'approved', 'admin', NOW + 37)]);
+  ok((await cd1.getSuggestionById(db, 'sug_r3')).status === 'deleted', 'deleted 建议不可再审核');
 }
 
 /** testCommunityAdmin 用的延迟引用（uploads 在同文件上方已 require） */
@@ -3486,6 +3497,73 @@ async function testDropHome() {
   ok(railsSansRealHomes.every((src) => !src.includes('/community')), '除 RealHomesRail 外组件无 /community 链接（RealHomesRail 空数据不渲染，验收缺口 7 口径）');
 }
 
+// ── 4C e1：主题建议端点（真实 SQLite；POST 幂等/唯一/PATCH 审核态/评论回复联查）──
+async function testCommunitySuggestions() {
+  section('主题建议端点（4C e1：/api/community/suggestions + drop_theme 回复联查）');
+  const sugFn = require(path.join(ROOT, 'functions/api/community/suggestions.ts'));
+  const thread = require(path.join(ROOT, 'functions/api/social/comment-thread.ts'));
+  const cd1 = require(path.join(ROOT, 'functions/api/community/_community-d1.ts'));
+  const adminMod = require(path.join(ROOT, 'functions/api/admin/comments/moderate.ts'));
+  const { DatabaseSync } = require('node:sqlite');
+  auth.resetAuthCachesForTest();
+  const sqlite = new DatabaseSync(':memory:');
+  for (const f of fs.readdirSync(path.join(ROOT, 'migrations')).filter((n) => n.endsWith('.sql')).sort()) sqlite.exec(fs.readFileSync(path.join(ROOT, 'migrations', f), 'utf8'));
+  class Stmt {
+    constructor(db, sql) { this.db = db; this.sql = sql; this.args = []; }
+    bind(...a) { this.args = a; return this; }
+    run() { const n = (this.sql.match(/\?/g) || []).length; if (this.args.length !== n) throw new Error('bind count mismatch'); const i = this.db.prepare(this.sql).run(...this.args.map((v) => (v === undefined ? null : v))); return { meta: { changes: Number(i.changes) } }; }
+    async all() { return { results: this.db.prepare(this.sql).all(...this.args.map((v) => (v === undefined ? null : v))).map((r) => ({ ...r })), meta: {} }; }
+    async first() { const r = this.db.prepare(this.sql).get(...this.args.map((v) => (v === undefined ? null : v))); return r ? { ...r } : null; }
+  }
+  const db = { prepare(sql) { return new Stmt(sqlite, sql); }, async batch(stmts) { sqlite.exec('BEGIN'); try { const o = []; for (const s of stmts) o.push(await s.run()); sqlite.exec('COMMIT'); return o; } catch (e) { sqlite.exec('ROLLBACK'); throw e; } } };
+  const kv = new MockKV();
+  const sidA = 'e1'.padEnd(43, '1');
+  const sidB = 'e2'.padEnd(43, '2');
+  seedSession(kv, sidA, CID_A, { email: 'a@example.com' });
+  seedSession(kv, sidB, CID_B, { email: 'b@example.com' });
+  const cookieA = 'mk_shopify_session=' + sidA;
+  const cookieB = 'mk_shopify_session=' + sidB;
+  const env = Object.assign({ ...makeEnv(kv), SOCIAL_D1: db });
+  const NOW = 1766700000000;
+  let r = await sugFn.onRequestGet({ request: req(ORIGIN + '/api/community/suggestions?drop=next-01', { secFetchSite: 'same-origin' }), env });
+  let j = await r.json();
+  ok(r.status === 200 && j.ok && j.theme.title === 'Next Drop' && j.suggestions.length === 0, '游客 GET 建议列表（主题占位 Next Drop + 诚实空）');
+  r = await sugFn.onRequestPost({ request: req(ORIGIN + '/api/community/suggestions', { method: 'POST', secFetchSite: 'same-origin', body: { requestId: 'sg1', body: 'x' } }), env });
+  ok(r.status === 401 && (await r.json()).needLogin === true, '游客提交建议 → 401 needLogin');
+  r = await sugFn.onRequestPost({ request: req(ORIGIN + '/api/community/suggestions', { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'sg-a', body: 'More sage green linen sets', tags: { color: 'sage', material: 'linen', room: 'Bedroom' }, wishlistHandle: 'h-wish' } }), env });
+  j = await r.json();
+  const sugId = j.id;
+  ok(r.status === 200 && j.status === 'pending', '提交建议 → pending');
+  r = await sugFn.onRequestPost({ request: req(ORIGIN + '/api/community/suggestions', { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'sg-a2', body: 'dup' } }), env });
+  j = await r.json();
+  ok(j.duplicate === true && j.id === sugId, '每账号每主题一条（duplicate 幂等）');
+  r = await sugFn.onRequestGet({ request: req(ORIGIN + '/api/community/suggestions?drop=next-01', { secFetchSite: 'same-origin' }), env });
+  j = await r.json();
+  ok(j.suggestions.length === 0, 'pending 建议不进公开列表');
+  r = await thread.onRequestGet({ request: req(ORIGIN + '/api/social/comment-thread?target_type=drop_theme&target_id=' + sugId, { secFetchSite: 'same-origin' }), env });
+  j = await r.json();
+  ok(r.status === 200 && j.total === 0, 'pending 建议的回复列表 → 诚实空（联查建议状态）');
+  r = await thread.onRequestPost({ request: req(ORIGIN + '/api/social/comment-thread', { method: 'POST', cookie: cookieB, secFetchSite: 'same-origin', body: { targetType: 'drop_theme', targetId: sugId, body: 'same', requestId: 'dt-e1' } }), env });
+  ok(r.status === 400, 'pending 建议不可回复 → 400');
+  await db.batch([cd1.moderateSuggestionStatement(db, sugId, 'approved', 'admin', NOW)]);
+  r = await thread.onRequestPost({ request: req(ORIGIN + '/api/social/comment-thread', { method: 'POST', cookie: cookieB, secFetchSite: 'same-origin', body: { targetType: 'drop_theme', targetId: sugId, body: 'Same here, king size please', requestId: 'dt-e1' } }), env });
+  j = await r.json();
+  const replyId = j.id;
+  ok(r.status === 200 && j.status === 'pending', 'approved 建议可回复（pending 审核）');
+  await adminMod.onRequestPost({ request: new Request(ORIGIN + '/api/admin/comments/moderate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-api-secret': 'secret-k' }, body: JSON.stringify({ id: replyId, action: 'approve', moderator: 'ops' }) }), env: { ...env, ADMIN_API_SECRET: 'secret-k' } });
+  r = await thread.onRequestGet({ request: req(ORIGIN + '/api/social/comment-thread?target_type=drop_theme&target_id=' + sugId, { secFetchSite: 'same-origin' }), env });
+  j = await r.json();
+  ok(j.total === 1, 'approved 回复公开可见');
+  r = await sugFn.onRequestPatch({ request: req(ORIGIN + '/api/community/suggestions/' + sugId, { method: 'PATCH', cookie: cookieB, secFetchSite: 'same-origin', body: { body: 'hijack' } }), env, params: { id: sugId } });
+  ok(r.status === 404, '跨账号 PATCH 建议 → 404');
+  r = await sugFn.onRequestPatch({ request: req(ORIGIN + '/api/community/suggestions/' + sugId, { method: 'PATCH', cookie: cookieA, secFetchSite: 'same-origin', body: { body: 'More sage green linen sets — king too', tags: { color: 'sage', size: 'king' } } }), env, params: { id: sugId } });
+  j = await r.json();
+  ok(r.status === 200 && j.status === 'pending', 'approved 建议 PATCH → 回 pending（审核计时重来，lead 裁决）');
+  await db.batch([cd1.moderateSuggestionStatement(db, sugId, 'deleted', 'admin', NOW + 1)]);
+  r = await sugFn.onRequestPatch({ request: req(ORIGIN + '/api/community/suggestions/' + sugId, { method: 'PATCH', cookie: cookieA, secFetchSite: 'same-origin', body: { body: 'x' } }), env, params: { id: sugId } });
+  ok(r.status === 404, 'deleted 建议 PATCH → 404');
+}
+
 (async () => {
   try {
     await testCallback();
@@ -3514,6 +3592,7 @@ async function testDropHome() {
     await testVerifiedPurchase();
     await testCommunityMineComments();
     await testCommunityMyContent();
+    await testCommunitySuggestions();
     await testCommunityF3();
     await testRealSqliteD1();
   } catch (e) {

@@ -315,7 +315,8 @@ export async function insertPendingSuggestion(
     .run();
 }
 
-/** 截止前编辑（仅本人；截止校验在调用方回读注册表配置） */
+/** 截止前编辑（仅本人；复测裁决：pending 态也必须可改——改完仍是 pending 审核计时重来；
+    deleted 不可改） */
 export async function updateOwnSuggestion(
   db: D1Database,
   opts: { id: string; customerId: string; body: string; tags: SuggestionTagSet; now: number }
@@ -323,7 +324,7 @@ export async function updateOwnSuggestion(
   const result = await db
     .prepare(
       `UPDATE drop_theme_suggestions SET body = ?, tags = ?, status = 'pending', updated_at = ?
-       WHERE id = ? AND customer_id = ? AND status IN ('approved', 'rejected')`
+       WHERE id = ? AND customer_id = ? AND status != 'deleted'`
     )
     .bind(opts.body, JSON.stringify(opts.tags), opts.now, opts.id, opts.customerId)
     .run();
