@@ -12,6 +12,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import CommentThread from '@/components/v2/CommentThread';
 import { resolveUrl } from '@/lib/paths';
 import { v2url } from '@/lib/v2paths';
+import { useShopifyStatus } from '@/lib/use-shopify-status';
 import { trackEvent } from '@/lib/gtag';
 
 interface PostView {
@@ -23,6 +24,8 @@ interface PostView {
   dropId: string | null;
   verifiedPurchase: boolean;
   featured: boolean;
+  likeCount: number;
+  viewerLiked?: boolean;
   commentCount: number;
   author: string;
   publishedAt: number;
@@ -293,15 +296,47 @@ function CommunityBrowserInner() {
 }
 
 function PostDetail({ id, onBack }: { id: string; onBack: () => void }) {
-  const [post, setPost] = useState<PostView | null>(null);
+  const { status } = useShopifyStatus();
+  const loggedIn = status?.loggedIn === true;
+  const [post, setPost] = useState<(PostView & { viewerLiked?: boolean }) | null>(null);
+  const [likeBusy, setLikeBusy] = useState(false);
   const [state, setState] = useState<'loading' | 'ok' | 'missing'>('loading');
+
+  async function toggleLike() {
+    if (!post || likeBusy) return;
+    if (!loggedIn) {
+      window.location.href = v2url('/login/?redirect=/community/');
+      return;
+    }
+    setLikeBusy(true);
+    try {
+      const method = post.viewerLiked ? 'DELETE' : 'POST';
+      const r = await fetch(
+        `/api/community/like${method === 'DELETE' ? `?target_type=community_post&target_id=${encodeURIComponent(post.id)}` : ''}`,
+        {
+          method,
+          credentials: 'same-origin',
+          headers: method === 'POST' ? { 'Content-Type': 'application/json' } : undefined,
+          body: method === 'POST' ? JSON.stringify({ targetType: 'community_post', targetId: post.id }) : undefined,
+        }
+      );
+      const j = (await r.json().catch(() => null)) as { ok?: boolean; liked?: boolean } | null;
+      if (r.ok && j?.ok) {
+        const liked = j.liked === true;
+        setPost({ ...post, viewerLiked: liked, likeCount: Math.max(0, post.likeCount + (liked ? 1 : -1)) });
+      }
+    } finally {
+      setLikeBusy(false);
+    }
+  }
 
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
         const r = await fetch(`/api/community/posts/${encodeURIComponent(id)}`, { credentials: 'same-origin' });
-        const j = (await r.json().catch(() => null)) as { ok?: boolean; post?: PostView } | null;
+        const j = (await r.json().catch(() => null)) as
+          | { ok?: boolean; post?: PostView & { viewerLiked?: boolean } } | null;
         if (!alive) return;
         if (r.ok && j?.ok && j.post) {
           setPost(j.post);
@@ -361,6 +396,16 @@ function PostDetail({ id, onBack }: { id: string; onBack: () => void }) {
           <p className="mt-1 text-xs text-charcoal-light">
             Community member&apos;s space · {post.roomType || 'Home'} · {fmtTime(post.publishedAt)}
           </p>
+          {/* Like（4C b）：登录幂等；游客点击走登录 */}
+          <button
+            onClick={() => void toggleLike()}
+            disabled={likeBusy}
+            className={`mt-3 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
+              post.viewerLiked ? 'border-brand bg-brand text-white' : 'border-warm-gray bg-white text-charcoal hover:border-brand'
+            }`}
+          >
+            ♥ {post.likeCount}
+          </button>
           <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-charcoal">{post.body}</p>
           {(post.styleTags.length > 0 || post.colorTags.length > 0) && (
             <p className="mt-4 text-xs text-charcoal-light">

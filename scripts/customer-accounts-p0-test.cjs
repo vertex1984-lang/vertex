@@ -2196,6 +2196,32 @@ class MockCommunityD1 {
       row.comment_count = this.comments.filter((c) => c.target_type === 'community_post' && c.target_id === postId && c.status === 'approved').length;
       return { meta: { changes: 1 } };
     }
+    // 4C b：Like
+    if (S.includes('INSERT INTO community_likes')) {
+      this.likes ??= [];
+      if (this.likes.some((l) => l.target_type === A[1] && l.target_id === A[2] && l.customer_id === A[3])) {
+        throw new Error('UNIQUE constraint failed: community_likes.target_id');
+      }
+      this.likes.push({ id: A[0], target_type: A[1], target_id: A[2], customer_id: A[3], created_at: A[4] });
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('DELETE FROM community_likes')) {
+      this.likes ??= [];
+      const before = this.likes.length;
+      this.likes = this.likes.filter((l) => !(l.target_type === A[0] && l.target_id === A[1] && l.customer_id === A[2]));
+      return { meta: { changes: before - this.likes.length } };
+    }
+    if (S.includes('SELECT id FROM community_likes WHERE')) {
+      this.likes ??= [];
+      const row = this.likes.find((l) => l.target_type === A[0] && l.target_id === A[1] && l.customer_id === A[2]);
+      return row ? { ...row } : null;
+    }
+    if (S.includes('UPDATE community_posts SET like_count')) {
+      const row = this.posts.find((p) => p.id === A[0]);
+      if (!row) return { meta: { changes: 0 } };
+      row.like_count = (this.likes ?? []).filter((l) => l.target_type === 'community_post' && l.target_id === A[0]).length;
+      return { meta: { changes: 1 } };
+    }
     throw new Error('MockCommunityD1: unsupported SQL ' + sql.slice(0, 60));
   }
   prepare(sql) {
@@ -2902,6 +2928,32 @@ async function testRealSqliteD1() {
   await db.batch([cd1.moderateSuggestionStatement(db, 'sug_r1', 'deleted', 'admin', NOW + 29)]);
   await db.batch([cd1.moderateSuggestionStatement(db, 'sug_r1', 'approved', 'admin', NOW + 30)]);
   ok((await cd1.getSuggestionById(db, 'sug_r1')).status === 'deleted', 'deleted 建议不可再审核（WHERE 守卫）');
+
+  // (9b) Like 端点（4C b）：401 / 校验 / 幂等 / 计数 / 取消
+  const likeFn = require(path.join(ROOT, 'functions/api/community/like.ts'));
+  const kvLike = new MockKV();
+  const d1Like = new MockCommunityD1();
+  const sidL = 'k'.repeat(43);
+  seedSession(kvLike, sidL, CID_B, { email: 'b@example.com' });
+  const cookieL = `mk_shopify_session=${sidL}`;
+  await cd1.insertPendingPost(d1Like, { id: 'post_like', customerId: CID_A, body: 'like target', roomType: 'Bedroom', styleTags: [], colorTags: [], dropId: null, requestId: 'lk1', images: [], products: [], now: NOW + 40 });
+  await d1Like.batch([cd1.moderatePostStatement(d1Like, 'post_like', 'approve', 'admin', null, NOW + 41)]);
+  const envLike = { ...makeEnv(kvLike), SOCIAL_D1: d1Like };
+  r = await likeFn.onRequestPost({ request: req(`${ORIGIN}/api/community/like`, { method: 'POST', secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: 'post_like' } }), env: envLike });
+  ok(r.status === 401 && (await r.json()).needLogin === true, '游客点赞 → 401 needLogin');
+  r = await likeFn.onRequestPost({ request: req(`${ORIGIN}/api/community/like`, { method: 'POST', cookie: cookieL, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: 'post_missing' } }), env: envLike });
+  ok(r.status === 400, '非 approved/不存在目标 → 400');
+  r = await likeFn.onRequestPost({ request: req(`${ORIGIN}/api/community/like`, { method: 'POST', cookie: cookieL, secFetchSite: 'same-origin', body: { targetType: 'scene', targetId: 'x' } }), env: envLike });
+  ok(r.status === 400, '非法 targetType → 400（白名单）');
+  r = await likeFn.onRequestPost({ request: req(`${ORIGIN}/api/community/like`, { method: 'POST', cookie: cookieL, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: 'post_like' } }), env: envLike });
+  j = await r.json();
+  ok(r.status === 200 && j.liked === true && (d1Like.likes ?? []).length === 1, '登录点赞 → liked（幂等唯一）');
+  r = await likeFn.onRequestPost({ request: req(`${ORIGIN}/api/community/like`, { method: 'POST', cookie: cookieL, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: 'post_like' } }), env: envLike });
+  j = await r.json();
+  ok(j.duplicate === true && d1Like.posts.find((p) => p.id === 'post_like').like_count === 1, '重复点赞幂等（不重复计数）');
+  r = await likeFn.onRequestDelete({ request: req(`${ORIGIN}/api/community/like?target_type=community_post&target_id=post_like`, { method: 'DELETE', cookie: cookieL, secFetchSite: 'same-origin' }), env: envLike, params: {} });
+  j = await r.json();
+  ok(r.status === 200 && j.liked === false && d1Like.posts.find((p) => p.id === 'post_like').like_count === 0, '取消点赞 → 计数回 0');
 
   // (8) comment-thread drop_theme 目标的写入路径（4C e 前置：数据层已在 0004 comments 表）
   await cmtD1.insertPendingComment(db, { id: 'cmt_dt1', targetType: 'drop_theme', targetId: 'sug_r1', customerId: CID_B, parentId: null, body: 'same here', requestId: 'dt1', now: NOW + 31 });

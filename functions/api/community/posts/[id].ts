@@ -23,6 +23,7 @@ import {
   STATUS_DISPLAY,
   getApprovedPostPublic,
   getPostById,
+  hasLiked,
   listImagesForPost,
   listProductsForPost,
   moderationAuditStatement,
@@ -49,7 +50,12 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
   if (!id || id.length > 80) return notFound();
   try {
     const pub = await getApprovedPostPublic(db, id);
-    if (pub) return json({ ok: true, post: pub, viewerIsAuthor: false });
+    if (pub) {
+      // 4C b：登录用户附带自己是否已赞（Like 按钮初始态）
+      const { actor: viewer } = await resolveActorDetailed(request, env);
+      const viewerLiked = viewer ? await hasLiked(db, 'community_post', id, viewer.customerId) : false;
+      return json({ ok: true, post: { ...pub, viewerLiked }, viewerIsAuthor: false });
+    }
     // 非公开帖：仅作者本人可读自己的状态（含驳回原因——方案 7.4）
     const { actor, degraded } = await resolveActorDetailed(request, env);
     if (degraded) return json({ ok: false, error: 'Service temporarily unavailable. Please retry.', retryable: true }, 503);

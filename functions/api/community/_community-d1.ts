@@ -56,6 +56,7 @@ export interface CommunityPostRow {
   featured: number;
   featured_order: number | null;
   comment_count: number;
+  like_count: number;
   rejection_note: string | null;
   request_id: string;
   created_at: number;
@@ -100,6 +101,7 @@ export interface PublicCommunityPost {
   dropId: string | null;
   verifiedPurchase: boolean;
   featured: boolean;
+  likeCount: number;
   commentCount: number;
   author: string;
   publishedAt: number;
@@ -134,8 +136,9 @@ function toPublicPost(
     styleTags: parseTags(row.style_tags),
     colorTags: parseTags(row.color_tags),
     dropId: row.drop_id,
-    verifiedPurchase: row.verified_purchase === 1,
+    verifiedPurchase: row.post_type !== 'shared_inspiration' && row.verified_purchase === 1,
     featured: row.featured === 1,
+    likeCount: Number(row.like_count ?? 0),
     commentCount: Number(row.comment_count ?? 0),
     author: publicAuthor(row.customer_id),
     publishedAt: row.published_at ?? row.created_at,
@@ -433,7 +436,7 @@ export async function listApprovedPosts(
     filters.sort === 'verified'
       ? 'verified_purchase DESC, published_at DESC'
       : filters.sort === 'loved'
-        ? 'comment_count DESC, published_at DESC' // 4C 点赞上线前 Most Loved 以互动数近似（诚实：评论数）
+        ? 'like_count DESC, published_at DESC' // 4C b：Most Loved = 真实点赞数（4B 评论数近似口径废弃）
         : 'featured DESC, published_at DESC';
   sql += ` ORDER BY ${order} LIMIT ${filters.limit} OFFSET ${offset}`;
 
