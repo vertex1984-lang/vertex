@@ -2740,6 +2740,13 @@ async function testCommunityMyContent() {
   ok(imgRoute.includes('actor.customerId !== post.customer_id') && imgRoute.includes("'private, no-store'"), '作者预览分支：仅本人可读非公开图 + private no-store（缺口 9）');
   const formHtml = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommunityNewForm.tsx'), 'utf8');
   ok((formHtml.match(/htmlFor=/g) || []).length >= 7, '发布表单 label 与控件关联（缺口 10）');
+  // 4C d：双入口 + shared 表单分支 + 无图占位封面
+  ok(formHtml.includes('Share an Inspiration') && formHtml.includes('SHARED_INSPIRATION_ENABLED'), '发布页双入口由 SHARED_INSPIRATION_ENABLED 门控');
+  ok(formHtml.includes('cnf-source-url') && formHtml.includes('cnf-source-name') && formHtml.includes('sourceUrl.trim()'), 'shared 分支：来源 URL/名称字段 + 提交带 postType/来源');
+  ok(formHtml.includes("mode === 'shared_inspiration' ? 'similar'"), 'shared 分支商品一律 similar');
+  const brSrc = fs.readFileSync(path.join(ROOT, 'src/components/v2/CommunityBrowser.tsx'), 'utf8');
+  ok(brSrc.includes('sourceDomain') && brSrc.includes('Shared inspiration'), '无图灵感帖占位封面（来源域名卡片，非破图/空白）');
+  ok(brSrc.includes("post.sourceName || 'link'"), '详情来源链接展示文字=来源名（非裸网址）');
   // 复测 6：removed 图不渲染缩略图 + onError 防破图
   ok(myc.includes("img.status !== 'removed'") && myc.includes('onError'), '我的内容：removed 缩略图不渲染 + onError 隐藏（复测 6）');
   // 复测 1：wrangler 示例与 docs 部署节

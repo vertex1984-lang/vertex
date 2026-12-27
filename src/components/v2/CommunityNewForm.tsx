@@ -10,6 +10,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { v2url } from '@/lib/v2paths';
 import { useShopifyStatus } from '@/lib/use-shopify-status';
+import { SHARED_INSPIRATION_ENABLED } from '@/data/community-flag';
 import { trackEvent } from '@/lib/gtag';
 
 const MAX_IMAGES = 6;
@@ -116,10 +117,16 @@ export default function CommunityNewForm() {
   async function submit() {
     if (busy()) return;
     setError('');
-    if (photos.length < 1) return setError('Please attach at least 1 photo.');
-    if (!body.trim()) return setError('Please write a few words about the space.');
-    if (!consentOriginal || !consentDisplay) return setError('Please confirm originality and display license.');
-    trackEvent('submit_start', { photos: photos.length });
+    if (mode === 'shared_inspiration') {
+      if (!sourceUrl.trim()) return setError('Please provide the source link.');
+      if (!sourceName.trim()) return setError('Please provide the source name.');
+    } else if (photos.length < 1) {
+      return setError('Please attach at least 1 photo.');
+    }
+    if (!body.trim()) return setError('Please write a few words.');
+    if (mode === 'real_home' && !consentOriginal) return setError('Please confirm originality.');
+    if (!consentDisplay) return setError('Please confirm display license.');
+    trackEvent('submit_start', { photos: photos.length, type: mode });
     setBusyState(true);
     try {
       const r = await fetch('/api/community/posts', {
@@ -128,13 +135,16 @@ export default function CommunityNewForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           requestId: requestIdRef.current,
+          postType: mode,
           body: body.trim(),
           roomType: room,
           styleTags: styles.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 6),
           colorTags: colors.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 6),
+          sourceUrl: mode === 'shared_inspiration' ? sourceUrl.trim() : undefined,
+          sourceName: mode === 'shared_inspiration' ? sourceName.trim() : undefined,
           images: photos.map((p) => ({ r2Key: p.r2Key })),
           products: productHandle.trim()
-            ? [{ handle: productHandle.trim().toLowerCase(), relation: productRelation, source: productRelation === 'exact' ? 'order' : 'search' }]
+            ? [{ handle: productHandle.trim().toLowerCase(), relation: mode === 'shared_inspiration' ? 'similar' : productRelation, source: mode === 'real_home' && productRelation === 'exact' ? 'order' : 'search' }]
             : [],
         }),
       });
@@ -155,6 +165,10 @@ export default function CommunityNewForm() {
   }
 
   const [busyState, setBusyState] = useState(false);
+  // 4C d：双入口（Real home / Share an Inspiration；后者 SHARED_INSPIRATION_ENABLED 开才出现）
+  const [mode, setMode] = useState<'real_home' | 'shared_inspiration'>('real_home');
+  const [sourceUrl, setSourceUrl] = useState('');
+  const [sourceName, setSourceName] = useState('');
   function busy(): boolean {
     return busyState || uploading;
   }
@@ -188,7 +202,7 @@ export default function CommunityNewForm() {
       <div className="mx-auto max-w-xl px-6 py-24 text-center">
         <h1 className="text-2xl font-extrabold text-charcoal">Thank you for sharing!</h1>
         <p className="mt-4 text-sm leading-relaxed text-charcoal-light">
-          Your space was submitted for review and will appear on Real Homes once approved.
+          Your submission was sent for review and will appear in the community once approved.
         </p>
         <div className="mt-8 flex justify-center gap-4 text-xs font-semibold">
           <a href={v2url('/account/community/')} className="rounded-full border border-charcoal px-6 py-3 text-charcoal hover:bg-charcoal hover:text-white">
@@ -204,15 +218,67 @@ export default function CommunityNewForm() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Share Your Space</p>
-      <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-charcoal lg:text-3xl">Show us your home</h1>
+      {/* 4C d：双入口（Real home / Share an Inspiration；后者开关开才出现） */}
+      {SHARED_INSPIRATION_ENABLED && (
+        <div className="flex gap-2">
+          <button
+            onClick={() => setMode('real_home')}
+            aria-pressed={mode === 'real_home'}
+            className={`rounded-full border px-5 py-2 text-xs font-semibold transition ${mode === 'real_home' ? 'border-brand bg-brand text-white' : 'border-warm-gray bg-white text-charcoal hover:border-brand'}`}
+          >
+            Real home
+          </button>
+          <button
+            onClick={() => setMode('shared_inspiration')}
+            aria-pressed={mode === 'shared_inspiration'}
+            className={`rounded-full border px-5 py-2 text-xs font-semibold transition ${mode === 'shared_inspiration' ? 'border-brand bg-brand text-white' : 'border-warm-gray bg-white text-charcoal hover:border-brand'}`}
+          >
+            Share an Inspiration
+          </button>
+        </div>
+      )}
+      <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand">
+        {mode === 'shared_inspiration' ? 'Share an Inspiration' : 'Share Your Space'}
+      </p>
+      <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-charcoal lg:text-3xl">
+        {mode === 'shared_inspiration' ? 'Found inspiration somewhere?' : 'Show us your home'}
+      </h1>
       <p className="mt-3 text-sm leading-relaxed text-charcoal-light">
-        Original photos only — every submission is reviewed before it appears publicly. Photos are
-        compressed in your browser and location metadata is removed automatically.
+        {mode === 'shared_inspiration'
+          ? 'Share inspiration you found elsewhere — with a link and its source. Your name/link credit is shown publicly; every submission is reviewed first.'
+          : 'Original photos only — every submission is reviewed before it appears publicly. Photos are compressed in your browser and location metadata is removed automatically.'}
       </p>
 
-      {/* 照片（1–6 张；客户端压缩 + 去位置 + 代理上传） */}
-      <label htmlFor="cnf-photos" className="mt-8 block text-xs font-semibold text-charcoal">Photos (1–6, JPG/PNG/WebP)</label>
+      {/* 来源（仅 Share an Inspiration）：source link + 名称 */}
+      {mode === 'shared_inspiration' && (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="cnf-source-url" className="block text-xs font-semibold text-charcoal">Source link (https)</label>
+            <input
+              id="cnf-source-url"
+              value={sourceUrl}
+              onChange={(e) => setSourceUrl(e.target.value)}
+              placeholder="https://…"
+              className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-3 text-sm text-charcoal"
+            />
+          </div>
+          <div>
+            <label htmlFor="cnf-source-name" className="block text-xs font-semibold text-charcoal">Author / source name</label>
+            <input
+              id="cnf-source-name"
+              value={sourceName}
+              onChange={(e) => setSourceName(e.target.value)}
+              placeholder="e.g. Studio Norr"
+              className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-3 text-sm text-charcoal"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* 照片（real_home 1–6 张必填；shared 可选 0–6 张，或只填来源链接） */}
+      <label htmlFor="cnf-photos" className="mt-8 block text-xs font-semibold text-charcoal">
+        {mode === 'shared_inspiration' ? `Photos (optional, up to ${MAX_IMAGES})` : 'Photos (1–6, JPG/PNG/WebP)'}
+      </label>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         {photos.map((p) => (
           <div key={p.r2Key} className="relative">
@@ -292,11 +358,15 @@ export default function CommunityNewForm() {
         </div>
       </div>
 
-      {/* 内容确认（方案 7.2：必须确认原创及展示授权） */}
+      {/* 内容确认（方案 7.2 / 8.2：必勾；文案按类型） */}
       <div className="mt-6 space-y-2 text-xs text-charcoal">
         <label className="flex items-start gap-2">
           <input type="checkbox" checked={consentOriginal} onChange={(e) => setConsentOriginal(e.target.checked)} className="mt-0.5" />
-          <span>This is my original photo and I own the rights to it.</span>
+          <span>
+            {mode === 'shared_inspiration'
+              ? 'I own the rights to this content or have permission from its source to share it.'
+              : 'This is my original photo and I own the rights to it.'}
+          </span>
         </label>
         <label className="flex items-start gap-2">
           <input type="checkbox" checked={consentDisplay} onChange={(e) => setConsentDisplay(e.target.checked)} className="mt-0.5" />

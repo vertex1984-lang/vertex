@@ -273,15 +273,20 @@ function CommunityBrowserInner() {
                     className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                   />
                 ) : (
-                  <div className="aspect-[4/5] w-full bg-warm-gray/30" />
+                  /* 4C d：无图灵感帖占位封面（来源域名 + 类型标识，非破图/空白块） */
+                  <div className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#f8f5f0] to-[#eadfce] p-4 text-center">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">Shared inspiration</span>
+                    <span className="text-xs font-semibold text-charcoal">{sourceDomain(p.sourceUrl) || p.sourceName || 'Link'}</span>
+                  </div>
                 )}
               </div>
               <div className="mt-2 space-y-0.5">
                 <p className="truncate text-xs font-semibold text-charcoal">
-                  {p.postType === 'shared_inspiration' ? 'Shared inspiration' : p.author}
+                  {p.postType === 'shared_inspiration' ? p.sourceName || 'Shared inspiration' : p.author}
                   {p.postType === 'real_home' && p.verifiedPurchase && <span className="ml-1.5 text-brand">· Verified purchase</span>}
                 </p>
                 <p className="line-clamp-2 text-xs text-charcoal-light">
+                  {p.postType === 'shared_inspiration' ? `Found by ${p.author} · ` : ''}
                   {p.roomType || 'Home'} · {fmtTime(p.publishedAt)} · {p.commentCount} comment{p.commentCount === 1 ? '' : 's'}
                 </p>
               </div>
@@ -315,6 +320,15 @@ function CommunityBrowserInner() {
       )}
     </div>
   );
+}
+
+function sourceDomain(url: string | null): string {
+  if (!url) return '';
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
 }
 
 function PostDetail({ id, onBack }: { id: string; onBack: () => void }) {
@@ -397,16 +411,34 @@ function PostDetail({ id, onBack }: { id: string; onBack: () => void }) {
         {/* 图片（1–6 张；可横向滑动） */}
         <div>
           <div className="flex snap-x gap-3 overflow-x-auto rounded-2xl bg-off-white p-3">
-            {post.images.map((img) => (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                key={img.id}
-                src={resolveUrl(img.url)}
-                alt={img.alt || `Real home by ${post.author}`}
-                loading="lazy"
-                className="w-full max-w-[520px] shrink-0 snap-center rounded-xl object-cover"
-              />
-            ))}
+            {post.images.length === 0 ? (
+              /* 4C d：无图灵感帖占位封面（来源域名 + 类型标识） */
+              <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#f8f5f0] to-[#eadfce] p-8 text-center">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">Shared inspiration</span>
+                <span className="text-sm font-semibold text-charcoal">{sourceDomain(post.sourceUrl) || post.sourceName || 'Link'}</span>
+                {post.sourceUrl && (
+                  <a
+                    href={post.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="text-[11px] font-semibold text-brand underline hover:opacity-80"
+                  >
+                    Open source ↗
+                  </a>
+                )}
+              </div>
+            ) : (
+              post.images.map((img) => (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  key={img.id}
+                  src={resolveUrl(img.url)}
+                  alt={img.alt || `Real home by ${post.author}`}
+                  loading="lazy"
+                  className="w-full max-w-[520px] shrink-0 snap-center rounded-xl object-cover"
+                />
+              ))
+            )}
           </div>
         </div>
         {/* 正文 + 标签 + 商品 */}
