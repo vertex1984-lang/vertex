@@ -22,9 +22,10 @@ export function generateStaticParams(): Array<{ slug: string[] }> {
 export const dynamicParams = false;
 
 export function generateMetadata(): Metadata {
-  if (!DROP_SOCIAL_ENABLED) return {};
+  // D-12：与页面条件对齐（两个开关都开才输出 metadata）
+  if (!DROP_SOCIAL_ENABLED || !COMMUNITY_ENABLED) return {};
   return {
-    title: `${NEXT_DROP_THEME.title} — Inspire the Next Drop | Makimoo`,
+    title: `${NEXT_DROP_THEME.title} — Inspire the Next Drop`,
     alternates: { canonical: '/next-drop/' },
   };
 }

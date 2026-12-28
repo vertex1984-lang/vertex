@@ -59,3 +59,5 @@ CREATE TABLE IF NOT EXISTS community_reports (
 
 CREATE INDEX IF NOT EXISTS idx_creports_target ON community_reports(target_type, target_id, status);
 CREATE INDEX IF NOT EXISTS idx_creports_open ON community_reports(status, created_at);
+-- D-6：同一举报人对同一目标只举报一次
+CREATE UNIQUE INDEX IF NOT EXISTS idx_creports_dedupe ON community_reports(reporter_customer_id, target_type, target_id);

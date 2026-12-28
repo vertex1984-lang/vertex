@@ -83,8 +83,8 @@ function SocialDropHome() {
       <V2NextDrops />
       {/* Shared Inspiration / Inspire the Next Drop（4C 接数据；4A 接口已就位） */}
       <SharedInspirationRail />
-      {/* 4C e2：Next Drop 模块底部（建议数/回复数/精选建议/Join the discussion；开关门控，空数据降级） */}
-      <NextDropTeaser />
+      {/* 4C e2：Next Drop 模块底部（建议数/回复数/精选建议/Join the discussion；D-13 只在 ended/between） */}
+      <NextDropTeaser phase={phase} />
       <V2Manifesto />
       <V2MoodFeedDrop />
       <V2InspirationRooms />

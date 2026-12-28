@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { trackEvent } from '@/lib/gtag';
+import { v2url } from '@/lib/v2paths';
 
 interface Suggestion {
   id: string;
@@ -89,6 +90,7 @@ export default function NextDropDiscussion() {
       const j = (await r.json().catch(() => null)) as { ok?: boolean; duplicate?: boolean; id?: string; status?: string; error?: string } | null;
       if (r.status === 401) {
         setError('Sign in to submit a suggestion.');
+        setNotice('');
         return;
       }
       if (r.status === 410) {
@@ -198,6 +200,9 @@ export default function NextDropDiscussion() {
           {error && (
             <p role="alert" className="mt-2 text-xs font-semibold text-red-600">
               {error}
+              {error.includes('Sign in') && (
+                <a href={v2url('/login/?redirect=/next-drop/')} className="ml-2 text-brand hover:underline">Sign in</a>
+              )}
             </p>
           )}
           <div className="mt-3 flex items-center justify-between">
@@ -227,7 +232,7 @@ export default function NextDropDiscussion() {
       <div className="mt-8 space-y-4">
         {loading && page === 1 && <p className="text-xs text-charcoal-light">Loading suggestions…</p>}
         {failed && <p role="alert" className="text-sm text-charcoal-light">Couldn&apos;t load suggestions right now — please try again.</p>}
-        {!loading && items.length === 0 && (
+        {!loading && !failed && items.length === 0 && (
           <p className="text-sm text-charcoal-light">No approved suggestions yet — be the first.</p>
         )}
         {items.map((s) => (
@@ -239,11 +244,14 @@ export default function NextDropDiscussion() {
             <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-charcoal">{s.body}</p>
             {Object.keys(s.tags).length > 0 && (
               <p className="mt-2 text-[11px] text-charcoal-light">
-                {Object.entries(s.tags).map(([k, v]) => (
-                  <span key={k} className="mr-2 inline-block rounded-full bg-off-white px-2.5 py-0.5 font-semibold">
-                    {k}: {v}
-                  </span>
-                ))}
+                {Object.entries(s.tags).map(([k, v]) => {
+                  const label = k === 'productType' ? 'Product' : k === 'room' ? 'Room' : k === 'color' ? 'Color' : k === 'material' ? 'Material' : 'Size';
+                  return (
+                    <span key={k} className="mr-2 inline-block rounded-full bg-off-white px-2.5 py-0.5 font-semibold">
+                      {label}: {v}
+                    </span>
+                  );
+                })}
               </p>
             )}
           </div>

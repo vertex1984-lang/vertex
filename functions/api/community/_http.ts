@@ -105,6 +105,17 @@ export function validateTags(v: unknown): v is string[] {
   );
 }
 
+/** D-5：建议标签只接受固定键名白名单（4C 验收） */
+export const SUGGESTION_TAG_KEYS = ['productType', 'room', 'color', 'material', 'size'] as const;
+
+export function validateSuggestionTags(v: unknown): v is Record<string, string> {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
+  const t = v as Record<string, unknown>;
+  const keys = Object.keys(t);
+  if (keys.length === 0 || keys.length > SUGGESTION_TAG_KEYS.length) return false;
+  return keys.every((k) => (SUGGESTION_TAG_KEYS as readonly string[]).includes(k) && typeof t[k] === 'string' && /^[a-z0-9-]{1,40}$/.test(t[k] as string));
+}
+
 export function validateHandle(v: unknown): v is string {
   return typeof v === 'string' && HANDLE_RE.test(v);
 }

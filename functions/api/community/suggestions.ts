@@ -10,7 +10,7 @@
  */
 import { sameOriginGuard } from '../_cors';
 import { resolveActorDetailed } from '../shopify-auth/_shopify-auth';
-import { BODY_MAX, cleanText, d1Error, json, rateLimited, validateHandle, type CommunityEnv } from './_http';
+import { BODY_MAX, cleanText, d1Error, json, rateLimited, validateHandle, validateSuggestionTags, type CommunityEnv } from './_http';
 import { getUploadSession, deleteUploadSession } from './_http';
 import {
   findOwnSuggestion,
@@ -41,11 +41,7 @@ function safeTags(raw: string): SuggestionTagSet {
   }
 }
 
-function validateTags(v: unknown): v is SuggestionTagSet {
-  if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
-  const t = v as Record<string, unknown>;
-  return Object.values(t).every((x) => typeof x === 'string' && /^[a-z0-9-]{1,40}$/.test(x)) && Object.keys(t).length <= 5;
-}
+// D-5：替换为 _http.ts 的 validateSuggestionTags（键名白名单）
 
 function publicShape(row: { id: string; customer_id: string; body: string; tags: string; inspire_r2_key: string | null; wishlist_handle: string | null; created_at: number }) {
   let tags: SuggestionTagSet = {};
@@ -125,7 +121,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (text.length < 1 || text.length > BODY_MAX) {
     return json({ ok: false, error: `Suggestion must be 1-${BODY_MAX} characters of plain text` }, 400);
   }
-  const tags = validateTags(body?.tags) ? (body!.tags as SuggestionTagSet) : {};
+  const tags = validateSuggestionTags(body?.tags) ? (body!.tags as SuggestionTagSet) : {};
   // S-4：inspire 图必须来自本人的上传会话（归属校验，防引用他人对象）
   const rawInspire = typeof body?.inspireR2Key === 'string' && body.inspireR2Key.startsWith('community/') && body.inspireR2Key.length <= 200 ? body.inspireR2Key : null;
   let inspireR2Key: string | null = null;
@@ -227,7 +223,7 @@ export const onRequestPatch: PagesFunction<Env> = async ({ request, env, params 
     return json({ ok: false, error: `Suggestion must be 1-${BODY_MAX} characters of plain text` }, 400);
   }
   // N-1：tags 未传时保留原值（undefined 传递给 updateOwnSuggestion 触发保留逻辑）
-  const tags = body?.tags !== undefined && validateTags(body.tags) ? (body.tags as SuggestionTagSet) : undefined;
+  const tags = body?.tags !== undefined && validateSuggestionTags(body.tags) ? (body.tags as SuggestionTagSet) : undefined;
   try {
     if (!isSubmissionOpen(Date.now())) {
       return json({ ok: false, error: 'The suggestion window is closed for this theme.' }, 410);

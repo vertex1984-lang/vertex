@@ -471,6 +471,7 @@ function PostDetail({ id, onBack }: { id: string; onBack: () => void }) {
           <button
             onClick={() => void toggleLike()}
             disabled={likeBusy}
+            aria-pressed={post.viewerLiked === true}
             className={`mt-3 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
               post.viewerLiked ? 'border-brand bg-brand text-white' : 'border-warm-gray bg-white text-charcoal hover:border-brand'
             }`}

@@ -54,6 +54,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     }
     const reportStatus: 'resolved' | 'dismissed' = action === 'resolve' ? 'resolved' : 'dismissed';
     const now = Date.now();
+    // D-7：先查举报是否存在——不存在 → 404 且不写 accepted 审计（零副作用）
+    const reportCheck = await env.SOCIAL_D1
+      .prepare(`SELECT id FROM community_reports WHERE id = ? AND status = 'open'`)
+      .bind(id)
+      .first();
+    if (!reportCheck) return corsJson({ ok: false, error: 'Report not found (or already handled)' }, { status: 404 });
     const statements = [
       resolveCommunityReportStatement(env.SOCIAL_D1, id, reportStatus, moderator, note, now),
       await publicAuditStatement(env, request, {

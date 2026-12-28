@@ -30,11 +30,13 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const apply = new URL(request.url).searchParams.get('apply') === '1';
     const db = requireCommunityD1(env);
     if (!db) return corsJson({ ok: false, error: 'D1 is unavailable' }, { status: 503 });
-    // 候选 = community/ 前缀全部对象
+    // 候选 = community/ 前缀全部对象（D-8：翻页始终带 prefix；apply 上限 1000）
     const keys: string[] = [];
     let cursor: string | undefined;
     for (;;) {
-      const page = (await env.COMMUNITY_BUCKET.list(cursor ? { cursor } : { prefix: 'community/' })) as unknown as R2ListResult;
+      const listOpts: { prefix: string; cursor?: string } = { prefix: 'community/' };
+      if (cursor) listOpts.cursor = cursor;
+      const page = (await env.COMMUNITY_BUCKET.list(listOpts)) as unknown as R2ListResult;
       for (const o of page.objects ?? []) keys.push(o.key);
       if (!page.truncated || !page.cursor) break;
       cursor = page.cursor;
@@ -51,10 +53,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       if (session) continue;
       candidates.push(key);
     }
+    // D-8：单次 apply 上限 1000
+    const toDelete = apply ? candidates.slice(0, 1000) : [];
     let deleted: string[] = [];
-    if (apply && candidates.length > 0) {
-      await env.COMMUNITY_BUCKET.delete(candidates);
-      deleted = candidates;
+    if (apply && toDelete.length > 0) {
+      await env.COMMUNITY_BUCKET.delete(toDelete);
+      deleted = toDelete;
     }
     await env.SOCIAL_D1.batch([
       await publicAuditStatement(env, request, {
@@ -63,7 +67,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         entityType: 'community_post',
         entityId: null,
         outcome: 'accepted',
-        metadata: { scanned: keys.length, candidates: candidates.length, deleted: deleted.length },
+        metadata: { scanned: keys.length, candidates: candidates.length, deleted: deleted.length, deletedKeys: deleted },
       }),
     ]);
     return corsJson({

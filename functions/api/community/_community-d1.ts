@@ -491,7 +491,10 @@ export async function listReportsForAdmin(
   db: D1Database,
   filters: { status?: string }
 ): Promise<CommunityReportRow[]> {
-  const where = filters.status ? `WHERE status = '${filters.status.replace(/'/g, "''")}'` : '';
+  const validStatuses = ['open', 'resolved', 'dismissed'];
+  const where = filters.status && validStatuses.includes(filters.status)
+    ? `WHERE status = '${filters.status}'`
+    : '';
   const result = await db
     .prepare(
       `SELECT * FROM community_reports ${where}

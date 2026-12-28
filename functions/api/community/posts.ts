@@ -44,6 +44,14 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (!db) return d1Error();
   const url = new URL(request.url);
   const postType = url.searchParams.get('type') === 'shared_inspiration' ? 'shared_inspiration' : url.searchParams.get('type') === 'real_home' ? 'real_home' : undefined;
+  // D-13：SHARED 关闭时 shared 帖在列表/搜索一律不可见
+  const sharedEnabled = env.SHARED_INSPIRATION_ENABLED === '1';
+  let effectivePostType = postType;
+  if (!sharedEnabled) {
+    if (postType === 'shared_inspiration') return json({ ok: true, posts: [], total: 0, hasMore: false, page: 1, limit: 10 });
+    // 不传 type 时排除 shared（只出 real_home）
+    effectivePostType = 'real_home';
+  }
   const roomType = (url.searchParams.get('room') ?? '').trim();
   const styleTag = (url.searchParams.get('style') ?? '').trim();
   const colorTag = (url.searchParams.get('color') ?? '').trim();
@@ -55,7 +63,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const limit = Math.max(1, Math.min(PAGE_LIMIT_MAX, Number(url.searchParams.get('limit') ?? '10') || 10));
   try {
     const result = await listApprovedPosts(db, {
-      postType,
+      postType: effectivePostType,
       roomType: roomType || undefined,
       styleTag: styleTag || undefined,
       colorTag: colorTag || undefined,
@@ -100,13 +108,28 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (postType === 'shared_inspiration' && !sharedEnabled) {
     return json({ ok: false, error: 'Shared inspiration is not available yet' }, 400);
   }
-  // 来源：shared 必填（source_url https + source_name）；real_home 拒绝来源字段（防误标）
-  const sourceUrl = typeof body?.sourceUrl === 'string' ? body.sourceUrl.trim().slice(0, 500) : '';
+  // D-1：sourceUrl 安全校验（4C 验收 D-1）——只接受 http/https，拒 IP 字面量/私网/内网/metadata/凭据/尾随点
+  const sourceUrlRaw = typeof body?.sourceUrl === 'string' ? body.sourceUrl.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 500) : '';
   const sourceName = typeof body?.sourceName === 'string' ? cleanText(body.sourceName.trim()).slice(0, 100) : '';
+  let sourceUrl = '';
   if (postType === 'shared_inspiration') {
-    if (!/^https:\/\/[^\s]+$/i.test(sourceUrl)) return json({ ok: false, error: 'A valid https source URL is required' }, 400);
-    if (!sourceName) return json({ ok: false, error: 'Source name is required' }, 400);
-  } else if (sourceUrl || sourceName) {
+    if (!sourceUrlRaw) return json({ ok: false, error: 'A valid https source URL is required' }, 400);
+    let parsed: URL;
+    try {
+      parsed = new URL(sourceUrlRaw);
+    } catch {
+      return json({ ok: false, error: 'Invalid source URL' }, 400);
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return json({ ok: false, error: 'Only http/https source URLs are allowed' }, 400);
+    const hostname = parsed.hostname.replace(/\.$/, '').toLowerCase();
+    if (parsed.username || parsed.password) return json({ ok: false, error: 'Source URL must not contain credentials' }, 400);
+    // IP 字面量（IPv4/IPv6/十进制/八进制/十六进制）
+    if (/^[\d.]+$/.test(hostname) || /^\[?[0-9a-f:]+\]?$/i.test(hostname) || /^\d+$/.test(hostname)) return json({ ok: false, error: 'IP literal source URLs are not allowed' }, 400);
+    // 私网/链路本地/回环/metadata
+    if (/^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|169\.254\.|127\.|0\.|100\.6[4-9]\.|100\.7[0-9]\.|100\.1[01]\d\.|100\.12[0-7]\.|198\.1[89]\.|metadata)/.test(hostname)) return json({ ok: false, error: 'Private network source URLs are not allowed' }, 400);
+    if (hostname === '::1' || hostname === '[::1]' || hostname === '0.0.0.0' || hostname.includes('metadata')) return json({ ok: false, error: 'Private network source URLs are not allowed' }, 400);
+    sourceUrl = parsed.href;
+  } else if (sourceUrlRaw || sourceName) {
     return json({ ok: false, error: 'Source fields are only for shared inspiration' }, 400);
   }
 
@@ -176,7 +199,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       return json({ ok: false, error: 'Shared inspiration can only link Shop similar products' }, 400);
     }
     if (!validateHandle(handle)) return json({ ok: false, error: 'Invalid product handle' }, 400);
-    const source = rawProducts[i]?.source === 'order' ? 'order' : 'search';
+    // D-10：shared 商品来源强制 search（方案 8.2：不冒充买家）
+    const source = postType === 'shared_inspiration' ? 'search' : rawProducts[i]?.source === 'order' ? 'order' : 'search';
     products.push({ id: `cpp_${crypto.randomUUID()}`, handle: handle as string, relation: relation as 'exact' | 'similar', source, position: i });
   }
 

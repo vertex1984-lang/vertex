@@ -55,6 +55,8 @@ COMMUNITY_UPLOAD_ENABLED = "1"
 # 可选（4C）：community_approved 服务端 GA 上报（未配静默跳过）
 # GA_MEASUREMENT_ID = "G-XXXX"
 # GA_API_SECRET = "xxxx"
+# D-11：激励保持关闭（设计 §7 占位，不实现发分）
+# COMMUNITY_REWARDS_ENABLED = "0"
 
 [[r2_buckets]]
 binding = "COMMUNITY_BUCKET"
