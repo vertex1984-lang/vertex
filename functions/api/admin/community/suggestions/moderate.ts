@@ -10,7 +10,7 @@ import type { CommunityEnv } from '../../../community/_http';
 import {
   getSuggestionById,
   moderateSuggestionStatement,
-  setImageStatusForPostStatement,
+  setSuggestionInspireImageStatusStatement,
   moderationAuditStatement,
   type SuggestionStatus,
 } from '../../../community/_community-d1';
@@ -46,10 +46,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     }
     const now = Date.now();
     const status: Extract<SuggestionStatus, 'approved' | 'rejected' | 'deleted'> = ACTIONS[action];
+    // 4C 复测修正：灵感图联动只改 inspire_r2_key 对应行，不按 post_id 整批
     const statements = [
       moderateSuggestionStatement(env.SOCIAL_D1, id, status, moderator, now),
-      // 灵感图随批同步（approve → approved 公开可读；reject/delete → removed）
-      setImageStatusForPostStatement(env.SOCIAL_D1, id, status === 'approved' ? 'approved' : 'removed'),
+      setImageStatusForSuggestionInspireStatement(env.SOCIAL_D1, id, status === 'approved' ? 'approved' : 'removed'),
       moderationAuditStatement(env.SOCIAL_D1, id, action === 'approve' ? 'approve' : action === 'reject' ? 'reject' : 'delete', moderator, note, now, 'drop_theme_suggestion'),
       await publicAuditStatement(env, request, {
         requestId: crypto.randomUUID(),

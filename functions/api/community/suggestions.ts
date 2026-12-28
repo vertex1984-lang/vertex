@@ -13,6 +13,7 @@ import { resolveActorDetailed } from '../shopify-auth/_shopify-auth';
 import { BODY_MAX, cleanText, d1Error, json, rateLimited, validateHandle, validateSuggestionTags, type CommunityEnv } from './_http';
 import { getUploadSession, deleteUploadSession } from './_http';
 import {
+  discardSuggestionOldContentStatements,
   findOwnSuggestion,
   getSuggestionById,
   insertPendingSuggestion,
@@ -151,9 +152,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     if (existing) {
       return json({ ok: true, id: existing.id, status: existing.status, duplicate: true, message: 'You already submitted a suggestion for this theme — edit it instead.' });
     }
-    // N-6 修复：管理员删除后允许重投——复用旧行 reset 为 pending（与被拒后可重投一致）。
-    // 列名与 migration 0006 对齐（无 rejection_note 列）；新图落 images 行；旧图置 removed。
-    // 走提交限频。
+    // N-6 修复：管理员删除后允许重投——复用旧行 reset 为 pending；旧回复/旧图作废不复用。
+    // 走提交限频。同一批里：reset 帖 + 删旧回复 + 删旧图行 + 写审计 + 新图行。
     const deletedRow = await db
       .prepare(`SELECT id FROM drop_theme_suggestions WHERE drop_id = ? AND customer_id = ? AND status = 'deleted'`)
       .bind(dropId, actor.customerId)
@@ -162,10 +162,19 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       if (await rateLimited(env, `csug:${actor.customerId}`, REQUEST_WINDOW_MS, 5)) {
         return json({ ok: false, error: 'Too many submissions right now. Please try again later.', retryable: true }, 429);
       }
+      // 先查旧回复数/旧图数（审计 note 用）
+      const oldReplies = await db
+        .prepare(`SELECT COUNT(*) AS n FROM comments WHERE target_type = 'drop_theme' AND target_id = ?`)
+        .bind(deletedRow.id)
+        .first<{ n: number }>();
+      const oldImages = await db
+        .prepare(`SELECT COUNT(*) AS n FROM community_post_images WHERE post_id = ?`)
+        .bind(deletedRow.id)
+        .first<{ n: number }>();
       const resubNow = Date.now();
-      const resubId = `sug_${crypto.randomUUID()}`;
-      // 重投：复用旧行 reset 为 pending + 清 ops 字段 + 更新 inspire/wishlist
+      const discard = discardSuggestionOldContentStatements(db, deletedRow.id);
       const stmts: D1PreparedStatement[] = [
+        // 重投：复用旧行 reset 为 pending + 清 ops 字段 + 更新 inspire/wishlist
         db
           .prepare(
             `UPDATE drop_theme_suggestions
@@ -173,7 +182,21 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
                  request_id = ?, updated_at = ?, moderated_at = NULL, moderated_by = NULL, ops_status = NULL, ops_note = NULL
              WHERE id = ? AND customer_id = ?`
           )
-          .bind(text, JSON.stringify(tags ?? {}), inspireR2Key, wishlistHandle, requestId, resubNow, deletedRow.id, actor.customerId),
+          .bind(text, JSON.stringify(tags ?? {}), inspireR2Key, wishlistHandle, requestId, resubNow, resubNow, deletedRow.id, actor.customerId),
+        // 作废旧回复
+        ...discard.statements,
+        // 审计：resubmit_discards_old
+        db
+          .prepare(
+            `INSERT INTO community_moderation_audit (id, entity_type, entity_id, action, actor, note, created_at)
+             VALUES (?, 'drop_theme_suggestion', ?, 'resubmit_discards_old', 'author', ?, ?)`
+          )
+          .bind(
+            `cma_${crypto.randomUUID()}`,
+            deletedRow.id,
+            `discarded ${oldReplies?.n ?? 0} replies and ${oldImages?.n ?? 0} images from previous submission`,
+            resubNow
+          ),
       ];
       // 新灵感图落 images 行（pending 等审核）
       if (inspireR2Key && inspireMeta) {

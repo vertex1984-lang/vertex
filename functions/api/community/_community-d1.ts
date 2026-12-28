@@ -793,6 +793,37 @@ export function setPostVerifiedStatement(db: D1Database, postId: string, verifie
     .bind(verified ? 1 : 0, postId);
 }
 
+/** 4C 复测：建议灵感图只改 inspire_r2_key 对应的那一行（不按 post_id 整批） */
+export function setSuggestionInspireImageStatusStatement(
+  db: D1Database,
+  suggestionId: string,
+  r2Key: string | null,
+  status: 'approved' | 'removed' | 'pending'
+): D1PreparedStatement {
+  if (!r2Key) {
+    // 无灵感图 → 返回一个 no-op 语句（占位）
+    return db.prepare(`SELECT 1 WHERE 0`);
+  }
+  return db
+    .prepare(`UPDATE community_post_images SET status = ? WHERE post_id = ? AND r2_key = ?`)
+    .bind(status, suggestionId, r2Key);
+}
+
+/** 4C 复测 N-6：建议重投时作废旧回复和旧图行（数量计数由调用方先查再写审计） */
+export function discardSuggestionOldContentStatements(
+  db: D1Database,
+  suggestionId: string
+): { statements: D1PreparedStatement[]; countReplies: () => D1PreparedStatement; countImages: () => D1PreparedStatement } {
+  return {
+    statements: [
+      db.prepare(`DELETE FROM comments WHERE target_type = 'drop_theme' AND target_id = ?`).bind(suggestionId),
+      db.prepare(`DELETE FROM community_post_images WHERE post_id = ?`).bind(suggestionId),
+    ],
+    countReplies: () => db.prepare(`SELECT COUNT(*) AS n FROM comments WHERE target_type = 'drop_theme' AND target_id = ?`).bind(suggestionId),
+    countImages: () => db.prepare(`SELECT COUNT(*) AS n FROM community_post_images WHERE post_id = ?`).bind(suggestionId),
+  };
+}
+
 // ── 审核（admin；moderate 语句可批量 + public_api_audit 同批） ────────────────
 
 export type CommunityModerateAction = 'approve' | 'reject' | 'request_changes' | 'unpublish' | 'delete';

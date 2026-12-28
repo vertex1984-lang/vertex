@@ -2299,6 +2299,89 @@ class MockCommunityD1 {
       const row = this.images.find((im) => im.r2_key === A[0]);
       return row ? { id: row.id } : null;
     }
+    // 4C：drop_theme_suggestions 查询分支
+    if (S.includes('SELECT * FROM drop_theme_suggestions WHERE id = ?')) {
+      this.sugs ??= [];
+      const row = this.sugs.find((s) => s.id === A[0]);
+      return row ? { ...row } : null;
+    }
+    if (S.includes("drop_theme_suggestions WHERE drop_id = ? AND customer_id = ? AND status != 'deleted'")) {
+      this.sugs ??= [];
+      const row = this.sugs.find((s) => s.drop_id === A[0] && s.customer_id === A[1] && s.status !== 'deleted');
+      return row ? { ...row } : null;
+    }
+    if (S.includes("drop_theme_suggestions WHERE drop_id = ? AND customer_id = ? AND status = 'deleted'")) {
+      this.sugs ??= [];
+      const row = this.sugs.find((s) => s.drop_id === A[0] && s.customer_id === A[1] && s.status === 'deleted');
+      return row ? { ...row } : null;
+    }
+    if (S.includes('INSERT INTO drop_theme_suggestions')) {
+      this.sugs ??= [];
+      this.sugs.push({ id: A[0], drop_id: A[1], customer_id: A[2], body: A[3], tags: A[4], inspire_r2_key: A[5], wishlist_handle: A[6], status: 'pending', request_id: A[7], created_at: A[8], updated_at: A[9], moderated_at: null, moderated_by: null, ops_status: null, ops_note: null });
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('UPDATE drop_theme_suggestions SET body') && S.includes("status = 'pending'")) {
+      this.sugs ??= [];
+      const row = this.sugs.find((s) => s.id === A[3] && s.customer_id === A[4] && s.status !== 'deleted');
+      if (!row) return { meta: { changes: 0 } };
+      row.body = A[0]; row.tags = A[1]; row.status = 'pending'; row.updated_at = A[2];
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes("UPDATE drop_theme_suggestions SET body = ?, tags = ?, inspire_r2_key = ?") && S.includes("status = 'pending'")) {
+      this.sugs ??= [];
+      const row = this.sugs.find((s) => s.id === A[A.length - 2] && s.customer_id === A[A.length - 1]);
+      if (!row) return { meta: { changes: 0 } };
+      row.body = A[0]; row.tags = A[1]; row.inspire_r2_key = A[2]; row.wishlist_handle = A[3]; row.status = 'pending'; row.request_id = A[4]; row.updated_at = A[5]; row.moderated_at = null; row.moderated_by = null; row.ops_status = null; row.ops_note = null;
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes("SELECT id FROM drop_theme_suggestions WHERE drop_id = ? AND customer_id = ? AND status = 'deleted'")) {
+      this.sugs ??= [];
+      const row = this.sugs.find((s) => s.drop_id === A[0] && s.customer_id === A[1] && s.status === 'deleted');
+      return row ? { ...row } : null;
+    }
+    if (S.includes('UPDATE drop_theme_suggestions SET ops_status') && S.includes("status = 'approved'")) {
+      this.sugs ??= [];
+      const row = this.sugs.find((s) => s.id === A[3] && s.status === 'approved');
+      if (!row) return { meta: { changes: 0 } };
+      row.ops_status = A[0]; row.ops_note = A[1]; row.updated_at = A[2];
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('SELECT 1 WHERE 0')) return { meta: { changes: 0 } };
+    if (S.includes('UPDATE drop_theme_suggestions SET status') && S.includes("status != 'deleted'")) {
+      // moderateSuggestionStatement：bind [status, now, moderatedBy, now, id]
+      this.sugs ??= [];
+      const row = this.sugs.find((s) => s.id === A[4] && s.status !== 'deleted');
+      if (!row) return { meta: { changes: 0 } };
+      row.status = A[0]; row.moderated_at = A[1]; row.moderated_by = A[2]; row.updated_at = A[3];
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('UPDATE community_post_images SET status = ? WHERE post_id = ? AND r2_key = ?')) {
+      this.images ??= [];
+      const img = this.images.find((im) => im.post_id === A[1] && im.r2_key === A[2]);
+      if (!img) return { meta: { changes: 0 } };
+      img.status = A[0];
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('SELECT COUNT(*) AS n FROM comments WHERE target_type')) {
+      const cnt = (this.comments ?? []).filter((c) => c.target_type === 'drop_theme' && c.target_id === A[0]).length;
+      return { n: cnt };
+    }
+    if (S.includes('SELECT COUNT(*) AS n FROM community_post_images WHERE post_id')) {
+      const cnt = (this.images ?? []).filter((im) => im.post_id === A[0]).length;
+      return { n: cnt };
+    }
+    if (S.includes('DELETE FROM comments WHERE target_type')) {
+      this.comments ??= [];
+      const before = this.comments.length;
+      this.comments = this.comments.filter((c) => !(c.target_type === 'drop_theme' && c.target_id === A[0]));
+      return { meta: { changes: before - this.comments.length } };
+    }
+    if (S.includes('DELETE FROM community_post_images WHERE post_id')) {
+      this.images ??= [];
+      const before = this.images.length;
+      this.images = this.images.filter((im) => im.post_id !== A[0]);
+      return { meta: { changes: before - this.images.length } };
+    }
     throw new Error('MockCommunityD1: unsupported SQL ' + sql.slice(0, 60));
   }
   prepare(sql) {
