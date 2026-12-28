@@ -182,7 +182,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
                  request_id = ?, updated_at = ?, moderated_at = NULL, moderated_by = NULL, ops_status = NULL, ops_note = NULL
              WHERE id = ? AND customer_id = ?`
           )
-          .bind(text, JSON.stringify(tags ?? {}), inspireR2Key, wishlistHandle, requestId, resubNow, resubNow, deletedRow.id, actor.customerId),
+          .bind(text, JSON.stringify(tags ?? {}), inspireR2Key, wishlistHandle, requestId, resubNow, deletedRow.id, actor.customerId),
         // 作废旧回复
         ...discard.statements,
         // 审计：resubmit_discards_old

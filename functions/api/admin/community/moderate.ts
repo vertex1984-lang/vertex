@@ -83,10 +83,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const statements = [
       moderatePostStatement(env.SOCIAL_D1, id, action, moderator, note, now),
       setImageStatusForPostStatement(env.SOCIAL_D1, id, imageStatus),
-      // 4C 复测：建议图联动只改 inspire_r2_key 对应行（不整批恢复旧 removed 图）
-      ...(await import('../../community/_community-d1').then((m) => {
-        return [m.setSuggestionInspireImageStatusStatement(env.SOCIAL_D1, id, null, imageStatus)];
-      }).catch(() => [])),
       ...verifiedStatements,
       // 审核专属流水 + public_api_audit（操作人/动作/对象/结果）同批
       moderationAuditStatement(env.SOCIAL_D1, id, action, moderator, note, now),
