@@ -11,13 +11,13 @@
 import { sameOriginGuard } from '../_cors';
 import { resolveActorDetailed } from '../shopify-auth/_shopify-auth';
 import { BODY_MAX, cleanText, d1Error, json, rateLimited, validateHandle, type CommunityEnv } from './_http';
-import { requireCommunityD1 } from './_community-d1';
 import {
   findOwnSuggestion,
   getSuggestionById,
   insertPendingSuggestion,
   listApprovedSuggestions,
   listFeaturedSuggestions,
+  requireCommunityD1,
   themeCounts,
   updateOwnSuggestion,
   type SuggestionTagSet,
@@ -29,6 +29,15 @@ interface Env extends CommunityEnv {}
 const REQUEST_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export const onRequestOptions: PagesFunction<Env> = async () => new Response(null, { status: 204 });
+
+function safeTags(raw: string): SuggestionTagSet {
+  try {
+    const v = JSON.parse(raw);
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  } catch {
+    return {};
+  }
+}
 
 function validateTags(v: unknown): v is SuggestionTagSet {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
@@ -71,6 +80,14 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   try {
     const counts = await themeCounts(db, drop);
     const theme = { id: NEXT_DROP_THEME.id, title: NEXT_DROP_THEME.title, description: NEXT_DROP_THEME.description, themeTags: NEXT_DROP_THEME.themeTags, open: isSubmissionOpen(), placeholder: !NEXT_DROP_THEME.description && NEXT_DROP_THEME.themeTags.length === 0 };
+    // S-2：?mine=1 → 本人建议（任意非 deleted 状态；供编辑入口预填）
+    if (url.searchParams.get('mine') === '1') {
+      const { actor, degraded } = await resolveActorDetailed(request, env);
+      if (degraded) return json({ ok: false, error: 'Service temporarily unavailable. Please retry.', retryable: true }, 503);
+      if (!actor) return json({ ok: false, error: 'Sign in required', needLogin: true }, 401);
+      const own = await findOwnSuggestion(db, drop, actor.customerId);
+      return json({ ok: true, drop, theme, counts, mine: own && own.status !== 'deleted' ? { id: own.id, body: own.body, tags: safeTags(own.tags), status: own.status, updatedAt: own.updated_at } : null });
+    }
     if (featured) {
       const rows = await listFeaturedSuggestions(db, drop, Math.min(2, limit));
       return json({ ok: true, drop, featured: true, theme, counts, suggestions: rows.map(publicShape) });
@@ -171,6 +188,10 @@ export const onRequestPatch: PagesFunction<Env> = async ({ request, env, params 
     const row = await getSuggestionById(db, id);
     // 跨账号/不存在 → 与不存在相同 404（不泄露存在性）
     if (!row || row.customer_id !== actor.customerId) return json({ ok: false, error: 'Suggestion not found' }, 404);
+    // S-2：编辑限频 10/10min（防刷审核队列）
+    if (await rateLimited(env, `csugp:${actor.customerId}`, 10 * 60 * 1000, 10)) {
+      return json({ ok: false, error: 'Too many edits right now. Please try again later.', retryable: true }, 429);
+    }
     const changed = await updateOwnSuggestion(db, { id, customerId: actor.customerId, body: text, tags, now: Date.now() });
     if (!changed) return json({ ok: false, error: 'Suggestion not found' }, 404);
     return json({ ok: true, id, status: 'pending', message: 'Your suggestion was updated and will be re-reviewed.' });

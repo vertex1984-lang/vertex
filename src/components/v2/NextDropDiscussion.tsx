@@ -27,8 +27,13 @@ export default function NextDropDiscussion() {
   const [loading, setLoading] = useState(true);
   const [body, setBody] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [mine, setMine] = useState<{ id: string; body: string; status: string } | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [editBusy, setEditBusy] = useState(false);
   const requestIdRef = useRef(crypto.randomUUID());
 
   const load = useCallback(async (p: number, append: boolean) => {
@@ -44,12 +49,13 @@ export default function NextDropDiscussion() {
         setHasMore(j.hasMore === true);
         setPlaceholder(j.theme?.placeholder === true);
         setPage(p);
+        setFailed(false);
       } else {
-        setItems([]);
+        if (!append) setItems([]);
+        setFailed(true);
       }
     } catch {
-      setItems([]);
-      setCounts(null);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -57,6 +63,14 @@ export default function NextDropDiscussion() {
 
   useEffect(() => {
     void load(1, false);
+    // S-2：登录用户拉自己的建议（任意非 deleted 状态）供编辑入口
+    (async () => {
+      try {
+        const r = await fetch('/api/community/suggestions?mine=1', { credentials: 'same-origin' });
+        const jm = (await r.json().catch(() => null)) as { ok?: boolean; mine?: { id: string; body: string; status: string } | null } | null;
+        if (r.ok && jm?.ok && jm.mine) setMine(jm.mine);
+      } catch { /* 登录态未知时静默 */ }
+    })();
   }, [load]);
 
   async function submit() {
@@ -72,7 +86,7 @@ export default function NextDropDiscussion() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ requestId: requestIdRef.current, body: clean }),
       });
-      const j = (await r.json().catch(() => null)) as { ok?: boolean; duplicate?: boolean; status?: string; error?: string } | null;
+      const j = (await r.json().catch(() => null)) as { ok?: boolean; duplicate?: boolean; id?: string; status?: string; error?: string } | null;
       if (r.status === 401) {
         setError('Sign in to submit a suggestion.');
         return;
@@ -85,12 +99,49 @@ export default function NextDropDiscussion() {
         setError(j?.error || 'Something went wrong — please try again.');
         return;
       }
-      trackEvent('suggestion_submit', { duplicate: j.duplicate === true });
+      if (j.duplicate === true) {
+        trackEvent('suggestion_submit', { duplicate: true });
+        setNotice('You already submitted a suggestion for this theme — you can edit it below.');
+        setMine({ id: j.id || '', body: clean, status: j.status || 'pending' });
+        setEditing(true);
+        setBody(clean);
+        return;
+      }
+      trackEvent('suggestion_submit', { duplicate: false });
       setSubmitted(true);
       setBody('');
       await load(1, false);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function saveEdit() {
+    if (!mine || !body.trim() || editBusy) return;
+    setEditBusy(true);
+    setError('');
+    try {
+      const r = await fetch(`/api/community/suggestions/${encodeURIComponent(mine.id)}`, {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: body.trim() }),
+      });
+      const j = (await r.json().catch(() => null)) as { ok?: boolean; status?: string; error?: string } | null;
+      if (r.status === 410) {
+        setError('The suggestion window is closed for this theme.');
+        return;
+      }
+      if (!r.ok || !j?.ok) {
+        setError(j?.error || 'Something went wrong — please try again.');
+        return;
+      }
+      setMine({ ...mine, body: body.trim(), status: 'pending' });
+      setNotice('Your suggestion was updated and will be re-reviewed.');
+      setEditing(false);
+      await load(1, false);
+    } finally {
+      setEditBusy(false);
     }
   }
 
@@ -103,13 +154,37 @@ export default function NextDropDiscussion() {
         </p>
       )}
 
-      {/* 提交表单（登录/截止/幂等由接口保证；401/410 如实提示） */}
+      {/* 提交/编辑表单（登录/截止/幂等由接口保证；401/410 如实提示） */}
       {submitted ? (
         <p className="mt-4 rounded-xl bg-off-white p-4 text-sm text-charcoal">
-          Your suggestion was submitted for review. You can edit it anytime on this page.
+          Your suggestion was submitted for review.
         </p>
       ) : (
         <div className="mt-4">
+          {/* S-2：已提过 → 编辑入口（预填，PATCH 回 pending 并如实提示） */}
+          {mine && (
+            <div className="mb-3 rounded-xl bg-off-white p-3 text-xs text-charcoal">
+              <p>
+                You already submitted a suggestion
+                {mine.status === 'pending' ? ' (awaiting review)' : mine.status === 'approved' ? ' (published)' : ''} — editing
+                it will send it back for review.
+              </p>
+              {!editing && (
+                <button
+                  onClick={() => {
+                    setEditing(true);
+                    setBody(mine.body);
+                  }}
+                  className="mt-1 font-semibold text-brand hover:underline"
+                >
+                  Edit my suggestion
+                </button>
+              )}
+            </div>
+          )}
+          <label htmlFor="nds-body" className="block text-xs font-semibold text-charcoal">
+            Your suggestion
+          </label>
           <textarea
             id="nds-body"
             value={body}
@@ -117,18 +192,32 @@ export default function NextDropDiscussion() {
             maxLength={500}
             rows={3}
             placeholder="What should we make next? Colors, materials, sizes…"
-            className="w-full rounded-xl border border-warm-gray bg-white p-4 text-sm text-charcoal focus:border-brand focus:outline-none"
+            className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-4 text-sm text-charcoal focus:border-brand focus:outline-none"
           />
-          {error && <p className="mt-2 text-xs font-semibold text-red-600">{error}</p>}
+          {error && (
+            <p role="alert" className="mt-2 text-xs font-semibold text-red-600">
+              {error}
+            </p>
+          )}
           <div className="mt-3 flex items-center justify-between">
             <span className="text-[11px] text-charcoal-light">{body.length}/500 · one suggestion per account</span>
-            <button
-              onClick={() => void submit()}
-              disabled={busy || !body.trim()}
-              className="rounded-full bg-brand px-6 py-2.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
-            >
-              {busy ? 'Submitting…' : 'Submit suggestion'}
-            </button>
+            {editing && mine ? (
+              <button
+                onClick={() => void saveEdit()}
+                disabled={editBusy || !body.trim()}
+                className="rounded-full bg-brand px-6 py-2.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+              >
+                {editBusy ? 'Saving…' : 'Save changes'}
+              </button>
+            ) : (
+              <button
+                onClick={() => void submit()}
+                disabled={busy || !body.trim()}
+                className="rounded-full bg-brand px-6 py-2.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+              >
+                {busy ? 'Submitting…' : 'Submit suggestion'}
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -136,6 +225,7 @@ export default function NextDropDiscussion() {
       {/* 建议列表（approved；分页） */}
       <div className="mt-8 space-y-4">
         {loading && page === 1 && <p className="text-xs text-charcoal-light">Loading suggestions…</p>}
+        {failed && <p role="alert" className="text-sm text-charcoal-light">Couldn't load suggestions right now — please try again.</p>}
         {!loading && items.length === 0 && (
           <p className="text-sm text-charcoal-light">No approved suggestions yet — be the first.</p>
         )}
@@ -162,6 +252,7 @@ export default function NextDropDiscussion() {
         <div className="mt-6 text-center">
           <button
             onClick={() => void load(page + 1, true)}
+            disabled={loading}
             className="rounded-full border border-charcoal px-6 py-2.5 text-xs font-semibold text-charcoal hover:bg-charcoal hover:text-white"
           >
             Load more
