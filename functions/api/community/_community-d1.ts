@@ -274,8 +274,9 @@ export async function findOwnSuggestion(
   dropId: string,
   customerId: string
 ): Promise<SuggestionRow | null> {
+  // 4C S-4 顺带：deleted 建议不算"已提交"——作者被删后可重新提交
   return db
-    .prepare(`SELECT * FROM drop_theme_suggestions WHERE drop_id = ? AND customer_id = ?`)
+    .prepare(`SELECT * FROM drop_theme_suggestions WHERE drop_id = ? AND customer_id = ? AND status != 'deleted'`)
     .bind(dropId, customerId)
     .first<SuggestionRow>();
 }
@@ -758,6 +759,20 @@ export function setProductOrderVerifiedStatement(
   return db
     .prepare(`UPDATE community_post_products SET order_verified = ?, verified_at = ? WHERE id = ?`)
     .bind(verified ? 1 : 0, verified ? now : null, productId);
+}
+
+/** 帖级 verified_purchase 冗余位（任一 exact 商品命中 = 1） */
+/** 4C S-4：建议灵感图落 images 表（post_id = 建议 id；作者可见、approve 后公开） */
+export function insertSuggestionImageStatement(
+  db: D1Database,
+  row: { id: string; suggestionId: string; r2Key: string; width: number | null; height: number | null; mime: string; now: number }
+): D1PreparedStatement {
+  return db
+    .prepare(
+      `INSERT INTO community_post_images (id, post_id, r2_key, position, width, height, mime, alt, status, created_at)
+       VALUES (?, ?, ?, 1, ?, ?, ?, NULL, 'pending', ?)`
+    )
+    .bind(row.id, row.suggestionId, row.r2Key, row.width, row.height, row.mime, row.now);
 }
 
 /** 帖级 verified_purchase 冗余位（任一 exact 商品命中 = 1） */

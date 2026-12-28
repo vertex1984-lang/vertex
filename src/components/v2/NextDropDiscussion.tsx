@@ -194,6 +194,7 @@ export default function NextDropDiscussion() {
             placeholder="What should we make next? Colors, materials, sizes…"
             className="mt-2 w-full rounded-xl border border-warm-gray bg-white p-4 text-sm text-charcoal focus:border-brand focus:outline-none"
           />
+          {notice && <p className="mt-4 rounded-xl bg-off-white p-3 text-xs text-charcoal">{notice}</p>}
           {error && (
             <p role="alert" className="mt-2 text-xs font-semibold text-red-600">
               {error}
@@ -225,7 +226,7 @@ export default function NextDropDiscussion() {
       {/* 建议列表（approved；分页） */}
       <div className="mt-8 space-y-4">
         {loading && page === 1 && <p className="text-xs text-charcoal-light">Loading suggestions…</p>}
-        {failed && <p role="alert" className="text-sm text-charcoal-light">Couldn't load suggestions right now — please try again.</p>}
+        {failed && <p role="alert" className="text-sm text-charcoal-light">Couldn&apos;t load suggestions right now — please try again.</p>}
         {!loading && items.length === 0 && (
           <p className="text-sm text-charcoal-light">No approved suggestions yet — be the first.</p>
         )}

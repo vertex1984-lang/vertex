@@ -11,10 +11,12 @@
 import { sameOriginGuard } from '../_cors';
 import { resolveActorDetailed } from '../shopify-auth/_shopify-auth';
 import { BODY_MAX, cleanText, d1Error, json, rateLimited, validateHandle, type CommunityEnv } from './_http';
+import { getUploadSession, deleteUploadSession } from './_http';
 import {
   findOwnSuggestion,
   getSuggestionById,
   insertPendingSuggestion,
+  insertSuggestionImageStatement,
   listApprovedSuggestions,
   listFeaturedSuggestions,
   requireCommunityD1,
@@ -124,7 +126,19 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return json({ ok: false, error: `Suggestion must be 1-${BODY_MAX} characters of plain text` }, 400);
   }
   const tags = validateTags(body?.tags) ? (body!.tags as SuggestionTagSet) : {};
-  const inspireR2Key = typeof body?.inspireR2Key === 'string' && body.inspireR2Key.startsWith('community/') && body.inspireR2Key.length <= 200 ? body.inspireR2Key : null;
+  // S-4：inspire 图必须来自本人的上传会话（归属校验，防引用他人对象）
+  const rawInspire = typeof body?.inspireR2Key === 'string' && body.inspireR2Key.startsWith('community/') && body.inspireR2Key.length <= 200 ? body.inspireR2Key : null;
+  let inspireR2Key: string | null = null;
+  let inspireMeta: { width: number | null; height: number | null; mime: string } | null = null;
+  if (rawInspire) {
+    const session = await getUploadSession(env, rawInspire);
+    if (process.env.COMMUNITY_DEBUG) console.log('  [debug] sug session:', rawInspire, 'found:', !!session, 'cust:', session?.customerId, 'consumed:', session?.consumed);
+    if (!session || session.customerId !== actor.customerId || session.consumed) {
+      return json({ ok: false, error: 'The inspiration image is not available. Please re-upload it.' }, 400);
+    }
+    inspireR2Key = rawInspire;
+    inspireMeta = { width: session.width, height: session.height, mime: session.mime };
+  }
   const wishlistHandle = typeof body?.wishlistHandle === 'string' && validateHandle(body.wishlistHandle) ? body.wishlistHandle : null;
   if (body?.wishlistHandle && !wishlistHandle) return json({ ok: false, error: 'Invalid wishlist handle' }, 400);
   // 截止时间：服务端回读注册表配置（裁决 9），不信任客户端
@@ -154,6 +168,24 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       requestId,
       now,
     });
+    // S-4：灵感图落 community_post_images（post_id = 建议 id）——作者可见、approve 后公开；
+    // 消费上传会话（防重复引用他人/自己的 key）
+    if (inspireR2Key && inspireMeta) {
+      try {
+        await insertSuggestionImageStatement(db, {
+          id: `img_${crypto.randomUUID()}`,
+          suggestionId: id,
+          r2Key: inspireR2Key,
+          width: inspireMeta.width,
+          height: inspireMeta.height,
+          mime: inspireMeta.mime,
+          now,
+        }).run();
+      } catch {
+        /* 图行失败不阻塞建议提交（inspire_r2_key 仍保留在建议行上） */
+      }
+      await deleteUploadSession(env, inspireR2Key).catch(() => undefined);
+    }
     return json({ ok: true, id, status: 'pending', message: 'Your suggestion was submitted and will appear after review.' });
   } catch (e) {
     const msg = (e as Error).message || '';

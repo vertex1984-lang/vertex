@@ -9,7 +9,7 @@
  * 可用则用，不可用则单尺寸 WebP 上线）。
  */
 import { json, type CommunityEnv } from '../_http';
-import { getImageByKey, getPostById, requireCommunityD1 } from '../_community-d1';
+import { getImageByKey, getPostById, getSuggestionById, requireCommunityD1 } from '../_community-d1';
 
 interface Env extends CommunityEnv {}
 
@@ -37,6 +37,30 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
   try {
     const image = await getImageByKey(db, key);
     if (!image) return image404();
+    // S-4：建议灵感图（post_id = sug_{rand}）——作者本人可见、建议 approve 后公开
+    if (image.post_id.startsWith('sug_')) {
+      const sug = await getSuggestionById(db, image.post_id);
+      if (!sug) return image404();
+      const sugPublic = image.status === 'approved' && sug.status === 'approved';
+      if (!sugPublic) {
+        const { resolveActorDetailed } = await import('../../shopify-auth/_shopify-auth');
+        const { actor, degraded } = await resolveActorDetailed(request, env);
+        if (degraded || !actor || actor.customerId !== sug.customer_id || image.status === 'removed' || sug.status === 'deleted') {
+          return image404();
+        }
+      }
+      const sugObj = await env.COMMUNITY_BUCKET!.get(key);
+      if (!sugObj) return image404();
+      return new Response(sugObj.body, {
+        status: 200,
+        headers: {
+          'Cache-Control': sugPublic ? 'public, max-age=60, must-revalidate' : 'private, no-store',
+          'Content-Type': sugObj.httpMetadata?.contentType || 'image/webp',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Security-Policy': "default-src 'none'; sandbox",
+        },
+      });
+    }
     const post = await getPostById(db, image.post_id);
     if (!post) return image404();
     // 公开口径：post approved 且 image approved；否则 404——除一种例外（4B 验收缺口 9）：
