@@ -3713,6 +3713,37 @@ async function testCommunityFC() {
   r = await aStatus.onRequestPost({ request: adminPost('/api/admin/community/suggestion-status', { id: 'sug_none', opsStatus: 'selected' }), env: adminEnv });
   ok(r.status === 404, '不存在建议 status → 404（无副作用）');
 
+  // (B-1) 建议审核端点：401/400/404 + approve 链路（公开列表、可回复、可精选、进汇总）
+  const aSugMod = require(path.join(ROOT, 'functions/api/admin/community/suggestions/moderate.ts'));
+  const cmtD1 = require(path.join(ROOT, 'functions/api/social/_comments-d1.ts'));
+  await cd1.insertPendingSuggestion(db, { id: 'sug_mod', dropId: 'next-01', customerId: CID_B, body: 'B1 moderation flow', tags: { color: 'oat' }, inspireR2Key: null, wishlistHandle: null, requestId: 'b1', now: NOW + 10 });
+  // 无密钥 → 401
+  r = await aSugMod.onRequestPost({ request: new Request('https://preview.example/api/admin/community/suggestions/moderate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'sug_mod', action: 'approve' }) }), env: adminEnv });
+  ok(r.status === 401, 'B-1：建议审核无密钥 → 401');
+  // 非法 action → 400
+  r = await aSugMod.onRequestPost({ request: adminPost('/api/admin/community/suggestions/moderate', { id: 'sug_mod', action: 'publish' }), env: adminEnv });
+  ok(r.status === 400, 'B-1：非法 action → 400');
+  // approve → approved + 审计
+  r = await aSugMod.onRequestPost({ request: adminPost('/api/admin/community/suggestions/moderate', { id: 'sug_mod', action: 'approve', moderator: 'ops' }), env: adminEnv });
+  j = await r.json();
+  ok(r.status === 200 && j.audited === true && (await cd1.getSuggestionById(db, 'sug_mod')).status === 'approved', 'B-1：approve → approved');
+  ok(sqlite.prepare("SELECT COUNT(*) AS n FROM community_moderation_audit WHERE entity_id='sug_mod' AND action='approve'").get().n === 1, 'B-1：approve 审计流水');
+  // 公开列表出现
+  ok((await cd1.listApprovedSuggestions(db, 'next-01', 20)).suggestions.some((s) => s.id === 'sug_mod'), 'B-1：approve 后进公开列表');
+  // 可被回复（comment-thread drop_theme）
+  await cmtD1.insertPendingComment(db, { id: 'cmt_b1', targetType: 'drop_theme', targetId: 'sug_mod', customerId: CID_B, parentId: null, body: 'reply to b1', requestId: 'b1c', now: NOW + 11 });
+  ok((await cmtD1.getCommentById(db, 'cmt_b1')).target_type === 'drop_theme', 'B-1：回复挂 approved 建议下（drop_theme）');
+  // 可被设为精选
+  r = await aStatus.onRequestPost({ request: adminPost('/api/admin/community/suggestion-status', { id: 'sug_mod', opsStatus: 'selected', moderator: 'ops' }), env: adminEnv });
+  ok(r.status === 200, 'B-1：approve 后可设为精选');
+  // 进 theme-summary
+  const sum = await (await aSummary.onRequestGet({ request: adminReq('/api/admin/community/theme-summary?drop=next-01'), env: adminEnv })).json();
+  ok(sum.suggestionCount >= 2 && sum.approvedCount >= 2, 'B-1：进 theme-summary 汇总');
+  // deleted 不可再审 + 无审计副作用（审计查真实 SQLite 表）
+  await db.batch([cd1.moderateSuggestionStatement(db, 'sug_mod', 'deleted', 'admin', NOW + 12)]);
+  const auditsBefore = sqlite.prepare("SELECT COUNT(*) AS n FROM community_moderation_audit WHERE entity_id='sug_mod' AND action='approve'").get().n;
+  r = await aSugMod.onRequestPost({ request: adminPost('/api/admin/community/suggestions/moderate', { id: 'sug_mod', action: 'approve', moderator: 'ops' }), env: adminEnv });
+  ok(r.status === 404 && (await cd1.getSuggestionById(db, 'sug_mod')).status === 'deleted' && sqlite.prepare("SELECT COUNT(*) AS n FROM community_moderation_audit WHERE entity_id='sug_mod' AND action='approve'").get().n === auditsBefore, 'B-1：deleted 不可再审且无审计副作用');
   // (g) 内容举报：guest 401 / 非 approved 400 / approved 可举报 / admin 列表+处置
   await cd1.insertPendingPost(db, { id: 'post_fc', customerId: CID_A, postType: 'real_home', body: 'report target', roomType: '', styleTags: [], colorTags: [], dropId: null, requestId: 'fc-p', images: [], products: [], now: NOW + 3 });
   await db.batch([cd1.moderatePostStatement(db, 'post_fc', 'approve', 'admin', null, NOW + 4)]);
