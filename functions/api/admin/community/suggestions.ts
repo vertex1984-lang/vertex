@@ -15,7 +15,9 @@ interface Env extends BuyerApiEnv, CommunityEnv {}
 export const onRequestOptions: PagesFunction<Env> = async () => corsPreflight();
 
 function csvCell(v: unknown): string {
-  const s = String(v ?? '');
+  // S-1：剥控制字符；以 = + - @ 或制表符开头的单元格前缀单引号，防 Excel 公式注入
+  let s = String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  if (/^[=+\-@\t]/.test(s)) s = `'${s}`;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

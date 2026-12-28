@@ -3695,6 +3695,13 @@ async function testCommunityFC() {
   const hasBom = csvBuf[0] === 0xef && csvBuf[1] === 0xbb && csvBuf[2] === 0xbf;
   const csv = csvBuf.toString('utf8').replace(/^\uFEFF/, '');
   ok(r.status === 200 && (r.headers.get('Content-Type') || '').includes('text/csv') && hasBom && csv.includes('Sage linen bedding') && csv.includes('\r\n'), 'CSV 导出：text/csv + UTF-8 BOM(字节) + CRLF + 数据行');
+  // S-1：公式注入防护——= + - @ 开头的单元格前缀单引号，控制字符剥掉
+  await cd1.insertPendingSuggestion(db, { id: 'sug_csv', dropId: 'next-02', customerId: CID_B, body: '=HYPERLINK("http://evil","x")\u000bsecond', tags: {}, inspireR2Key: null, wishlistHandle: null, requestId: 'csv1', now: NOW + 3 });
+  await db.batch([cd1.moderateSuggestionStatement(db, 'sug_csv', 'approved', 'admin', NOW + 4)]);
+  r = await aSug.onRequestGet({ request: adminReq('/api/admin/community/suggestions?drop=next-02&format=csv'), env: adminEnv });
+  const csv2 = Buffer.from(await r.arrayBuffer()).toString('utf8');
+  ok(csv2.includes("'=HYPERLINK") && !csv2.includes('\r\n=HYPERLINK') && !csv2.includes('\u000b'), 'S-1：= 开头单元格前缀单引号 + 垂直制表符剥掉');
+  // S-1：公式注入防护——= + - @ 开头前缀单引号、控制字符剥掉
   r = await aSug.onRequestGet({ request: new Request('https://preview.example/api/admin/community/suggestions'), env: adminEnv });
   ok(r.status === 401, 'admin suggestions 无密钥 → 401');
 
