@@ -192,7 +192,9 @@ export default function CommentThread({ targetType, targetId }: { targetType: st
               </button>
             </p>
           )}
+          <label htmlFor="ct-body" className="sr-only">Your comment</label>
           <textarea
+            id="ct-body"
             value={text}
             onChange={(e) => setText(e.target.value)}
             maxLength={500}
@@ -214,7 +216,7 @@ export default function CommentThread({ targetType, targetId }: { targetType: st
       ) : (
         <p className="mt-4 text-sm text-charcoal-light">
          {' '}
-          <a href={v2url('/login/')} className="font-semibold text-brand hover:underline">
+          <a href={typeof window !== 'undefined' ? v2url('/login/?redirect=' + encodeURIComponent(window.location.pathname)) : v2url('/login/')} className="font-semibold text-brand hover:underline">
             Sign in
           </a>{' '}
           to join the discussion.
@@ -254,7 +256,7 @@ export default function CommentThread({ targetType, targetId }: { targetType: st
         )}
         {!loading && !loadFailed && topLevel.length === 0 && (
           <p className="text-sm text-charcoal-light">
-            No comments yet. Questions about colors or sizes? Sign in and ask.
+            No comments yet. Be the first to comment.
           </p>
         )}
         {topLevel.map((c) => (
@@ -271,7 +273,7 @@ export default function CommentThread({ targetType, targetId }: { targetType: st
                     Reply
                   </button>
                 ) : (
-                  <a href={v2url('/login/')} className="hover:text-brand">
+                  <a href={typeof window !== 'undefined' ? v2url('/login/?redirect=' + encodeURIComponent(window.location.pathname)) : v2url('/login/')} className="hover:text-brand">
                     Reply
                   </a>
                 )}

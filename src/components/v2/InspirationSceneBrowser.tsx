@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { resolveUrl } from '@/lib/paths';
 import { v2url } from '@/lib/v2paths';
 import type { InspirationSceneCard } from '@/data/scene-registry';
@@ -27,9 +27,9 @@ export interface InspirationFilterOptions {
   colors: string[];
 }
 
-const chip = (active: boolean) =>
-  `rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-    active ? 'bg-charcoal text-white' : 'border border-charcoal/15 text-charcoal/70 hover:border-charcoal/40'
+const chip = (active: boolean, hydrated: boolean) =>
+  `rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${!hydrated ? 'opacity-50 cursor-not-allowed' : ''} ${
+    active && hydrated ? 'bg-charcoal text-white' : 'border border-charcoal/15 text-charcoal/70 hover:border-charcoal/40'
   }`;
 
 const tag = 'rounded-full bg-cream px-2.5 py-0.5 text-[11px] font-medium text-charcoal-light';
@@ -46,6 +46,11 @@ export default function InspirationSceneBrowser({
   const [room, setRoom] = useState('all');
   const [style, setStyle] = useState('all');
   const [color, setColor] = useState('all');
+  // A-1：水合完成前筛选钮 disabled（防 SSR 阶段误触）
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   const filtered = scenes.filter((s) => {
     if (drop !== 'all') {
@@ -65,9 +70,9 @@ export default function InspirationSceneBrowser({
     <div>
       {/* 筛选行：Drop 组恒显（Current/Previous 是方案要求的维度）；其余组仅有数据时出现 */}
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => setDrop('all')} className={chip(drop === 'all')}>All Drops</button>
-        <button onClick={() => setDrop('current')} className={chip(drop === 'current')}>Current Drop</button>
-        <button onClick={() => setDrop('previous')} className={chip(drop === 'previous')}>Previous Drops</button>
+        <button onClick={() => setDrop('all')} className={chip(drop === 'all', hydrated)} disabled={!hydrated} aria-pressed={drop === 'all'}>All Drops</button>
+        <button onClick={() => setDrop('current')} className={chip(drop === 'current', hydrated)} disabled={!hydrated} aria-pressed={drop === 'current'}>Current Drop</button>
+        <button onClick={() => setDrop('previous')} className={chip(drop === 'previous', hydrated)} disabled={!hydrated} aria-pressed={drop === 'previous'}>Previous Drops</button>
         {options.rooms.length > 0 && (
           <select value={room} onChange={(e) => setRoom(e.target.value)} aria-label="Filter by room"
             className="rounded-full border border-charcoal/15 bg-white px-3 py-1.5 text-xs text-charcoal/70">
@@ -114,6 +119,7 @@ export default function InspirationSceneBrowser({
                   src={resolveUrl(s.heroImage)}
                   alt={s.heroAlt}
                   loading="lazy"
+                  decoding="async"
                   className="aspect-[3/4] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                 />
                 {/* Editorial 标识（官方策划内容，方案 3 内容类型表） */}

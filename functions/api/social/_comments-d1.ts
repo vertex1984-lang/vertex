@@ -168,7 +168,7 @@ export async function getCommentById(db: D1Database, id: string): Promise<Commen
     .first<CommentRow>();
 }
 
-/** 作者软删除（仅本人；跨账号零权限——WHERE 带 customer_id） */
+/** 作者软删除（仅本人；跨账号零权限；A-5 已 deleted → changes 0 → 404） */
 export async function softDeleteOwnComment(
   db: D1Database,
   id: string,
@@ -177,7 +177,7 @@ export async function softDeleteOwnComment(
 ): Promise<boolean> {
   const result = await db
     .prepare(
-      `UPDATE comments SET status = 'deleted', updated_at = ? WHERE id = ? AND customer_id = ?`
+      `UPDATE comments SET status = 'deleted', updated_at = ? WHERE id = ? AND customer_id = ? AND status != 'deleted'`
     )
     .bind(now, id, customerId)
     .run();
