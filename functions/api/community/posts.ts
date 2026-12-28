@@ -128,6 +128,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     // 私网/链路本地/回环/metadata
     if (/^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|169\.254\.|127\.|0\.|100\.6[4-9]\.|100\.7[0-9]\.|100\.1[01]\d\.|100\.12[0-7]\.|198\.1[89]\.|metadata)/.test(hostname)) return json({ ok: false, error: 'Private network source URLs are not allowed' }, 400);
     if (hostname === '::1' || hostname === '[::1]' || hostname === '0.0.0.0' || hostname.includes('metadata')) return json({ ok: false, error: 'Private network source URLs are not allowed' }, 400);
+    // D-1 补：localhost 与 *.localhost 也拒绝
+    if (hostname === 'localhost' || hostname.endsWith('.localhost')) return json({ ok: false, error: 'Private network source URLs are not allowed' }, 400);
     sourceUrl = parsed.href;
   } else if (sourceUrlRaw || sourceName) {
     return json({ ok: false, error: 'Source fields are only for shared inspiration' }, 400);

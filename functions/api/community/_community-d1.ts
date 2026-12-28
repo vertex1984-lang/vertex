@@ -832,14 +832,15 @@ export function moderationAuditStatement(
   action: CommunityModerateAction | 'feature' | 'unfeature',
   actor: string,
   note: string | null,
-  now: number
+  now: number,
+  entityType = 'community_post'
 ): D1PreparedStatement {
   return db
     .prepare(
       `INSERT INTO community_moderation_audit (id, entity_type, entity_id, action, actor, note, created_at)
-       VALUES (?, 'community_post', ?, ?, ?, ?, ?)`
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
     )
-    .bind(`cma_${crypto.randomUUID()}`, entityId, action, actor, note, now);
+    .bind(`cma_${crypto.randomUUID()}`, entityType, entityId, action, actor, note, now);
 }
 
 /** Featured 设置语句（同批审计） */

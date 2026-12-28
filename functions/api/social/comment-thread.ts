@@ -236,7 +236,9 @@ export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
     if (!row || row.customer_id !== actor.customerId) {
       return json({ ok: false, error: 'Comment not found' }, 404);
     }
-    await softDeleteOwnComment(env.SOCIAL_D1, id, actor.customerId, Date.now());
+    const deleted = await softDeleteOwnComment(env.SOCIAL_D1, id, actor.customerId, Date.now());
+    // A-5：重复删除（已 deleted）→ changes=0 → 404（与帖子口径一致）
+    if (!deleted) return json({ ok: false, error: 'Comment not found' }, 404);
     // community_post：作者删已公开评论 → 同步冗余计数（approved 未删数）
     if (row.target_type === 'community_post') {
       try { await recountCommentsStatement(env.SOCIAL_D1, row.target_id).run(); } catch { /* 计数冗余失败不阻塞删除 */ }

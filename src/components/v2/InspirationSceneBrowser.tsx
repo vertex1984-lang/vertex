@@ -107,20 +107,23 @@ export default function InspirationSceneBrowser({
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-2 md:grid-cols-3 lg:gap-6 xl:grid-cols-4">
-          {ordered.map((s) => (
+          {ordered.map((s, idx) => (
             <a
               key={s.slug}
               href={v2url(`/scenes/${s.slug}/`)}
               className="group block overflow-hidden rounded-2xl border border-warm-gray bg-white transition hover:border-brand/50"
             >
-              <div className="relative">
+              <div className="relative aspect-[3/4]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={resolveUrl(s.heroImage)}
                   alt={s.heroAlt}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[3/4] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  loading={idx < 4 ? 'eager' : 'lazy'}
+                  fetchPriority={idx < 4 ? 'high' : 'low'}
+                  decoding={idx < 4 ? undefined : 'async'}
+                  width={600}
+                  height={800}
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                 />
                 {/* Editorial 标识（官方策划内容，方案 3 内容类型表） */}
                 <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-charcoal">

@@ -51,6 +51,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, params })
   try {
     const pub = await getApprovedPostPublic(db, id);
     if (pub) {
+      // D-13：SHARED 关闭时 shared 帖对游客/他人一律 404
+      if (pub.postType === 'shared_inspiration' && env.SHARED_INSPIRATION_ENABLED !== '1') {
+        return notFound();
+      }
       // 4C b：登录用户附带自己是否已赞（Like 按钮初始态）
       const { actor: viewer } = await resolveActorDetailed(request, env);
       const viewerLiked = viewer ? await hasLiked(db, 'community_post', id, viewer.customerId) : false;

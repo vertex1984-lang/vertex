@@ -140,6 +140,7 @@ export default function NextDropDiscussion() {
       }
       setMine({ ...mine, body: body.trim(), status: 'pending' });
       setNotice('Your suggestion was updated and will be re-reviewed.');
+      setBody('');
       setEditing(false);
       await load(1, false);
     } finally {

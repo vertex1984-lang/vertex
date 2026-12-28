@@ -151,19 +151,47 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     if (existing) {
       return json({ ok: true, id: existing.id, status: existing.status, duplicate: true, message: 'You already submitted a suggestion for this theme — edit it instead.' });
     }
-    // N-6：管理员删除后允许重投——复用旧行 reset 为 pending（与帖子被拒后可重投一致）
+    // N-6 修复：管理员删除后允许重投——复用旧行 reset 为 pending（与被拒后可重投一致）。
+    // 列名与 migration 0006 对齐（无 rejection_note 列）；新图落 images 行；旧图置 removed。
+    // 走提交限频。
     const deletedRow = await db
       .prepare(`SELECT id FROM drop_theme_suggestions WHERE drop_id = ? AND customer_id = ? AND status = 'deleted'`)
       .bind(dropId, actor.customerId)
       .first<{ id: string }>();
     if (deletedRow) {
-      await db
-        .prepare(
-          `UPDATE drop_theme_suggestions SET body = ?, tags = ?, status = 'pending', request_id = ?, created_at = ?, updated_at = ?, moderated_at = NULL, moderated_by = NULL, rejection_note = NULL
-           WHERE id = ? AND customer_id = ?`
-        )
-        .bind(text, JSON.stringify(tags ?? {}), requestId, Date.now(), Date.now(), deletedRow.id, actor.customerId)
-        .run();
+      if (await rateLimited(env, `csug:${actor.customerId}`, REQUEST_WINDOW_MS, 5)) {
+        return json({ ok: false, error: 'Too many submissions right now. Please try again later.', retryable: true }, 429);
+      }
+      const resubNow = Date.now();
+      const resubId = `sug_${crypto.randomUUID()}`;
+      // 重投：复用旧行 reset 为 pending + 清 ops 字段 + 更新 inspire/wishlist
+      const stmts: D1PreparedStatement[] = [
+        db
+          .prepare(
+            `UPDATE drop_theme_suggestions
+             SET body = ?, tags = ?, inspire_r2_key = ?, wishlist_handle = ?, status = 'pending',
+                 request_id = ?, updated_at = ?, moderated_at = NULL, moderated_by = NULL, ops_status = NULL, ops_note = NULL
+             WHERE id = ? AND customer_id = ?`
+          )
+          .bind(text, JSON.stringify(tags ?? {}), inspireR2Key, wishlistHandle, requestId, resubNow, resubNow, deletedRow.id, actor.customerId),
+      ];
+      // 新灵感图落 images 行（pending 等审核）
+      if (inspireR2Key && inspireMeta) {
+        stmts.push(
+          insertSuggestionImageStatement(db, {
+            id: `img_${crypto.randomUUID()}`,
+            suggestionId: deletedRow.id,
+            r2Key: inspireR2Key,
+            width: inspireMeta.width,
+            height: inspireMeta.height,
+            mime: inspireMeta.mime,
+            now: resubNow,
+          })
+        );
+      }
+      await db.batch(stmts);
+      // 消费上传会话
+      if (inspireR2Key) await deleteUploadSession(env, inspireR2Key).catch(() => undefined);
       return json({ ok: true, id: deletedRow.id, status: 'pending', message: 'Your suggestion was re-submitted and will appear after review.' });
     }
     if (await rateLimited(env, `csug:${actor.customerId}`, REQUEST_WINDOW_MS, 5)) {

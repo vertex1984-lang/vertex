@@ -1966,10 +1966,10 @@ class MockCommunityD1 {
       return { meta: { changes: 1 } };
     }
     if (S.includes('INSERT INTO community_moderation_audit')) {
-      // insertPendingPost 提交流水 bind 3 个（id/entity_id/created_at，action/actor 为字面量）；
-      // moderationAuditStatement bind 6 个（id/entity_id/action/actor/note/created_at）
+      // bind 参数个数分三种：3=提交流水（字面量 action/actor）、6=帖子审核（entity_type 硬编码）、7=建议审核（entity_type 参数化）
       if (A.length === 3) this.audit.push({ id: A[0], entity_type: 'community_post', entity_id: A[1], action: 'submit', actor: 'author', note: null, created_at: A[2] });
-      else this.audit.push({ id: A[0], entity_type: 'community_post', entity_id: A[1], action: A[2], actor: A[3], note: A[4], created_at: A[5] });
+      else if (A.length === 6) this.audit.push({ id: A[0], entity_type: 'community_post', entity_id: A[1], action: A[2], actor: A[3], note: A[4], created_at: A[5] });
+      else this.audit.push({ id: A[0], entity_type: A[1], entity_id: A[2], action: A[3], actor: A[4], note: A[5], created_at: A[6] });
       return { meta: { changes: 1 } };
     }
     if (S.includes('INSERT INTO public_api_audit')) {

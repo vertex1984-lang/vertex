@@ -177,6 +177,7 @@ export default function V2Lookbook({
               src={resolveUrl(i.image)}
               alt={i.alt}
               loading="lazy"
+              decoding="async"
               className="w-full h-auto transition-transform duration-500 group-hover:scale-[1.03]"
             />
             {/* 社交三期：场景卡点赞心形（登录才计数；未登录预点引导） */}
