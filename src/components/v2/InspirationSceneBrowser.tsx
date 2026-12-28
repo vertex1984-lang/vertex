@@ -5,6 +5,9 @@ import { resolveUrl } from '@/lib/paths';
 import { v2url } from '@/lib/v2paths';
 import type { InspirationSceneCard } from '@/data/scene-registry';
 
+/** A-1：首屏只渲染 12 张（4 eager + 8 lazy），其余点按钮后展开 */
+const INITIAL_VISIBLE = 12;
+
 /**
  * InspirationSceneBrowser —— /inspiration 官方场景筛选浏览（4A 任务2，方案 6.2B）。
  *
@@ -48,6 +51,8 @@ export default function InspirationSceneBrowser({
   const [color, setColor] = useState('all');
   // A-1：水合完成前筛选钮 disabled（防 SSR 阶段误触）
   const [hydrated, setHydrated] = useState(false);
+  // A-1：首屏只渲染 12 张，按钮展开全部
+  const [expanded, setExpanded] = useState(false);
   useEffect(() => {
     setHydrated(true);
   }, []);
@@ -65,6 +70,8 @@ export default function InspirationSceneBrowser({
 
   // 注册表已按 featured 置顶 + addedAt 倒序排好，直接使用
   const ordered = filtered;
+  // A-1：未展开时只渲染前 12 张
+  const visible = expanded ? ordered : ordered.slice(0, INITIAL_VISIBLE);
 
   return (
     <div>
@@ -107,7 +114,7 @@ export default function InspirationSceneBrowser({
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-2 md:grid-cols-3 lg:gap-6 xl:grid-cols-4">
-          {ordered.map((s, idx) => (
+          {visible.map((s, idx) => (
             <a
               key={s.slug}
               href={v2url(`/scenes/${s.slug}/`)}
@@ -146,6 +153,17 @@ export default function InspirationSceneBrowser({
               </div>
             </a>
           ))}
+        </div>
+      )}
+      {/* A-1：Show all 按钮（未展开且有更多时显示） */}
+      {!expanded && ordered.length > INITIAL_VISIBLE && (
+        <div className="mt-6 text-center">
+          <button
+            onClick={() => setExpanded(true)}
+            className="rounded-full border border-charcoal px-8 py-3 text-xs font-semibold text-charcoal transition hover:bg-charcoal hover:text-white"
+          >
+            Show all {ordered.length} scenes
+          </button>
         </div>
       )}
     </div>
