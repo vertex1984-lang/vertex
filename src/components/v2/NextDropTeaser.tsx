@@ -10,7 +10,6 @@
 import { useEffect, useState } from 'react';
 import { COMMUNITY_ENABLED } from '@/data/community-flag';
 import { v2url } from '@/lib/v2paths';
-import { trackEvent } from '@/lib/gtag';
 
 interface Suggestion {
   id: string;
