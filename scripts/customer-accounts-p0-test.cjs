@@ -2203,7 +2203,15 @@ class MockCommunityD1 {
     if (S.includes('INSERT INTO community_likes')) {
       this.likes ??= [];
       if (this.likes.some((l) => l.target_type === A[1] && l.target_id === A[2] && l.customer_id === A[3])) {
-        throw new Error('UNIQUE constraint failed: community_likes.target_id');
+        return { meta: { changes: 0 } }; // INSERT OR IGNORE：重复 → changes 0（幂等）
+      }
+      this.likes.push({ id: A[0], target_type: A[1], target_id: A[2], customer_id: A[3], created_at: A[4] });
+      return { meta: { changes: 1 } };
+    }
+    if (S.includes('INSERT OR IGNORE INTO community_likes')) {
+      this.likes ??= [];
+      if (this.likes.some((l) => l.target_type === A[1] && l.target_id === A[2] && l.customer_id === A[3])) {
+        return { meta: { changes: 0 } }; // INSERT OR IGNORE：重复 → changes 0（幂等，S-3 batch 形态）
       }
       this.likes.push({ id: A[0], target_type: A[1], target_id: A[2], customer_id: A[3], created_at: A[4] });
       return { meta: { changes: 1 } };
@@ -2241,7 +2249,15 @@ class MockCommunityD1 {
     if (S.includes('SELECT id FROM community_post_images WHERE r2_key = ? LIMIT 1')) {
       const row = this.images.find((im) => im.r2_key === A[0]);
       return row ? { id: row.id } : null;
-    }    if (S.includes('UPDATE community_posts SET like_count')) {
+    }
+    if (S.includes('UPDATE community_posts SET like_count') && S.includes('FROM community_likes WHERE target_type')) {
+      // 全量重算（admin likes/recount）——必须在逐帖分支之前（前缀匹配会先命中）
+      for (const row of this.posts) {
+        row.like_count = (this.likes ?? []).filter((l) => l.target_type === 'community_post' && l.target_id === row.id).length;
+      }
+      return { meta: { changes: this.posts.length } };
+    }
+    if (S.includes('UPDATE community_posts SET like_count')) {
       const row = this.posts.find((p) => p.id === A[0]);
       if (!row) return { meta: { changes: 0 } };
       row.like_count = (this.likes ?? []).filter((l) => l.target_type === 'community_post' && l.target_id === A[0]).length;
@@ -2989,13 +3005,19 @@ async function testRealSqliteD1() {
   ok((await cd1.getPostById(db, 'rs_1')).status === 'deleted', 'softDeleteOwnPost 真实执行');
 
   // (7) 4C a：0006 新表写入路径（真实 SQLite）
-  // Like：加 → 幂等 → 重算 → 删 → 重算
-  ok(await cd1.addLike(db, { id: 'like_r1', targetType: 'community_post', targetId: 'rs_1', customerId: CID_B, now: NOW + 20 }) === true, 'addLike 真实执行');
-  ok(await cd1.addLike(db, { id: 'like_r2', targetType: 'community_post', targetId: 'rs_1', customerId: CID_B, now: NOW + 20 }) === false, '重复点赞幂等（UNIQUE，addLike 返回 false）');
+  // Like：加 → 幂等 → 重算 → 删 → 重算（S-3：语句化 + batch）
+  await db.batch([
+    cd1.addLikeStatement(db, { id: 'like_r1', targetType: 'community_post', targetId: 'rs_1', customerId: CID_B, now: NOW + 20 }),
+    cd1.recountLikesStatement(db, 'rs_1'),
+  ]);
+  ok(true, 'addLikeStatement 真实执行');
+  await db.batch([cd1.addLikeStatement(db, { id: 'like_r2', targetType: 'community_post', targetId: 'rs_1', customerId: CID_B, now: NOW + 20 }), cd1.recountLikesStatement(db, 'rs_1')]);
+  ok(sqlite.prepare('SELECT COUNT(*) AS n FROM community_likes WHERE customer_id=?').get(CID_B).n === 1, '重复点赞 INSERT OR IGNORE 幂等（真实 SQLite）');
   await cd1.recountLikesStatement(db, 'rs_1').run();
   ok(sqlite.prepare('SELECT like_count FROM community_posts WHERE id=?').get('rs_1').like_count === 1, 'recountLikesStatement 真实执行（like_count 冗余可后台重算）');
   ok(await cd1.hasLiked(db, 'community_post', 'rs_1', CID_B) === true, 'hasLiked 真实语义');
-  ok(await cd1.removeLike(db, 'community_post', 'rs_1', CID_B) === true && (await cd1.removeLike(db, 'community_post', 'rs_1', CID_B)) === false, 'removeLike 真实执行（重复删 false）');
+  await db.batch([cd1.removeLikeStatement(db, 'community_post', 'rs_1', CID_B), cd1.recountLikesStatement(db, 'rs_1')]);
+  ok((await cd1.removeLikeStatement(db, 'community_post', 'rs_1', CID_B).run()).meta.changes === 0, 'removeLike 真实执行（重复删 changes=0）');
   await cd1.recountLikesStatement(db, 'rs_1').run();
   ok(sqlite.prepare('SELECT like_count FROM community_posts WHERE id=?').get('rs_1').like_count === 0, '取消后 like_count 回 0');
 
@@ -3043,6 +3065,7 @@ async function testRealSqliteD1() {
   ok(r.status === 400, '非法 targetType → 400（白名单）');
   r = await likeFn.onRequestPost({ request: req(`${ORIGIN}/api/community/like`, { method: 'POST', cookie: cookieL, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: 'post_like' } }), env: envLike });
   j = await r.json();
+  if (process.env.COMMUNITY_DEBUG) console.log('  [debug] like post:', r.status, JSON.stringify(j), 'likes:', JSON.stringify(d1Like.likes ?? []), 'like_count:', d1Like.posts.find((p) => p.id === 'post_like').like_count);
   ok(r.status === 200 && j.liked === true && (d1Like.likes ?? []).length === 1, '登录点赞 → liked（幂等唯一）');
   r = await likeFn.onRequestPost({ request: req(`${ORIGIN}/api/community/like`, { method: 'POST', cookie: cookieL, secFetchSite: 'same-origin', body: { targetType: 'community_post', targetId: 'post_like' } }), env: envLike });
   j = await r.json();
@@ -3050,6 +3073,18 @@ async function testRealSqliteD1() {
   r = await likeFn.onRequestDelete({ request: req(`${ORIGIN}/api/community/like?target_type=community_post&target_id=post_like`, { method: 'DELETE', cookie: cookieL, secFetchSite: 'same-origin' }), env: envLike, params: {} });
   j = await r.json();
   ok(r.status === 200 && j.liked === false && d1Like.posts.find((p) => p.id === 'post_like').like_count === 0, '取消点赞 → 计数回 0');
+  // S-3：DELETE 目标校验 + 限频与 POST 同
+  r = await likeFn.onRequestDelete({ request: req(`${ORIGIN}/api/community/like?target_type=community_post&target_id=post_missing`, { method: 'DELETE', cookie: cookieL, secFetchSite: 'same-origin' }), env: envLike, params: {} });
+  ok(r.status === 400, 'D-3：DELETE 不存在/非 approved 目标 → 400');
+  // S-3：admin 全量重算接口
+  const recountFn = require(path.join(ROOT, 'functions/api/admin/community/likes/recount.ts'));
+  d1Like.posts.find((p) => p.id === 'post_like').like_count = 99; // 人为漂移
+  r = await recountFn.onRequestPost({ request: new Request('https://preview.example/api/admin/community/likes/recount', { method: 'POST', headers: { 'x-admin-api-secret': 'secret-k' } }), env: { ...envLike, ADMIN_API_SECRET: 'secret-k' } });
+  j = await r.json();
+  if (process.env.COMMUNITY_DEBUG) console.log('  [debug] recount:', r.status, JSON.stringify(j));
+  ok(r.status === 200 && j.recounted === true && d1Like.posts.find((p) => p.id === 'post_like').like_count === 0, 'S-3：admin likes/recount 全量重算（漂移修正）');
+  r = await recountFn.onRequestPost({ request: new Request('https://preview.example/api/admin/community/likes/recount', { method: 'POST' }), env: { ...envLike, ADMIN_API_SECRET: 'secret-k' } });
+  ok(r.status === 401, '重算接口无密钥 → 401');
 
   // (8) comment-thread drop_theme 目标的写入路径（4C e 前置：数据层已在 0004 comments 表）
   await cmtD1.insertPendingComment(db, { id: 'cmt_dt1', targetType: 'drop_theme', targetId: 'sug_r1', customerId: CID_B, parentId: null, body: 'same here', requestId: 'dt1', now: NOW + 31 });

@@ -179,39 +179,39 @@ export function communityD1Missing(): Response {
 
 // ── 4C 步骤 a：Like（幂等）与 like_count 冗余 ────────────────────────────────
 
-/** 点赞（幂等）：已存在 → 返回 false（调用方回 liked:true 不报错）；UNIQUE 兜底并发 */
-export async function addLike(
+/** 点赞语句（INSERT OR IGNORE：UNIQUE 用户+目标幂等，changes=0 = 重复；S-3 与 recount 同批） */
+export function addLikeStatement(
   db: D1Database,
   opts: { id: string; targetType: string; targetId: string; customerId: string; now: number }
-): Promise<boolean> {
-  try {
-    await db
-      .prepare(
-        `INSERT INTO community_likes (id, target_type, target_id, customer_id, created_at)
-         VALUES (?, ?, ?, ?, ?)`
-      )
-      .bind(opts.id, opts.targetType, opts.targetId, opts.customerId, opts.now)
-      .run();
-    return true;
-  } catch (e) {
-    const msg = (e as Error).message || '';
-    if (/unique|constraint/i.test(msg)) return false; // 幂等：重复点赞
-    throw e;
-  }
+): D1PreparedStatement {
+  return db
+    .prepare(
+      `INSERT OR IGNORE INTO community_likes (id, target_type, target_id, customer_id, created_at)
+       VALUES (?, ?, ?, ?, ?)`
+    )
+    .bind(opts.id, opts.targetType, opts.targetId, opts.customerId, opts.now);
 }
 
-/** 取消点赞；返回是否真的取消 */
-export async function removeLike(
+/** 取消点赞语句（changes=0 = 本来就没有） */
+export function removeLikeStatement(
   db: D1Database,
   targetType: string,
   targetId: string,
   customerId: string
-): Promise<boolean> {
-  const result = await db
+): D1PreparedStatement {
+  return db
     .prepare(`DELETE FROM community_likes WHERE target_type = ? AND target_id = ? AND customer_id = ?`)
-    .bind(targetType, targetId, customerId)
-    .run();
-  return (result.meta?.changes ?? 0) > 0;
+    .bind(targetType, targetId, customerId);
+}
+
+/** 全量重算所有 community_posts 的 like_count（admin 重算接口用；lead 裁决 4） */
+export function recountAllLikesStatement(db: D1Database): D1PreparedStatement {
+  return db
+    .prepare(
+      `UPDATE community_posts SET like_count =
+         (SELECT COUNT(*) FROM community_likes WHERE target_type = 'community_post' AND target_id = community_posts.id)`
+    )
+    .bind();
 }
 
 export async function hasLiked(

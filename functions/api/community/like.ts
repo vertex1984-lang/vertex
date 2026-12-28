@@ -11,12 +11,12 @@ import { sameOriginGuard } from '../_cors';
 import { resolveActorDetailed } from '../shopify-auth/_shopify-auth';
 import { json, rateLimited, type CommunityEnv } from './_http';
 import {
-  addLike,
+  addLikeStatement,
   getSuggestionById,
   getPostById,
   hasLiked,
   recountLikesStatement,
-  removeLike,
+  removeLikeStatement,
   requireCommunityD1,
 } from './_community-d1';
 
@@ -69,17 +69,21 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     if (await rateLimited(env, `clike:${actor.customerId}`, 10 * 60 * 1000, 30)) {
       return json({ ok: false, error: 'Too many likes right now. Please try again later.', retryable: true }, 429);
     }
-    const inserted = await addLike(db, {
+    // S-3：插入与计数重算同一 D1 batch（recount 失败整体回滚，杜绝漂移）
+    const insert = addLikeStatement(db, {
       id: `like_${crypto.randomUUID()}`,
       targetType,
       targetId,
       customerId: actor.customerId,
       now: Date.now(),
     });
-    // 冗余计数（幂等重算；只有 community_post 有冗余列）
-    if (targetType === 'community_post') await recountLikesStatement(db, targetId).run();
+    const statements: D1PreparedStatement[] = [insert];
+    if (targetType === 'community_post') statements.push(recountLikesStatement(db, targetId));
+    const results = await db.batch(statements);
+    const inserted = ((results[0]?.meta as { changes?: number } | undefined)?.changes ?? 0) > 0;
     return json({ ok: true, liked: true, duplicate: !inserted });
-  } catch {
+  } catch (eLike) {
+    if (process.env.COMMUNITY_DEBUG) console.log('  [debug] like batch err:', (eLike as Error).message);
     return json({ ok: false, error: 'Community is temporarily unavailable. Please try again later.', retryable: true }, 503);
   }
 };
@@ -99,8 +103,17 @@ export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
     return json({ ok: false, error: 'Invalid like target' }, 400);
   }
   try {
-    const removed = await removeLike(db, targetType, targetId, actor.customerId);
-    if (targetType === 'community_post') await recountLikesStatement(db, targetId).run();
+    // D-3（4C 验收）：DELETE 与 POST 同校验（目标存在且 approved）+ 同限频
+    const t = await resolveTarget(env, targetType, targetId);
+    if (!t.ok) return json({ ok: false, error: t.error }, 400);
+    if (await rateLimited(env, `clike:${actor.customerId}`, 10 * 60 * 1000, 30)) {
+      return json({ ok: false, error: 'Too many likes right now. Please try again later.', retryable: true }, 429);
+    }
+    // S-3：删除与计数重算同一 D1 batch
+    const statements: D1PreparedStatement[] = [removeLikeStatement(db, targetType, targetId, actor.customerId)];
+    if (targetType === 'community_post') statements.push(recountLikesStatement(db, targetId));
+    const results = await db.batch(statements);
+    const removed = ((results[0]?.meta as { changes?: number } | undefined)?.changes ?? 0) > 0;
     return json({ ok: true, liked: false, removed });
   } catch {
     return json({ ok: false, error: 'Community is temporarily unavailable. Please try again later.', retryable: true }, 503);
