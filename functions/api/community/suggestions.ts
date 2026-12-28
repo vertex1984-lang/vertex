@@ -132,7 +132,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   let inspireMeta: { width: number | null; height: number | null; mime: string } | null = null;
   if (rawInspire) {
     const session = await getUploadSession(env, rawInspire);
-    if (process.env.COMMUNITY_DEBUG) console.log('  [debug] sug session:', rawInspire, 'found:', !!session, 'cust:', session?.customerId, 'consumed:', session?.consumed);
     if (!session || session.customerId !== actor.customerId || session.consumed) {
       return json({ ok: false, error: 'The inspiration image is not available. Please re-upload it.' }, 400);
     }
@@ -147,10 +146,25 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   try {
-    // 每账号每主题一条：已有 → 返回既有记录（编辑用 PATCH）
+    // 每账号每主题一条：已有（非 deleted）→ 返回既有记录（编辑用 PATCH）
     const existing = await findOwnSuggestion(db, dropId, actor.customerId);
     if (existing) {
       return json({ ok: true, id: existing.id, status: existing.status, duplicate: true, message: 'You already submitted a suggestion for this theme — edit it instead.' });
+    }
+    // N-6：管理员删除后允许重投——复用旧行 reset 为 pending（与帖子被拒后可重投一致）
+    const deletedRow = await db
+      .prepare(`SELECT id FROM drop_theme_suggestions WHERE drop_id = ? AND customer_id = ? AND status = 'deleted'`)
+      .bind(dropId, actor.customerId)
+      .first<{ id: string }>();
+    if (deletedRow) {
+      await db
+        .prepare(
+          `UPDATE drop_theme_suggestions SET body = ?, tags = ?, status = 'pending', request_id = ?, created_at = ?, updated_at = ?, moderated_at = NULL, moderated_by = NULL, rejection_note = NULL
+           WHERE id = ? AND customer_id = ?`
+        )
+        .bind(text, JSON.stringify(tags ?? {}), requestId, Date.now(), Date.now(), deletedRow.id, actor.customerId)
+        .run();
+      return json({ ok: true, id: deletedRow.id, status: 'pending', message: 'Your suggestion was re-submitted and will appear after review.' });
     }
     if (await rateLimited(env, `csug:${actor.customerId}`, REQUEST_WINDOW_MS, 5)) {
       return json({ ok: false, error: 'Too many submissions right now. Please try again later.', retryable: true }, 429);
@@ -212,7 +226,8 @@ export const onRequestPatch: PagesFunction<Env> = async ({ request, env, params 
   if (text.length < 1 || text.length > BODY_MAX) {
     return json({ ok: false, error: `Suggestion must be 1-${BODY_MAX} characters of plain text` }, 400);
   }
-  const tags = validateTags(body?.tags) ? (body!.tags as SuggestionTagSet) : {};
+  // N-1：tags 未传时保留原值（undefined 传递给 updateOwnSuggestion 触发保留逻辑）
+  const tags = body?.tags !== undefined && validateTags(body.tags) ? (body.tags as SuggestionTagSet) : undefined;
   try {
     if (!isSubmissionOpen(Date.now())) {
       return json({ ok: false, error: 'The suggestion window is closed for this theme.' }, 410);

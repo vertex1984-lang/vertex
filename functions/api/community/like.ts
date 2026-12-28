@@ -82,8 +82,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const results = await db.batch(statements);
     const inserted = ((results[0]?.meta as { changes?: number } | undefined)?.changes ?? 0) > 0;
     return json({ ok: true, liked: true, duplicate: !inserted });
-  } catch (eLike) {
-    if (process.env.COMMUNITY_DEBUG) console.log('  [debug] like batch err:', (eLike as Error).message);
+  } catch {
     return json({ ok: false, error: 'Community is temporarily unavailable. Please try again later.', retryable: true }, 503);
   }
 };

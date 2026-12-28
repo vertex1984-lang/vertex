@@ -36,7 +36,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const action = typeof body.action === 'string' ? (body.action as Action) : ('' as Action);
     const moderator = typeof body.moderator === 'string' && body.moderator.trim() ? body.moderator.trim().slice(0, 64) : 'admin';
     const note = typeof body.note === 'string' && body.note.trim() ? body.note.trim().slice(0, 500) : null;
-    if (!id || !(action in ACTIONS)) {
+    if (!id || !Object.hasOwn(ACTIONS, action)) {
       return corsJson({ ok: false, error: 'id and action (approve|reject|delete) are required' }, { status: 400 });
     }
     // 先查状态：不存在 / 已 deleted 整批不执行（无副作用、不写审计）

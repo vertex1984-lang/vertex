@@ -318,16 +318,24 @@ export async function insertPendingSuggestion(
 
 /** 截止前编辑（仅本人；复测裁决：pending 态也必须可改——改完仍是 pending 审核计时重来；
     deleted 不可改） */
+/** 截止前编辑（仅本人；lead 裁决：pending 态也必须可改——改完仍是 pending 审核计时重来；
+    deleted 不可改。N-1：tags 未传时保留原值，PATCH 只改传入的字段） */
 export async function updateOwnSuggestion(
   db: D1Database,
-  opts: { id: string; customerId: string; body: string; tags: SuggestionTagSet; now: number }
+  opts: { id: string; customerId: string; body: string; tags?: SuggestionTagSet; now: number }
 ): Promise<boolean> {
+  // N-1：读原 tags，未传新 tags 时保留
+  const existing = await db
+    .prepare(`SELECT tags FROM drop_theme_suggestions WHERE id = ? AND customer_id = ?`)
+    .bind(opts.id, opts.customerId)
+    .first<{ tags: string }>();
+  const tagsJson = opts.tags !== undefined ? JSON.stringify(opts.tags) : existing?.tags ?? '[]';
   const result = await db
     .prepare(
       `UPDATE drop_theme_suggestions SET body = ?, tags = ?, status = 'pending', updated_at = ?
        WHERE id = ? AND customer_id = ? AND status != 'deleted'`
     )
-    .bind(opts.body, JSON.stringify(opts.tags), opts.now, opts.id, opts.customerId)
+    .bind(opts.body, tagsJson, opts.now, opts.id, opts.customerId)
     .run();
   return (result.meta?.changes ?? 0) > 0;
 }
