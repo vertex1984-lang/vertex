@@ -173,7 +173,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
                  request_id = ?, updated_at = ?, moderated_at = NULL, moderated_by = NULL, ops_status = NULL, ops_note = NULL
              WHERE id = ? AND customer_id = ?`
           )
-          .bind(text, JSON.stringify(tags ?? {}), inspireR2Key, wishlistHandle, requestId, resubNow, resubNow, deletedRow.id, actor.customerId),
+          .bind(text, JSON.stringify(tags ?? {}), inspireR2Key, wishlistHandle, requestId, resubNow, deletedRow.id, actor.customerId),
       ];
       // 新灵感图落 images 行（pending 等审核）
       if (inspireR2Key && inspireMeta) {

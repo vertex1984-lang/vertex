@@ -51,15 +51,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       approved = Boolean(sug && sug.status === 'approved');
     }
     if (!approved) return json({ ok: false, error: 'Report target is not available' }, 400);
-    if (await rateLimited(env, `crep:${actor.customerId}`, 10 * 60 * 1000, 3)) {
-      return json({ ok: false, error: 'Too many reports right now. Please try again later.', retryable: true }, 429);
-    }
-    // D-6 修复：先查是否已举报（同人同目标）→ 409 不消耗限频
+    // D-6 修复：先查是否已举报（同人同目标）→ 409 不消耗限频，放在限频检查之前
     const dup = await db
       .prepare(`SELECT id FROM community_reports WHERE reporter_customer_id = ? AND target_type = ? AND target_id = ?`)
       .bind(actor.customerId, targetType, targetId)
       .first();
     if (dup) return json({ ok: false, error: 'You have already reported this content.' }, 409);
+    if (await rateLimited(env, `crep:${actor.customerId}`, 10 * 60 * 1000, 3)) {
+      return json({ ok: false, error: 'Too many reports right now. Please try again later.', retryable: true }, 429);
+    }
     await insertCommunityReport(db, {
       id: `crep_${crypto.randomUUID()}`,
       targetType,

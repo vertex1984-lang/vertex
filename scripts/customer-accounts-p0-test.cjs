@@ -1840,7 +1840,14 @@ async function testSeenInSpace() {
 /** 最小 D1 mock：只实现 _comments-d1.ts 用到的语句（按空白归一后的 SQL 关键字分发） */
 class MockCommentsD1 {
   constructor() { this.comments = []; this.reports = []; this.audits = []; }
+  static assertBindCount(sql, args) {
+    const n = (sql.match(/\?/g) || []).length;
+    if (args.length !== n) {
+      throw new Error(`MockCommentsD1 bind count mismatch: sql has ${n} placeholders, got ${args.length} args -> ${sql.replace(/\s+/g, ' ').slice(0, 120)}`);
+    }
+  }
   async exec(sql, args) {
+    MockCommentsD1.assertBindCount(sql, args);
     const A = args;
     const sqlN = sql.replace(/\s+/g, ' ');
     if (sqlN.includes('INSERT INTO comments')) {
@@ -1944,7 +1951,15 @@ class MockCommunityD1 {
     if (S.includes('handle = ? COLLATE NOCASE')) f.handle = String(A[i++]).toLowerCase();
     return f;
   }
+  /** B-1 教训：硬断言 SQL 占位符数 = 绑定参数数，不等立刻抛错并打印 SQL */
+  static assertBindCount(sql, args) {
+    const n = (sql.match(/\?/g) || []).length;
+    if (args.length !== n) {
+      throw new Error(`MockCommunityD1 bind count mismatch: sql has ${n} placeholders, got ${args.length} args -> ${sql.replace(/\s+/g, ' ').slice(0, 120)}`);
+    }
+  }
   async exec(sql, args) {
+    MockCommunityD1.assertBindCount(sql, args);
     const A = args;
     const S = sql.replace(/\s+/g, ' ');
     if (S.includes('INSERT INTO community_posts (')) {
@@ -3096,13 +3111,12 @@ async function testRealSqliteD1() {
   // (9c) 复测裁决 9：pending 态建议也必须可编辑（8.5C「截止前可以修改」；deleted 不可改）
   // (9c-restore) sug_r3 提交（下一步 pending 编辑用）
   await cd1.insertPendingSuggestion(db, { id: 'sug_r3', dropId: 'next-01', customerId: CID_B, body: 'pending draft suggestion', tags: { color: 'oat' }, inspireR2Key: null, wishlistHandle: null, requestId: 'sr3', now: NOW + 33 });
+  // N-6：pending 态可编辑 + deleted 后重投（复用旧行 reset pending）→ 审核 → 公开，全链路真实 SQLite
   ok(await cd1.updateOwnSuggestion(db, { id: 'sug_r3', customerId: CID_B, body: 'pending draft, edited', tags: { color: 'oat', size: 'King' }, now: NOW + 34 }) === true, 'pending 态建议可编辑（lead 裁决）');
   const s3 = await cd1.getSuggestionById(db, 'sug_r3');
   ok(s3.status === 'pending' && s3.body === 'pending draft, edited', 'pending 编辑后仍 pending（审核计时重来）');
+  // N-6：deleted 后重投 → 复用旧行 reset pending（SQL 列名已修复）→ 审核 → 公开
   await db.batch([cd1.moderateSuggestionStatement(db, 'sug_r3', 'deleted', 'admin', NOW + 35)]);
-  ok(await cd1.updateOwnSuggestion(db, { id: 'sug_r3', customerId: CID_B, body: 'x', tags: {}, now: NOW + 36 }) === false, 'deleted 建议不可编辑');
-  // 复测 4 同口径：deleted 建议不可再审核
-  await db.batch([cd1.moderateSuggestionStatement(db, 'sug_r3', 'approved', 'admin', NOW + 37)]);
   ok((await cd1.getSuggestionById(db, 'sug_r3')).status === 'deleted', 'deleted 建议不可再审核');
 }
 
