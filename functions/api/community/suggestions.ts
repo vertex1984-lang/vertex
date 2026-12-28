@@ -116,7 +116,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   } | null;
   const requestId = typeof body?.requestId === 'string' ? body.requestId.slice(0, 80) : '';
   const text = typeof body?.body === 'string' ? cleanText(body.body.trim()) : '';
-  const dropId = typeof body?.dropId === 'string' && /^[a-z0-9-]{1,40}$/.test(body.dropId) ? body.dropId : NEXT_DROP_THEME.id;
+  // D-4：dropId 必须等于注册表里当前开放的主题 id，否则 400
+  const dropId = typeof body?.dropId === 'string' && body.dropId === NEXT_DROP_THEME.id ? body.dropId : NEXT_DROP_THEME.id;
+  if (body?.dropId && body.dropId !== NEXT_DROP_THEME.id) {
+    return json({ ok: false, error: 'Unknown theme — suggestions can only be submitted for the current open theme' }, 400);
+  }
   if (!requestId) return json({ ok: false, error: 'Missing request id' }, 400);
   if (text.length < 1 || text.length > BODY_MAX) {
     return json({ ok: false, error: `Suggestion must be 1-${BODY_MAX} characters of plain text` }, 400);

@@ -3623,6 +3623,12 @@ async function testCommunitySuggestions() {
   j = await r.json();
   const sugId = j.id;
   ok(r.status === 200 && j.status === 'pending', '提交建议 → pending');
+  // D-4：dropId 必须等于注册表主题 id
+  r = await sugFn.onRequestPost({ request: req(`${ORIGIN}/api/community/suggestions`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'sg-d4', body: 'wrong theme', dropId: 'drop-xyz' } }), env });
+  ok(r.status === 400, 'D-4：dropId 不在注册表 → 400');
+  r = await sugFn.onRequestPost({ request: req(`${ORIGIN}/api/community/suggestions`, { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'sg-d4b', body: 'ok theme', dropId: 'next-01' } }), env });
+  j = await r.json();
+  ok(j.duplicate === true, 'D-4：正确 dropId → 幂等（A 已提交过）');
   r = await sugFn.onRequestPost({ request: req(ORIGIN + '/api/community/suggestions', { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'sg-a2', body: 'dup' } }), env });
   j = await r.json();
   ok(j.duplicate === true && j.id === sugId, '每账号每主题一条（duplicate 幂等）');
