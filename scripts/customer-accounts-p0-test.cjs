@@ -3569,6 +3569,13 @@ async function testDropHome() {
   ok(sv.includes('if (DROP_SOCIAL_ENABLED) trackEvent') || sv.includes('if (DROP_SOCIAL_ENABLED) trackEvent'), '场景页埋点开关门控（关态零上报）');
   const nmSrc = fs.readFileSync(path.join(ROOT, 'src/components/v2/NotifyMe.tsx'), 'utf8');
   ok(nmSrc.includes("process.env.NEXT_PUBLIC_DROP_SOCIAL_ENABLED === '1'") && nmSrc.includes("trackEvent('top_wished_submit'"), 'top_wished_submit 开关门控（关态零上报）');
+  // 4C A-1：首屏卡片上限 12 + Show all 按钮 + 展开前其余不渲染
+  const inspBr = fs.readFileSync(path.join(ROOT, 'src/components/v2/InspirationSceneBrowser.tsx'), 'utf8');
+  ok(inspBr.includes('INITIAL_VISIBLE = 12'), '首屏卡片上限常量 = 12');
+  ok(inspBr.includes('Show all'), 'Show all 按钮文案存在');
+  ok(inspBr.includes('expanded ? ordered : ordered.slice(0, INITIAL_VISIBLE)'), '未展开时只渲染前 12 张（其余不渲染）');
+  ok(inspBr.includes("idx < 4 ? 'eager' : 'lazy'"), '首 4 张 eager 其余 lazy');
+  ok(inspBr.includes('fetchPriority'), '首 4 张 fetchPriority');
   const scenePg = fs.readFileSync(path.join(ROOT, 'src/app/(v2)/scenes/[slug]/page.tsx'), 'utf8');
   ok(scenePg.includes('getSceneCards().filter'), 'Switch the vibe 恢复 addedAt 倒序（getSceneCards 口径，两态一致）');
 
