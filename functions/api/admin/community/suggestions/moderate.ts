@@ -49,7 +49,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     // 4C 复测修正：灵感图联动只改 inspire_r2_key 对应行，不按 post_id 整批
     const statements = [
       moderateSuggestionStatement(env.SOCIAL_D1, id, status, moderator, now),
-      setImageStatusForSuggestionInspireStatement(env.SOCIAL_D1, id, status === 'approved' ? 'approved' : 'removed'),
+      setSuggestionInspireImageStatusStatement(env.SOCIAL_D1, id, target.inspire_r2_key, status === 'approved' ? 'approved' : 'removed'),
       moderationAuditStatement(env.SOCIAL_D1, id, action === 'approve' ? 'approve' : action === 'reject' ? 'reject' : 'delete', moderator, note, now, 'drop_theme_suggestion'),
       await publicAuditStatement(env, request, {
         requestId: crypto.randomUUID(),
