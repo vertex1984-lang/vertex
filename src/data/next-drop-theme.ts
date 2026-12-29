@@ -15,7 +15,7 @@ export interface NextDropTheme {
 
 export const NEXT_DROP_THEME: NextDropTheme = {
   id: 'next-01',
-  title: 'Next Drop',
+  title: 'Drop 02',
   description: '',
   themeTags: [],
   submissionStartsAt: null,
