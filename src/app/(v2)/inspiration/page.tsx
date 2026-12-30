@@ -39,7 +39,7 @@ export default function InspirationPage() {
               Shop the look, room by room
             </h2>
           </div>
-          <InspirationSceneBrowser scenes={socialScenes} options={options} />
+          <InspirationSceneBrowser scenes={socialScenes} options={options} hotspotsByImage={lookbookHotspotsByImage()} />
         </div>
       )}
       {/* ── The Lookbook 预览（前 12 张，全量在 /scenes/；移动端图片全出血）──

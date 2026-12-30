@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react';
 import { resolveUrl } from '@/lib/paths';
 import { v2url } from '@/lib/v2paths';
 import type { InspirationSceneCard } from '@/data/scene-registry';
+import SceneHotspotDots, { type LookbookHotspot } from './SceneHotspotDots';
+import V2LikeHeart from './V2LikeHeart';
+import { CommentBadge, useCommentCounts, useSocialLikeState } from './useSocialLikes';
 
 /** A-1：首屏只渲染 12 张（4 eager + 8 lazy），其余点按钮后展开 */
 const INITIAL_VISIBLE = 12;
@@ -18,7 +21,8 @@ const INITIAL_VISIBLE = 12;
  * - Current Drop：dropBucket==='current' 才进；存量场景 dropId 未标注，当前为空态文案
  *   "No official scenes for the current Drop yet."（不放假内容）。
  * - 卡片：封面 + Editorial 标识 + 标题 + 空间/风格/颜色标签 + 关联商品数 + 详情入口。
- *   热区交互留在场景详情页与 Lookbook（卡片保持轻量）。
+ *   热区交互（2026-12-30 补回）：卡片渲染产品热区圆点（直跳 PDP）+ 点赞心形 + 评论角标，
+ *   与 V2Lookbook 同口径（SceneHotspotDots 共享组件）。
  * - 未标注（untagged）场景只出现在 All Drops 视图，不冒充 Current/Previous。
  */
 
@@ -40,10 +44,14 @@ const tag = 'rounded-full bg-cream px-2.5 py-0.5 text-[11px] font-medium text-ch
 export default function InspirationSceneBrowser({
   scenes,
   options,
+  hotspotsByImage,
 }: {
   scenes: InspirationSceneCard[];
   /** 筛选可选项（服务端经 getInspirationFilterOptions 预计算；空维度不出组） */
   options: InspirationFilterOptions;
+  /** 产品热区圆点（image → 热区列表，服务端 lookbookHotspotsByImage() 现算传入；
+      2026-12-30 补回：/inspiration 场景卡同 V2Lookbook 口径渲染圆点直跳 PDP） */
+  hotspotsByImage?: Record<string, LookbookHotspot[]>;
 }) {
   const [drop, setDrop] = useState<DropFilter>('all');
   const [room, setRoom] = useState('all');
@@ -72,6 +80,11 @@ export default function InspirationSceneBrowser({
   const ordered = filtered;
   // A-1：未展开时只渲染前 12 张
   const visible = expanded ? ordered : ordered.slice(0, INITIAL_VISIBLE);
+
+  // 社交三期（2026-12-30 补回，与 V2Lookbook 同口径）：只对 visible 卡取数——
+  // 点赞心形（imageId=场景图 heroImage）+ 评论数角标（slug）
+  const like = useSocialLikeState(visible.map((s) => s.heroImage));
+  const commentCounts = useCommentCounts(visible.map((s) => s.slug));
 
   return (
     <div>
@@ -117,10 +130,12 @@ export default function InspirationSceneBrowser({
           {visible.map((s, idx) => (
             <a
               key={s.slug}
-              href={v2url(`/scenes/${s.slug}/`)}
-              className="group block overflow-hidden rounded-2xl border border-warm-gray bg-white transition hover:border-brand/50"
+              href={`${v2url(`/scenes/${s.slug}/`)}#comments`}
+              className="group block rounded-2xl border border-warm-gray bg-white transition hover:border-brand/50"
             >
-              <div className="relative aspect-[3/4]">
+              {/* overflow-hidden 移到图片容器（2026-12-30：防裁掉圆点悬停产品预览卡，
+                  卡片圆角观感不变——图片容器补顶部圆角） */}
+              <div className="relative aspect-[3/4] overflow-hidden rounded-t-2xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={resolveUrl(s.heroImage)}
@@ -136,6 +151,19 @@ export default function InspirationSceneBrowser({
                 <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-charcoal">
                   Editorial
                 </span>
+                {/* 产品热区圆点（2026-11-05 用户定）：z-10 压过 Editorial 标识；
+                    点圆点 preventDefault 直跳 PDP，不触发整卡 <a> 转跳 */}
+                <div className="absolute inset-0 z-10 pointer-events-none [&_button]:pointer-events-auto">
+                  <SceneHotspotDots dots={hotspotsByImage?.[s.heroImage] ?? []} />
+                </div>
+                {/* 社交三期：点赞心形（登录才计数）+ 评论数角标（整卡跳详情评价区） */}
+                <V2LikeHeart
+                  imageId={s.heroImage}
+                  count={like.counts[s.heroImage] || 0}
+                  liked={like.liked[s.heroImage] === true}
+                  onToggle={like.toggle}
+                />
+                <CommentBadge count={commentCounts[s.slug] || 0} />
               </div>
               <div className="p-3 lg:p-4">
                 <h3 className="text-sm font-semibold text-charcoal group-hover:text-brand">{s.title}</h3>
@@ -153,6 +181,24 @@ export default function InspirationSceneBrowser({
               </div>
             </a>
           ))}
+        </div>
+      )}
+      {/* 点赞 toast（2026-12-08 用户定：登录引导常驻 + ×；与 V2Lookbook 同款） */}
+      {like.hint && (
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 flex w-fit max-w-[92vw] items-center rounded-lg bg-charcoal/90 px-4 py-1.5 text-xs text-white shadow-lg">
+          {like.hint}
+          {like.hint.includes('Sign in') && (
+            <a href={v2url('/account/')} className="ml-2 font-semibold text-brand underline underline-offset-2">
+              Sign in
+            </a>
+          )}
+          <button
+            onClick={like.dismissHint}
+            aria-label="Dismiss"
+            className="ml-2 text-white/60 transition hover:text-white"
+          >
+            ×
+          </button>
         </div>
       )}
       {/* A-1：Show all 按钮（未展开且有更多时显示） */}

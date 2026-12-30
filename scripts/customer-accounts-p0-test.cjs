@@ -3694,6 +3694,11 @@ async function testDropHome() {
 async function testCommunitySuggestions() {
   section('主题建议端点（4C e1：/api/community/suggestions + drop_theme 回复联查）');
   const sugFn = require(path.join(ROOT, 'functions/api/community/suggestions.ts'));
+  const sugIdFn = require(path.join(ROOT, 'functions/api/community/suggestions/[id].ts'));
+  // 路由层断言：PATCH 必须挂在 [id].ts 才有 params.id（2026-12-30 预览 405 实测）
+  ok(fs.existsSync(path.join(ROOT, 'functions/api/community/suggestions/[id].ts')), 'suggestions/[id].ts 存在（Pages Functions params.id 路由要求）');
+  ok(typeof sugIdFn.onRequestPatch === 'function', 'suggestions/[id].ts 导出 onRequestPatch');
+  ok(typeof sugFn.onRequestPatch === 'undefined', 'suggestions.ts 不再导出 onRequestPatch（防挪回去）');
   const thread = require(path.join(ROOT, 'functions/api/social/comment-thread.ts'));
   const cd1 = require(path.join(ROOT, 'functions/api/community/_community-d1.ts'));
   const adminMod = require(path.join(ROOT, 'functions/api/admin/comments/moderate.ts'));
@@ -3720,7 +3725,8 @@ async function testCommunitySuggestions() {
   const NOW = 1766700000000;
   let r = await sugFn.onRequestGet({ request: req(ORIGIN + '/api/community/suggestions?drop=next-01', { secFetchSite: 'same-origin' }), env });
   let j = await r.json();
-  ok(r.status === 200 && j.ok && j.theme.title === 'Next Drop' && j.suggestions.length === 0, '游客 GET 建议列表（主题占位 Next Drop + 诚实空）');
+  // 2026-12-30：店主提交 e3acde92 将 NEXT_DROP_THEME.title 从 'Next Drop' 改为 'Drop 02'，测试期望同步
+  ok(r.status === 200 && j.ok && j.theme.title === 'Drop 02' && j.suggestions.length === 0, '游客 GET 建议列表（主题占位 + 诚实空）');
   r = await sugFn.onRequestPost({ request: req(ORIGIN + '/api/community/suggestions', { method: 'POST', secFetchSite: 'same-origin', body: { requestId: 'sg1', body: 'x' } }), env });
   ok(r.status === 401 && (await r.json()).needLogin === true, '游客提交建议 → 401 needLogin');
   r = await sugFn.onRequestPost({ request: req(ORIGIN + '/api/community/suggestions', { method: 'POST', cookie: cookieA, secFetchSite: 'same-origin', body: { requestId: 'sg-a', body: 'More sage green linen sets', tags: { color: 'sage', material: 'linen', room: 'Bedroom' }, wishlistHandle: 'h-wish' } }), env });
@@ -3753,13 +3759,13 @@ async function testCommunitySuggestions() {
   r = await thread.onRequestGet({ request: req(ORIGIN + '/api/social/comment-thread?target_type=drop_theme&target_id=' + sugId, { secFetchSite: 'same-origin' }), env });
   j = await r.json();
   ok(j.total === 1, 'approved 回复公开可见');
-  r = await sugFn.onRequestPatch({ request: req(ORIGIN + '/api/community/suggestions/' + sugId, { method: 'PATCH', cookie: cookieB, secFetchSite: 'same-origin', body: { body: 'hijack' } }), env, params: { id: sugId } });
+  r = await sugIdFn.onRequestPatch({ request: req(ORIGIN + '/api/community/suggestions/' + sugId, { method: 'PATCH', cookie: cookieB, secFetchSite: 'same-origin', body: { body: 'hijack' } }), env, params: { id: sugId } });
   ok(r.status === 404, '跨账号 PATCH 建议 → 404');
-  r = await sugFn.onRequestPatch({ request: req(ORIGIN + '/api/community/suggestions/' + sugId, { method: 'PATCH', cookie: cookieA, secFetchSite: 'same-origin', body: { body: 'More sage green linen sets — king too', tags: { color: 'sage', size: 'king' } } }), env, params: { id: sugId } });
+  r = await sugIdFn.onRequestPatch({ request: req(ORIGIN + '/api/community/suggestions/' + sugId, { method: 'PATCH', cookie: cookieA, secFetchSite: 'same-origin', body: { body: 'More sage green linen sets — king too', tags: { color: 'sage', size: 'king' } } }), env, params: { id: sugId } });
   j = await r.json();
   ok(r.status === 200 && j.status === 'pending', 'approved 建议 PATCH → 回 pending（审核计时重来，lead 裁决）');
   await db.batch([cd1.moderateSuggestionStatement(db, sugId, 'deleted', 'admin', NOW + 1)]);
-  r = await sugFn.onRequestPatch({ request: req(ORIGIN + '/api/community/suggestions/' + sugId, { method: 'PATCH', cookie: cookieA, secFetchSite: 'same-origin', body: { body: 'x' } }), env, params: { id: sugId } });
+  r = await sugIdFn.onRequestPatch({ request: req(ORIGIN + '/api/community/suggestions/' + sugId, { method: 'PATCH', cookie: cookieA, secFetchSite: 'same-origin', body: { body: 'x' } }), env, params: { id: sugId } });
   ok(r.status === 404, 'deleted 建议 PATCH → 404');
   // (5) S-4：inspire 图归属（上传会话校验）+ images 行 + 作者可见/approve 公开
   const sidS4 = 's4'.padEnd(43, '4');
